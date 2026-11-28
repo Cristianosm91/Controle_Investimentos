@@ -7,6 +7,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Adicionado
+- Calculadora do preço médio no Portfólio ("ver cálculo"): cotas, custo e PM depois de cada operação, pelo mesmo cálculo da carteira.
+- Três leituras do preço médio na coluna PM: contábil (IR), real (só o dinheiro desembolsado) e com renda (descontando proventos e aluguel).
+- Dicas com a conta e os números ao passar o mouse em PM, capital investido, valor de mercado, lucro aberto, YoC e nos cards do Resumo.
+- Aba **Encerradas** no Portfólio, com início, encerramento, swing trade, day trade, proventos, aluguel e resultado total.
+- Rentabilidade: risco no período (volatilidade anualizada, índice de Sharpe contra o CDI, drawdown máximo e queda desde o topo) e o painel "Entender a rentabilidade do período".
+- Resumo: retorno simples (sobre o aportado ou o investido), TWR desde o início, "Entender as rentabilidades" (retorno simples × TWR × TIR, conta do dinheiro e explicação por regras fixas, sem enviar dados para fora) e evolução do patrimônio em barras (investido + ganho de capital) com resumo do período.
+- Bandas de rebalanceamento por book e por meta ARCA/KRAKEN, com situação abaixo/dentro/acima na Alocação, opção do simulador "Só books fora da banda" e alerta de alocação pela banda do book.
+- Exposição real do ativo (classe usada na alocação, sem afetar IR) e tipo de FII (tijolo, papel, híbrido…), informado ou inferido do setor/subsetor; novos agrupamentos e gráficos de exposição.
+- API: `GET /api/rentabilidade/analise` e `GET /api/posicoes/{ativo_id}/preco-medio`.
+- Migração `b3e5f7a9c1d2` (só colunas anuláveis; o downgrade é bloqueado se houver bandas ou classificações preenchidas).
 - Metas individuais por categoria em ARCA e KRAKEN, configuráveis por investidor e exibidas ao lado da exposição atual.
 - Exposições ARCA e KRAKEN no Portfólio, com filtros de investidor e classe.
 - Resumo da qualidade das cotações, comparativo detalhado de divergências antes da importação, histórico local de alterações financeiras e agenda apenas de eventos futuros cadastrados.
@@ -16,6 +26,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Trocas vinculadas entre criptomoedas gravam as duas pernas com o câmbio e os metadados históricos da operação.
 
 ### Alterado
+- Textos de ajuda do YoC e do lucro aberto no Portfólio passam a citar o capital investido, que é a base usada no cálculo.
 - README atualizado para refletir a navegação responsiva, o menu lateral recolhível, o drawer
   em telas menores, os filtros de múltipla seleção e o comportamento real de falha na compilação.
 

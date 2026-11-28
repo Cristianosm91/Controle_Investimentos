@@ -3,8 +3,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, query } from "../api";
 import { useAtivos } from "../cadastros";
-import { GraficoBarras, GraficoLinhas } from "../components/Graficos";
+import { GraficoBarras } from "../components/Graficos";
 import { AjudaIndicador } from "../components/AjudaIndicador";
+import { ModalEntender, useAnalise } from "../components/EntenderRentabilidade";
+import { EvolucaoPatrimonio } from "../components/EvolucaoPatrimonio";
 import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
 import { SeloCotacaoAntiga } from "../components/SeloCotacaoAntiga";
 import { cotacaoDesatualizada } from "../cotacao";
@@ -25,10 +27,23 @@ function idadeCotacaoDias(cotacao: string): number {
   return Math.trunc((hojeUtc - Date.UTC(ano, mes - 1, dia)) / 86_400_000);
 }
 
+type BaseRetorno = "aportado" | "investido";
+const CHAVE_BASE_RETORNO = "investhub:resumo:base-retorno";
+
+function lerBaseRetorno(): BaseRetorno {
+  try {
+    return localStorage.getItem(CHAVE_BASE_RETORNO) === "investido" ? "investido" : "aportado";
+  } catch {
+    return "aportado";
+  }
+}
+
 export function Resumo() {
   const { filtro, investidores } = useInvestidor();
   const { data: ativos = [] } = useAtivos();
   const [classesSelecionadas, setClassesSelecionadas] = useState<string[] | null>(null);
+  const [baseRetorno, setBaseRetorno] = useState<BaseRetorno>(lerBaseRetorno);
+  const [entender, setEntender] = useState(false);
   const opcoesClasses = [...new Set(ativos.map((ativo) => ativo.classe))].sort()
     .map((classe) => ({ valor: classe, rotulo: classe }));
   const classes = valorFiltro(classesSelecionadas);
@@ -40,6 +55,7 @@ export function Resumo() {
     queryKey: ["rentabilidade", filtro, classes, "todos"],
     queryFn: () => api.get<MesRentabilidade[]>(`/rentabilidade/mensal${query({ investidores: filtro, classes })}`),
   });
+  const analise = useAnalise(filtro, { classes });
   const posicoes = useQuery({
     queryKey: ["posicoes", filtro, false],
     queryFn: () => api.get<Posicao[]>(`/posicoes${query({ investidores: filtro, agrupar: "ativo", somente_abertas: false })}`),
@@ -77,6 +93,23 @@ export function Resumo() {
   const defasada = (p: Posicao) => automaticos.has(p.ativo_id) && cotacaoDesatualizada(p.cotacao_data, p.classe);
   const destaques = [...abertas].sort((a, b) => (b.variacao_dia_pct ?? 0) - (a.variacao_dia_pct ?? 0));
   const lucroTotal = r ? r.lucro_aberto + r.lucro_realizado + r.proventos_total + r.aluguel_total : 0;
+  const conta = analise.data?.conta;
+  const retornoSimples = conta
+    ? baseRetorno === "aportado"
+      ? conta.retorno_simples
+      : r?.investido
+        ? conta.resultado / r.investido
+        : null
+    : null;
+  const desdeInicio = r?.janelas.find((j) => j.nome === "Desde o início");
+  const mudarBase = (base: BaseRetorno) => {
+    setBaseRetorno(base);
+    try {
+      localStorage.setItem(CHAVE_BASE_RETORNO, base);
+    } catch {
+      // Sem armazenamento local (modo privado): a escolha vale só nesta sessão.
+    }
+  };
 
   return (
     <section>
@@ -126,14 +159,41 @@ export function Resumo() {
               <small className="sutil">Investido {moeda(r.investido)}</small>
             </div>
             <div className="card">
-              <span>Lucro aberto <AjudaIndicador titulo="Lucro aberto" texto="Patrimônio menos o valor investido. O percentual divide o lucro aberto pelo investido." /></span>
+              <span>Lucro aberto <AjudaIndicador titulo="Lucro aberto" texto={`Patrimônio menos o valor investido: ${moeda(r.patrimonio)} − ${moeda(r.investido)} = ${moeda(r.lucro_aberto)}. O percentual divide o lucro aberto pelo investido: ${moeda(r.lucro_aberto)} ÷ ${moeda(r.investido)} = ${percentual(r.investido ? r.lucro_aberto / r.investido : null)}.`} /></span>
               <strong className={classeSinal(r.lucro_aberto)}>{moeda(r.lucro_aberto)}</strong>
               <small className={classeSinal(r.lucro_aberto)}>{percentual(r.investido ? r.lucro_aberto / r.investido : null)}</small>
             </div>
             <div className="card">
-              <span>Lucro total <AjudaIndicador titulo="Lucro total" texto="Soma do lucro aberto, resultado realizado nas operações, proventos e aluguel BTC líquido." /></span>
+              <span>Lucro total <AjudaIndicador titulo="Lucro total" texto={`Lucro aberto ${moeda(r.lucro_aberto)} + realizado nas operações ${moeda(r.lucro_realizado)} + proventos ${moeda(r.proventos_total)} + aluguel BTC ${moeda(r.aluguel_total)} = ${moeda(lucroTotal)}.`} /></span>
               <strong className={classeSinal(lucroTotal)}>{moeda(lucroTotal)}</strong>
               <small className="sutil">aberto + realizado + proventos + aluguel BTC</small>
+            </div>
+            <div className="card">
+              <span>
+                Retorno simples{" "}
+                <AjudaIndicador
+                  titulo="Retorno simples"
+                  texto={
+                    conta
+                      ? `Pelo fluxo de caixa desde o início: patrimônio ${moeda(conta.patrimonio_final)} + vendas e amortizações ${moeda(conta.vendas + conta.amortizacoes)} + proventos e aluguel ${moeda(conta.proventos + conta.aluguel)} − compras ${moeda(conta.compras)} = ${moeda(conta.resultado)}. Dividido pelo ${baseRetorno === "aportado" ? `valor aportado (dinheiro novo: ${moeda(conta.aporte_liquido)})` : `valor investido (${moeda(r.investido)})`}. Pode diferir do lucro total quando há bonificação com custo atribuído.`
+                      : "Resultado em reais pelo fluxo de caixa, dividido pelo valor aportado ou pelo investido."
+                  }
+                />
+              </span>
+              <strong className={classeSinal(retornoSimples)}>{percentual(retornoSimples)}</strong>
+              <small className="sutil">
+                <label className="visualmente-oculto" htmlFor="base-retorno-simples">Base do retorno simples</label>
+                <select
+                  id="base-retorno-simples"
+                  className="seletor-discreto"
+                  value={baseRetorno}
+                  onChange={(e) => mudarBase(e.target.value as BaseRetorno)}
+                >
+                  <option value="aportado">sobre o aportado</option>
+                  <option value="investido">sobre o investido</option>
+                </select>{" "}
+                · {moeda(conta?.resultado)}
+              </small>
             </div>
             <div className="card">
               <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
@@ -141,16 +201,36 @@ export function Resumo() {
               <small className="sutil">resultado líquido já incluído no lucro total</small>
             </div>
             <div className="card">
-              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto="Soma dos proventos líquidos nos últimos 365 dias. O YoC relaciona esse valor ao investido; o total abaixo considera o histórico." /></span>
+              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
               <strong>{moeda(r.proventos_12m)}</strong>
               <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
             </div>
             <div className="card">
+              <span>TWR desde o início <AjudaIndicador titulo="TWR desde o início" texto="Rentabilidade como a cota de um fundo: encadeia o retorno de cada mês e ignora o efeito de quando e quanto você aportou. É a medida para comparar com CDI e Ibovespa." /></span>
+              <strong className={classeSinal(desdeInicio?.twr)}>{percentual(desdeInicio?.twr)}</strong>
+              <small className="sutil">
+                {analise.data?.twr_aa != null ? `${percentual(analise.data.twr_aa)} a.a. · ` : ""}CDI {percentual(desdeInicio?.cdi)}
+              </small>
+            </div>
+            <div className="card">
               <span>TIR <AjudaIndicador titulo="TIR" texto="Taxa interna de retorno anualizada calculada a partir das datas e valores das movimentações, rendimentos e patrimônio atual. A taxa mensal equivalente aparece abaixo." /></span>
               <strong className={classeSinal(r.tir_aa)}>{percentual(r.tir_aa)} a.a.</strong>
-              <small className="sutil">{percentual(r.tir_am)} a.m.</small>
+              <small className="sutil">
+                {percentual(r.tir_am)} a.m. ·{" "}
+                <button type="button" className="link" onClick={() => setEntender(true)}>
+                  Entender as rentabilidades
+                </button>
+              </small>
             </div>
           </div>
+          {entender && (
+            <ModalEntender
+              titulo="Entender as rentabilidades (desde o início)"
+              investidores={filtro}
+              filtros={{ classes }}
+              aoFechar={() => setEntender(false)}
+            />
+          )}
 
           {posicoes.isSuccess && posicoesAbertas.length > 0 && (
             <div className="painel" aria-labelledby="qualidade-cotacoes">
@@ -249,20 +329,7 @@ export function Resumo() {
         </>
       )}
 
-      {meses.length > 0 && (
-        <div className="painel">
-          <h3>Evolução patrimonial <AjudaIndicador titulo="Evolução patrimonial" texto="Compara, em cada mês da série, o valor de mercado da carteira com o valor investido. Na falta de cotação histórica, o cálculo pode usar o custo." /></h3>
-          <GraficoLinhas
-            titulo="Evolução patrimonial"
-            datas={meses.map((m) => m.data)}
-            series={[
-              { nome: "Mercado", cor: "var(--primaria)", valores: meses.map((m) => m.mercado) },
-              { nome: "Investido", cor: "#94a3b8", valores: meses.map((m) => m.investido), tracejada: true },
-            ]}
-            formatar={moedaCompacta}
-          />
-        </div>
-      )}
+      {meses.length > 0 && <EvolucaoPatrimonio meses={meses} investidores={filtro} filtros={{ classes }} />}
 
       {destaques.length > 0 && (
         <div className="paineis">

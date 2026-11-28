@@ -3,7 +3,7 @@ from decimal import Decimal as D
 import pytest
 
 from app.models import Ativo
-from app.services.alocacao import BookAlvo, Candidato, calcular_alocacao, calcular_metodologias
+from app.services.alocacao import BookAlvo, Candidato, calcular_alocacao, calcular_metodologias, situacao_banda
 
 
 def _cand(ativo_id, ticker, valor, book, preco=D(10), **extra):
@@ -152,3 +152,65 @@ def test_kraken_classifica_negocios_apenas_quando_explicitamente_identificados()
 
     assert categorias["Negócios"].valor_atual == D(50)
     assert "Não classificado" not in categorias
+
+
+# ---------- bandas de rebalanceamento ----------
+
+def test_situacao_da_banda_nos_limites():
+    alvo, inferior, superior = D("0.25"), D("0.05"), D("0.10")
+    assert situacao_banda(D("0.20"), alvo, inferior, superior) == "dentro"  # exatamente no limite
+    assert situacao_banda(D("0.1999"), alvo, inferior, superior) == "abaixo"
+    assert situacao_banda(D("0.35"), alvo, inferior, superior) == "dentro"
+    assert situacao_banda(D("0.3501"), alvo, inferior, superior) == "acima"
+    assert situacao_banda(D("0.9"), alvo, None, None) is None
+    assert situacao_banda(D("0.9"), alvo, D("0.05"), None) == "dentro"  # só a banda inferior configurada
+
+
+def test_so_fora_da_banda_aporta_apenas_no_book_abaixo():
+    books = [
+        BookAlvo(1, "Ações", "RV", D("0.5"), D("0.05"), D("0.05")),
+        BookAlvo(2, "FII", "RV", D("0.5"), D("0.05"), D("0.05")),
+    ]
+    # Ações em 40% (banda 45%–55%) fica abaixo; FII em 60% fica acima.
+    cands = [_cand(1, "X", 40, 1), _cand(2, "Z", 60, 2)]
+    r = calcular_alocacao(cands, books, aporte=D(100), so_fora_da_banda=True)
+    assert {g.nome: g.situacao for g in r.books} == {"Ações": "abaixo", "FII": "acima"}
+    itens = _por_ticker(r)
+    assert itens["X"].ajuste == D(60) and itens["Z"].ajuste == 0
+    assert r.sobra == D(40)
+    # Sem a opção, o aporte segue a regra normal (déficit de cada ativo).
+    normal = _por_ticker(calcular_alocacao(cands, books, aporte=D(100)))
+    assert normal["X"].ajuste == D(60) and normal["Z"].ajuste == D(40)
+
+
+def test_so_fora_da_banda_sem_bandas_avisa_e_nao_ajusta(books):
+    r = calcular_alocacao([_cand(1, "X", 10, 1), _cand(3, "Z", 90, 2)], books, aporte=D(100), so_fora_da_banda=True)
+    assert all(i.ajuste == 0 for i in r.ativos) and r.sobra == D(100)
+    assert any("Nenhum book tem banda" in aviso for aviso in r.avisos)
+
+
+def test_api_bandas_de_book_e_de_metas(cliente):
+    inv = cliente.post("/api/investidores", json={"nome": "Ana"}).json()["id"]
+    estrategia = cliente.post("/api/estrategias", json={"nome": "RV", "peso": 1}).json()["id"]
+    book = cliente.post("/api/books", json={
+        "estrategia_id": estrategia, "nome": "Ações", "peso": 1, "classes": ["AÇÃO"],
+        "banda_inferior": 0.05, "banda_superior": 0.1,
+    }).json()
+    assert (book["banda_inferior"], book["banda_superior"]) == (0.05, 0.1)
+    ativo = cliente.post("/api/ativos", json={"ticker": "ABCD3"}).json()["id"]
+    cliente.post("/api/operacoes", json={
+        "investidor_id": inv, "ativo_id": ativo, "data": "2025-01-02", "evento": "C", "quantidade": 10, "preco": 10,
+    })
+    (grupo,) = cliente.get("/api/alocacao").json()["books"]
+    assert grupo["situacao"] == "dentro" and grupo["banda_superior"] == 0.1
+
+    categorias = [
+        {"nome": nome, "peso_alvo": 0.25, "banda_inferior": 0.05, "banda_superior": 0.05}
+        for nome in ("Ações BR", "FIIs", "Caixa", "Exterior")
+    ]
+    resposta = cliente.put(f"/api/investidores/{inv}/metas-metodologias/ARCA", json={"categorias": categorias})
+    assert resposta.status_code == 200 and resposta.json()["categorias"][0]["banda_inferior"] == 0.05
+    arca = next(m for m in cliente.get("/api/alocacao", params={"investidores": inv}).json()["metodologias"]
+                if m["nome"] == "ARCA")
+    acoes = next(c for c in arca["categorias"] if c["nome"] == "Ações BR")
+    assert acoes["peso_atual"] == 1 and acoes["situacao"] == "acima"

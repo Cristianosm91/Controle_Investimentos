@@ -12,9 +12,10 @@ from ..models import Ativo, Cotacao, CotacaoMoeda, Operacao, Provento
 from .posicao import ZERO, Movimento, Posicao, calcular_posicoes, consolidar
 
 
-def carregar_posicoes(
+def carregar_movimentos(
     sessao: Session, investidor_ids: Sequence[int] | None, ate: date | None = None, ativo_ids: set[int] | None = None
-) -> dict[tuple[int, int], Posicao]:
+) -> list[Movimento]:
+    """Operações como movimentos do cálculo de posição (mesma regra de câmbio/cripto da carteira)."""
     consulta = select(
         Operacao.id, Operacao.investidor_id, Operacao.ativo_id, Ativo.classe, Operacao.data, Operacao.evento,
         Operacao.quantidade, Operacao.preco, Operacao.taxas, Operacao.daytrade, Operacao.cambio, Operacao.irrf,
@@ -24,7 +25,7 @@ def carregar_posicoes(
         consulta = consulta.where(Operacao.investidor_id.in_(investidor_ids))
     if ativo_ids is not None:
         consulta = consulta.where(Operacao.ativo_id.in_(ativo_ids))
-    movimentos = (
+    return [
         Movimento(
             r.investidor_id, r.ativo_id, r.data, r.evento, r.quantidade, r.preco, r.taxas, r.daytrade, r.id,
             r.cambio, r.irrf,
@@ -32,8 +33,13 @@ def carregar_posicoes(
             taxas_cambio=r.taxas_cambio_brl if r.classe == "CRIPTO" else None,
         )
         for r in sessao.execute(consulta)
-    )
-    return calcular_posicoes(movimentos)
+    ]
+
+
+def carregar_posicoes(
+    sessao: Session, investidor_ids: Sequence[int] | None, ate: date | None = None, ativo_ids: set[int] | None = None
+) -> dict[tuple[int, int], Posicao]:
+    return calcular_posicoes(carregar_movimentos(sessao, investidor_ids, ate, ativo_ids))
 
 
 def _rendimentos_liquidos(

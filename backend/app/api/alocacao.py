@@ -27,25 +27,39 @@ router = APIRouter(tags=["alocação"])
 def _metodologias_out(
     metodologias: list[alocacao.MetodologiaAlocacao],
     metas: dict[tuple[str, str], Decimal],
+    bandas: dict[tuple[str, str], tuple[Decimal | None, Decimal | None]] | None = None,
 ) -> list[MetodologiaAlocacaoOut]:
-    return [
-        MetodologiaAlocacaoOut(
-            nome=m.nome,
-            categorias=[
-                CategoriaMetodologiaOut(**vars(c), peso_alvo=metas.get((m.nome, c.nome)))
-                for c in m.categorias
-            ],
-            total_atual=m.total_atual,
-            peso_total=m.peso_total,
+    bandas = bandas or {}
+    saida = []
+    for m in metodologias:
+        categorias = []
+        for c in m.categorias:
+            alvo = metas.get((m.nome, c.nome))
+            inferior, superior = bandas.get((m.nome, c.nome), (None, None))
+            categorias.append(
+                CategoriaMetodologiaOut(
+                    **vars(c), peso_alvo=alvo, banda_inferior=inferior, banda_superior=superior,
+                    situacao=alocacao.situacao_banda(c.peso_atual, alvo, inferior, superior),
+                )
+            )
+        saida.append(
+            MetodologiaAlocacaoOut(nome=m.nome, categorias=categorias, total_atual=m.total_atual, peso_total=m.peso_total)
         )
-        for m in metodologias
-    ]
+    return saida
 
 
 def _metas_selecionadas(sessao: SessaoDep, investidores: list[int] | None) -> dict[tuple[str, str], Decimal]:
     if investidores is None or len(investidores) != 1:
         return {}
     return alocacao.metas_do_investidor(sessao, investidores[0])
+
+
+def _bandas_selecionadas(
+    sessao: SessaoDep, investidores: list[int] | None
+) -> dict[tuple[str, str], tuple[Decimal | None, Decimal | None]]:
+    if investidores is None or len(investidores) != 1:
+        return {}
+    return alocacao.bandas_do_investidor(sessao, investidores[0])
 
 
 @router.get(
@@ -56,11 +70,17 @@ def _metas_selecionadas(sessao: SessaoDep, investidores: list[int] | None) -> di
 def consultar_metas_metodologias(investidor_id: int, sessao: SessaoDep):
     obter_ou_404(sessao, Investidor, investidor_id)
     metas = alocacao.metas_do_investidor(sessao, investidor_id)
+    bandas = alocacao.bandas_do_investidor(sessao, investidor_id)
     return [
         MetasMetodologiaOut(
             nome=nome,
             categorias=[
-                CategoriaMetaMetodologiaOut(nome=categoria, peso_alvo=metas.get((nome, categoria)))
+                CategoriaMetaMetodologiaOut(
+                    nome=categoria,
+                    peso_alvo=metas.get((nome, categoria)),
+                    banda_inferior=bandas.get((nome, categoria), (None, None))[0],
+                    banda_superior=bandas.get((nome, categoria), (None, None))[1],
+                )
                 for categoria in categorias
             ],
         )
@@ -87,14 +107,23 @@ def salvar_metas_metodologia(investidor_id: int, metodologia: str, dados: MetasM
         MetaMetodologia.investidor_id == investidor_id, MetaMetodologia.metodologia == metodologia,
     ))
     sessao.add_all([
-        MetaMetodologia(investidor_id=investidor_id, metodologia=metodologia, categoria=c.nome, peso_alvo=c.peso_alvo)
+        MetaMetodologia(
+            investidor_id=investidor_id, metodologia=metodologia, categoria=c.nome, peso_alvo=c.peso_alvo,
+            banda_inferior=c.banda_inferior, banda_superior=c.banda_superior,
+        )
         for c in dados.categorias
     ])
     sessao.commit()
-    pesos = {categoria.nome: categoria.peso_alvo for categoria in dados.categorias}
+    por_nome = {categoria.nome: categoria for categoria in dados.categorias}
     return MetasMetodologiaOut(
         nome=metodologia,
-        categorias=[CategoriaMetaMetodologiaOut(nome=nome, peso_alvo=pesos[nome]) for nome in categorias],
+        categorias=[
+            CategoriaMetaMetodologiaOut(
+                nome=nome, peso_alvo=por_nome[nome].peso_alvo,
+                banda_inferior=por_nome[nome].banda_inferior, banda_superior=por_nome[nome].banda_superior,
+            )
+            for nome in categorias
+        ],
     )
 
 
@@ -105,9 +134,12 @@ def calcular_alocacao(
     aporte: Annotated[Decimal, Query(ge=0)] = Decimal(0),
     modo: Annotated[str, Query(pattern="^(comprar|rebalancear)$")] = "comprar",
     respeitar_teto: bool = True,
+    so_fora_da_banda: Annotated[
+        bool, Query(description="Ajusta só books fora da banda (comprar: abaixo; rebalancear: abaixo ou acima)")
+    ] = False,
 ):
     try:
-        r = alocacao.calcular(sessao, investidores, aporte, modo, respeitar_teto)
+        r = alocacao.calcular(sessao, investidores, aporte, modo, respeitar_teto, so_fora_da_banda)
     except ValueError as erro:
         raise HTTPException(422, str(erro)) from erro
     return AlocacaoOut(
@@ -126,7 +158,9 @@ def calcular_alocacao(
             )
             for i in r.ativos
         ],
-        metodologias=_metodologias_out(r.metodologias, _metas_selecionadas(sessao, investidores)),
+        metodologias=_metodologias_out(
+            r.metodologias, _metas_selecionadas(sessao, investidores), _bandas_selecionadas(sessao, investidores)
+        ),
         avisos=r.avisos,
     )
 
@@ -147,6 +181,7 @@ def consultar_metodologias(
     return _metodologias_out(
         alocacao.metodologias_da_carteira(sessao, investidores, linhas, classes),
         _metas_selecionadas(sessao, investidores),
+        _bandas_selecionadas(sessao, investidores),
     )
 
 

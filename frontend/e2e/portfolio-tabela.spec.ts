@@ -258,13 +258,13 @@ test("tabela do portfólio mantém os dados e oferece ações e ajuda acessívei
   const ajuda = tabela.getByRole("button", { name: "Ajuda sobre YoC 12m" });
   await ajuda.hover();
   await expect(page.getByRole("tooltip")).toContainText(
-    "Proventos líquidos pagos nos últimos 365 dias divididos pelo custo contábil atual da posição.",
+    "Proventos líquidos pagos nos últimos 365 dias divididos pelo capital investido atual da posição.",
   );
   await page.mouse.move(0, 0);
   await expect(page.getByRole("tooltip")).toHaveCount(0);
   await ajuda.focus();
   await expect(page.getByRole("tooltip")).toContainText(
-    "Proventos líquidos pagos nos últimos 365 dias divididos pelo custo contábil atual da posição.",
+    "Proventos líquidos pagos nos últimos 365 dias divididos pelo capital investido atual da posição.",
   );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("tooltip")).toHaveCount(0);

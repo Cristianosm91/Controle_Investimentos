@@ -16,6 +16,7 @@ from .dominio import (
     INDEXADORES,
     MOEDAS,
     MOEDAS_CRIPTO,
+    TIPOS_FII,
 )
 
 T = TypeVar("T")
@@ -121,6 +122,16 @@ class CorretoraOut(_Saida):
 
 # ---------- Ativos ----------
 
+def _classificacao_exposicao(valor: str | None) -> str | None:
+    """Classe de exposição/tipo de FII em maiúsculas; vazio = sem classificação manual."""
+    return valor.strip().upper() or None if valor else None
+
+
+def _validar_tipo_fii(valor: str | None) -> None:
+    if valor is not None and valor not in TIPOS_FII:
+        raise ValueError(f"Tipo de FII deve ser um de {tuple(TIPOS_FII)}")
+
+
 class AtivoIn(BaseModel):
     ticker: str = Field(min_length=1, max_length=20)
     nome: str | None = None
@@ -139,6 +150,16 @@ class AtivoIn(BaseModel):
     coingecko_id: str | None = Field(default=None, min_length=1, max_length=120, pattern=r"^[a-z0-9][a-z0-9-]*$")
     data_vencimento: date | None = None
     isento_ir: bool = False
+    classe_exposicao: str | None = Field(default=None, max_length=20)
+    tipo_fii: str | None = None
+
+    @field_validator("classe_exposicao", "tipo_fii")
+    @classmethod
+    def _exposicao(cls, v: str | None, info) -> str | None:
+        v = _classificacao_exposicao(v)
+        if info.field_name == "tipo_fii":
+            _validar_tipo_fii(v)
+        return v
 
     @field_validator("cnpj")
     @classmethod
@@ -187,6 +208,16 @@ class ClasseAtivoIn(BaseModel):
     mercado: Literal["BVMF", "NASDAQ", "NYSE", "NYSEARCA", "NYSEAMERICAN", "BATS"] | None = None
     moeda: Literal["BRL", "USD", "EUR"] | None = None
     confirmar_correcao_moeda: bool = False
+    classe_exposicao: str | None = Field(default=None, max_length=20, description="Vazio = a própria classe")
+    tipo_fii: str | None = Field(default=None, description="Vazio = inferido do setor/subsetor")
+
+    @field_validator("classe_exposicao", "tipo_fii")
+    @classmethod
+    def _exposicao(cls, v: str | None, info) -> str | None:
+        v = _classificacao_exposicao(v)
+        if info.field_name == "tipo_fii":
+            _validar_tipo_fii(v)
+        return v
 
     @field_validator("classe")
     @classmethod
@@ -200,8 +231,8 @@ class ClasseAtivoIn(BaseModel):
 
     @model_validator(mode="after")
     def _campos(self) -> "ClasseAtivoIn":
-        if not self.model_fields_set & {"classe", "mercado", "moeda"}:
-            raise ValueError("Informe a classe, bolsa ou moeda do ativo")
+        if not self.model_fields_set & {"classe", "mercado", "moeda", "classe_exposicao", "tipo_fii"}:
+            raise ValueError("Informe a classe, bolsa, moeda, exposição ou tipo de FII do ativo")
         return self
 
 
@@ -223,6 +254,8 @@ class AtivoOut(_Saida):
     coingecko_id: str | None = None
     data_vencimento: date | None = None
     isento_ir: bool = False
+    classe_exposicao: str | None = None
+    tipo_fii: str | None = None
 
 
 class AtivoFiltroOut(_Saida):
@@ -352,6 +385,8 @@ class BookIn(BaseModel):
     peso: Fracao
     ordem: int = 0
     classes: list[str] = Field(default_factory=list, description="Classes cujo book padrão é este")
+    banda_inferior: Fracao | None = Field(default=None, description="Tolerância abaixo do alvo, em p.p. do portfólio")
+    banda_superior: Fracao | None = Field(default=None, description="Tolerância acima do alvo, em p.p. do portfólio")
 
     @field_validator("classes")
     @classmethod
@@ -366,6 +401,8 @@ class BookOut(_Saida):
     peso: Num
     ordem: int
     classes: list[str]
+    banda_inferior: Num | None = None
+    banda_superior: Num | None = None
 
 
 class ExcecaoBookIn(BaseModel):
@@ -758,6 +795,37 @@ class PosicaoOut(BaseModel):
     book: str | None = None
     estrategia: str | None = None
     carteira: str | None = None
+    data_encerramento: date | None = None
+    classe_exposicao: str | None = None
+    tipo_fii: str | None = None
+    tipo_fii_inferido: bool = False
+
+
+class PassoPrecoMedioOut(BaseModel):
+    operacao_id: int
+    investidor_id: int
+    data: date
+    evento: str
+    daytrade: bool
+    preco: Num
+    cambio: Num
+    quantidade: Num
+    custo: Num
+    lucro_realizado: Num
+    quantidade_depois: Num
+    custo_depois: Num
+    preco_medio_depois: Num | None
+
+
+class MemoriaPrecoMedioOut(BaseModel):
+    ativo_id: int
+    ticker: str
+    moeda: str
+    investidores: int
+    quantidade: Num
+    custo: Num
+    preco_medio: Num | None
+    passos: list[PassoPrecoMedioOut]
 
 
 class SaldoCaixaOut(BaseModel):
@@ -790,6 +858,9 @@ class GrupoAlocacaoOut(BaseModel):
     valor_atual: Num
     valor_alvo: Num
     ajuste: Num
+    banda_inferior: Num | None = None
+    banda_superior: Num | None = None
+    situacao: Literal["abaixo", "dentro", "acima"] | None = None
 
 
 class ItemAlocacaoOut(BaseModel):
@@ -816,11 +887,19 @@ class CategoriaMetodologiaOut(BaseModel):
     valor_atual: Num
     peso_atual: Num
     peso_alvo: Num | None = None
+    banda_inferior: Num | None = None
+    banda_superior: Num | None = None
+    situacao: Literal["abaixo", "dentro", "acima"] | None = None
+
+
+Banda = Annotated[Decimal, Field(ge=0, le=1, max_digits=9, decimal_places=8)]
 
 
 class CategoriaMetaMetodologiaIn(BaseModel):
     nome: str
     peso_alvo: Decimal = Field(ge=0, le=1, max_digits=9, decimal_places=8)
+    banda_inferior: Banda | None = None
+    banda_superior: Banda | None = None
 
 
 class MetasMetodologiaIn(BaseModel):
@@ -830,6 +909,8 @@ class MetasMetodologiaIn(BaseModel):
 class CategoriaMetaMetodologiaOut(BaseModel):
     nome: str
     peso_alvo: Num | None
+    banda_inferior: Num | None = None
+    banda_superior: Num | None = None
 
 
 class MetasMetodologiaOut(BaseModel):
@@ -1347,6 +1428,52 @@ class ResumoOut(BaseModel):
     tir_am: float | None
     janelas: list[JanelaOut]
     proventos_mensais: list[tuple[date, Num]]
+
+
+class ContaPeriodoOut(BaseModel):
+    """Conta do dinheiro do período, pelo fluxo de caixa."""
+
+    inicio: date
+    fim: date
+    patrimonio_inicial: Num
+    patrimonio_final: Num
+    compras: Num
+    vendas: Num
+    amortizacoes: Num
+    transferencias: Num
+    proventos: Num
+    aluguel: Num
+    aporte_liquido: Num
+    capital_aplicado: Num
+    resultado: Num
+    valorizacao: Num
+    retorno_simples: Num | None
+    crescimento_patrimonio: Num | None
+
+
+class RiscoOut(BaseModel):
+    meses: int
+    volatilidade_aa: Num | None
+    sharpe: Num | None
+    meses_sharpe: int
+    drawdown_maximo: Num | None
+    drawdown_pico: date | None
+    drawdown_vale: date | None
+    drawdown_atual: Num | None
+
+
+class AnaliseRentabilidadeOut(BaseModel):
+    meses: int
+    conta: ContaPeriodoOut
+    twr: Num | None
+    twr_aa: Num | None
+    tir_aa: float | None
+    cdi: Num | None
+    ibov: Num | None
+    ipca: Num | None
+    risco: RiscoOut
+    explicacao: list[str]
+    meses_sem_cotacao: int
 
 
 class MatrizProventosOut(BaseModel):

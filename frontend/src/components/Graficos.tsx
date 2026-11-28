@@ -363,3 +363,121 @@ export function GraficoBarras({
     </div>
   );
 }
+
+interface PropsEmpilhadas {
+  datas: string[];
+  investido: number[];
+  mercado: number[];
+  formatar: (v: number) => string;
+  altura?: number;
+  titulo?: string;
+  /** Rótulo do eixo X (padrão: mês/ano). */
+  rotuloData?: (iso: string) => string;
+}
+
+const COR_INVESTIDO = "var(--primaria)";
+const COR_GANHO = "#7dd3fc";
+const COR_PERDA = "#fca5a5";
+
+/** Barras de patrimônio: base = valor investido; topo = ganho de capital (ou a perda, em vermelho, até o investido). */
+export function GraficoBarrasEmpilhadas({
+  datas,
+  investido,
+  mercado,
+  formatar,
+  altura = 230,
+  titulo,
+  rotuloData = mesAno,
+}: PropsEmpilhadas) {
+  const [foco, setFoco] = useState<number | null>(null);
+  const dica = useDica();
+  const { ref, largura: larguraTotal } = useLarguraGrafico(Boolean(datas.length));
+  if (!datas.length) return <p className="sutil">Sem dados para o período.</p>;
+  const maximo = Math.max(0, ...investido, ...mercado);
+  const minimo = Math.min(0, ...investido, ...mercado);
+  const { min, max, marcas } = escala(minimo, maximo, 5);
+  const w = larguraTotal - MARGEM.esquerda - MARGEM.direita;
+  const h = altura - MARGEM.topo - MARGEM.base;
+  const largura = w / datas.length;
+  const y = (v: number) => MARGEM.topo + h - ((v - min) / (max - min)) * h;
+  const ganho = mercado.map((m, i) => m - investido[i]);
+
+  const mover = (e: MouseEvent<SVGSVGElement>) => {
+    const caixa = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - caixa.left) / caixa.width) * larguraTotal;
+    const i = Math.floor((px - MARGEM.esquerda) / largura);
+    if (i < 0 || i >= datas.length) {
+      setFoco(null);
+      dica.esconder();
+      return;
+    }
+    setFoco(i);
+    dica.mover(e);
+  };
+  const sair = () => {
+    setFoco(null);
+    dica.esconder();
+  };
+  const series = [
+    { nome: "Valor investido", valores: investido },
+    { nome: "Ganho de capital", valores: ganho },
+    { nome: "Patrimônio", valores: mercado },
+  ];
+
+  return (
+    <div className="grafico" ref={ref}>
+      <svg
+        viewBox={`0 0 ${larguraTotal} ${altura}`}
+        onMouseMove={mover}
+        onMouseLeave={sair}
+        role="img"
+        aria-label={resumoGrafico(titulo, datas, series)}
+      >
+        {marcas.map((v) => (
+          <g key={v}>
+            <line x1={MARGEM.esquerda} x2={larguraTotal - MARGEM.direita} y1={y(v)} y2={y(v)} className="grade" />
+            <text x={MARGEM.esquerda - 6} y={y(v) + 4} textAnchor="end" className="eixo">
+              {formatar(v)}
+            </text>
+          </g>
+        ))}
+        {datas.map((d, i) => {
+          const x = MARGEM.esquerda + i * largura + largura * 0.15;
+          const base = Math.min(investido[i], mercado[i]);
+          const topo = Math.max(investido[i], mercado[i]);
+          const opacidade = foco === null || foco === i ? 1 : 0.5;
+          return (
+            <g key={d} opacity={opacidade}>
+              <rect x={x} width={largura * 0.7} y={Math.min(y(base), y(0))} height={Math.max(1, Math.abs(y(0) - y(base)))} fill={COR_INVESTIDO} />
+              {topo > base && (
+                <rect x={x} width={largura * 0.7} y={y(topo)} height={Math.max(1, y(base) - y(topo))} fill={ganho[i] >= 0 ? COR_GANHO : COR_PERDA} />
+              )}
+            </g>
+          );
+        })}
+        {rotulosX(datas.length).map((i) => (
+          <text key={i} x={MARGEM.esquerda + (i + 0.5) * largura} y={altura - 6} textAnchor="middle" className="eixo">
+            {rotuloData(datas[i])}
+          </text>
+        ))}
+      </svg>
+      <div className="legenda">
+        <span><span className="bolinha" style={{ background: COR_INVESTIDO }} /> Valor investido</span>
+        <span><span className="bolinha" style={{ background: COR_GANHO }} /> Ganho de capital</span>
+        <span><span className="bolinha" style={{ background: COR_PERDA }} /> Perda de capital</span>
+      </div>
+      <DadosGrafico titulo={titulo} datas={datas} series={series} formatar={formatar} />
+      {foco !== null && (
+        <Dica posicao={dica.posicao}>
+          <div className="dica-titulo">{rotuloData(datas[foco])}</div>
+          <div><span className="bolinha" style={{ background: COR_INVESTIDO }} /> Investido: <strong>{formatoDica(formatar)(investido[foco])}</strong></div>
+          <div>
+            <span className="bolinha" style={{ background: ganho[foco] >= 0 ? COR_GANHO : COR_PERDA }} />{" "}
+            {ganho[foco] >= 0 ? "Ganho" : "Perda"} de capital: <strong>{formatoDica(formatar)(ganho[foco])}</strong>
+          </div>
+          <div>Patrimônio: <strong>{formatoDica(formatar)(mercado[foco])}</strong></div>
+        </Dica>
+      )}
+    </div>
+  );
+}
