@@ -6,6 +6,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.7.1] - 2026-11-28
+
+### Alterado
+- Processo de release: todo merge na `main` atualiza a versão e o CHANGELOG e cria a tag `vX.Y.Z` no mesmo ciclo; a skill `git-workflow` e os guias de Git foram ajustados e não preveem mais pacote piloto/final.
+
+### Removido
+- Skill de geração de executável, que não faz parte da distribuição desta aplicação.
+
 ## [1.7.0] - 2026-11-28
 
 ### Adicionado
@@ -224,7 +232,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.0...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.5.0...v1.6.0
