@@ -2,9 +2,9 @@
 
 ## Objetivo
 
-Padronizar como publicamos uma versão: definir a versão → atualizar o
-`CHANGELOG.md` → validar em `homolog` → gerar piloto → integrar em `main` →
-gerar pacote final → criar tag `vX.Y.Z` → publicar a Release no GitLab.
+Padronizar como publicamos uma versão: validar em `homolog` → integrar em
+`main` → **no merge na `main`**: definir a versão, atualizar a fonte da versão e o
+`CHANGELOG.md` e criar a tag `vX.Y.Z` → publicar a Release (opcional).
 
 Este guia conecta três peças:
 
@@ -22,8 +22,8 @@ Siga a regra de [versionamento.md](versionamento.md) (`MAJOR.MINOR.CORREÇÃO`):
 | **MINOR** (`1.3.0`) | Nova funcionalidade (`feat`) |
 | **CORREÇÃO** (`1.2.4`) | Correção / ajuste (`fix`, `perf`) |
 
-Atualize também a fonte única da versão no app (`__version__`), conforme o
-padrão do header, antes de gerar o piloto.
+Atualize também a fonte única da versão no app (`__version__` e, se houver,
+`package.json`/`package-lock.json`), no merge para a `main`.
 
 ## 2. Atualizar o `CHANGELOG.md`
 
@@ -75,72 +75,48 @@ Dica para levantar o que entrou desde a última tag:
 git log v1.1.0..HEAD --pretty=format:"- %s"
 ```
 
-## 3. Preparar e validar em `homolog`
+## 3. Validar em `homolog`
 
-A versão e o `CHANGELOG.md` devem ser atualizados em uma branch de
-desenvolvimento, usando o prefixo correspondente à mudança (`feature/`,
-`refactor/`, `fix/` ou `docs/`). Faça o MR para `homolog` conforme
-[branches.md](branches.md).
-
-Use a branch de desenvolvimento correspondente às mudanças da versão (não crie
-uma branch de release com prefixo fora do padrão):
+Desenvolva na branch correspondente à mudança (`feature/`, `refactor/`, `fix/`
+ou `docs/`) e faça o MR para `homolog` conforme [branches.md](branches.md).
+Durante o desenvolvimento, registre as mudanças em `## [Não lançado]` no
+`CHANGELOG.md`; a versão só é definida no merge para a `main`.
 
 ```bash
-# Atualize a branch da tarefa a partir da homolog atual
 git checkout homolog
 git pull origin homolog
 git checkout -b feature/minha-funcionalidade
 
-# Atualize __version__ e CHANGELOG.md e faça os commits nesta branch
+# Desenvolva, registre em [Não lançado] e faça os commits nesta branch
 git add .
-git commit -m "feat: adiciona a funcionalidade da versão 1.2.0"
+git commit -m "feat: adiciona a funcionalidade"
 
-# 3. Publique e abra o Merge Request para homolog
 git push origin feature/minha-funcionalidade
-# Abra o MR no GitLab: feature/minha-funcionalidade -> homolog
+# Abra o MR: feature/minha-funcionalidade -> homolog
 ```
 
-Use no exemplo o prefixo que corresponda à mudança real: `feature/`,
-`refactor/`, `fix/` ou `docs/`. Se a versão não acompanhar uma funcionalidade
-nova, não use `feature/` nem `feat:` apenas por ser uma atualização de versão.
-Siga [branches.md](branches.md) e [commits.md](commits.md).
-
 Depois do merge para `homolog`, 2 ou 3 pessoas executam os testes de
-homologação. Se não houver falhas, gere e valide o **pacote piloto a partir de
-`homolog`**. Registre a versão, os resultados dos testes e a aprovação do
-piloto. Se forem encontrados problemas, corrija-os em uma nova branch de
+homologação. Se forem encontrados problemas, corrija-os em uma nova branch de
 desenvolvimento e percorra novamente o fluxo até `homolog`.
 
-Para apps com executável, siga a skill `gerar-exe` para gerar e validar
-o pacote piloto.
+## 4. Integrar na `main` e preparar a versão
 
-O gerador identifica automaticamente a branch conforme
-[versionamento.md](versionamento.md): o primeiro piloto é
-`<aplicacao>-piloto-v<versao>` (ex.: `gwcel-piloto-v1.2.0`); novos builds da
-mesma versão recebem `-r1`, `-r2`, ... por reserva no histórico persistente.
-Não informe manualmente o canal nem a revisão, não sobrescreva pilotos
-anteriores e não use apenas o conteúdo de `dist` como contador.
+Com a homologação concluída, abra o MR `homolog` → `main`, com pelo menos
+**2 aprovações**. O merge na `main` é a release; no mesmo ciclo:
 
-## 4. Aprovar em produção e gerar o pacote final
-
-Com o piloto aprovado, abra no GitLab o MR `homolog` → `main`. O MR deve ter
-pelo menos **2 aprovações**. Depois do merge, gere e valide o **pacote final a
-partir da `main`**. O pacote final deve corresponder ao código integrado e
-aprovado; não publique o pacote piloto como se fosse o pacote final.
-
-Para apps com executável, siga a skill `gerar-exe` também para gerar e
-validar o pacote final.
-
-O nome de produção é `<aplicacao>-v<versao>` (ex.: `gwcel-v1.2.0`), sem
-`piloto` e sem revisão de piloto. Preserve a mesma versão aprovada; faça o
-build do código integrado na `main`, sem renomear/reaproveitar o binário
-de `homolog`. Origem não verificável deve bloquear a distribuição, nunca
-ser tratada como produção.
+1. Defina `X.Y.Z` (seção 1) a partir do que entrou desde a última tag.
+2. Atualize a fonte da versão (`__version__` e, se houver,
+   `npm version X.Y.Z --no-git-tag-version`) e procure a versão antiga no
+   repositório para não deixar nenhum ponto para trás.
+3. No `CHANGELOG.md`, mova `[Não lançado]` para `## [X.Y.Z] - AAAA-MM-DD`,
+   deixe `[Não lançado]` vazio e atualize os links de comparação do rodapé.
+4. Faça o commit `docs(release): prepara a versão X.Y.Z` (branch
+   `docs/release-vX-Y-Z`), rode os testes e integre-o à `main`.
 
 ## 5. Criar a tag `vX.Y.Z`
 
-Crie a tag somente depois que a versão tiver sido integrada à `main` e o pacote
-final tiver sido gerado e validado:
+Crie a tag assim que a `main` remota contiver o commit da release, no próprio
+ciclo do merge, sem esperar outra etapa:
 
 ```bash
 git checkout main
@@ -149,7 +125,7 @@ git pull
 # Tag anotada (recomendada — guarda autor, data e mensagem)
 git tag -a v1.2.0 -m "Release 1.2.0"
 
-# Enviar a tag para o GitLab
+# Enviar a tag para o remoto
 git push origin v1.2.0
 ```
 
@@ -158,23 +134,24 @@ Conferir:
 ```bash
 git tag
 git show v1.2.0
+git ls-remote --tags origin v1.2.0
 ```
 
 Use sempre o prefixo `v` (ex.: `v1.2.0`), conforme
-[versionamento.md](versionamento.md).
+[versionamento.md](versionamento.md). Não mova, recrie nem exclua uma tag já
+publicada sem autorização.
 
-## 6. Publicar a Release no GitLab
+## 6. Publicar a Release (opcional)
 
-A **Release** é a vitrine da tag: título, notas e anexos (ex.: o pacote final).
+A **Release** é a vitrine da tag: título e notas.
 
 ### 6.1. Pela interface
 
-1. **Deploy → Releases → New release**.
+1. **Deploy → Releases → New release** (no GitHub: **Releases → Draft a new release**).
 2. **Tag name:** selecione `v1.2.0`.
 3. **Release title:** `v1.2.0`.
 4. **Release notes:** cole a seção correspondente do `CHANGELOG.md`.
-5. Em **Release assets**, anexe o pacote final/artefatos, se houver.
-6. **Create release**.
+5. **Create release**.
 
 ### 6.2. Automático via CI (opcional)
 
@@ -201,16 +178,13 @@ release_job:
 
 ## Checklist de release
 
-- [ ] Versão decidida conforme [versionamento.md](versionamento.md).
-- [ ] `__version__` atualizado (fonte única).
-- [ ] `CHANGELOG.md` com a nova seção (data + itens).
 - [ ] MR de desenvolvimento integrado em `homolog`.
 - [ ] Homologação realizada por 2 ou 3 pessoas, sem falhas pendentes.
-- [ ] Pacote piloto gerado e aprovado a partir de `homolog`.
-- [ ] Nome do piloto contém `-piloto-`; revisão automática registrada sem colisões.
 - [ ] MR `homolog` → `main` aprovado por pelo menos 2 pessoas e integrado.
-- [ ] Pacote final gerado e validado a partir de `main` (`.exe`, se aplicável).
-- [ ] Nome final segue `<aplicacao>-v<versao>`, sem `piloto` nem revisão de piloto.
-- [ ] Tag `vX.Y.Z` criada e enviada (`git push origin vX.Y.Z`).
-- [ ] Release publicada no GitLab com as notas do changelog.
+- [ ] Versão decidida conforme [versionamento.md](versionamento.md).
+- [ ] Fonte da versão atualizada (`__version__`, `package.json`, …) sem sobras da versão antiga.
+- [ ] `CHANGELOG.md` com a nova seção (data + itens), `[Não lançado]` vazio e links atualizados.
+- [ ] Commit `docs(release): prepara a versão X.Y.Z` integrado à `main`, com os testes passando.
+- [ ] Tag anotada `vX.Y.Z` criada no commit da `main` e enviada (`git push origin vX.Y.Z`).
+- [ ] Release publicada com as notas do changelog (opcional).
 - [ ] Equipe comunicada.

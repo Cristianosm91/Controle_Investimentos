@@ -1,6 +1,6 @@
 # Release — roteiro e verificações
 
-Complementa `git-workflow` (fluxo de branches, tag e pacotes piloto/produção). Esta referência
+Complementa `git-workflow` (fluxo de branches e release no merge na `main`). Esta referência
 **não** redefine esse fluxo; descreve o que validar tecnicamente em cada release.
 
 ## 1. Versão em fonte única
@@ -18,12 +18,14 @@ Complementa `git-workflow` (fluxo de branches, tag e pacotes piloto/produção).
 - Sem dados internos, nomes pessoais, caminhos de máquina ou valores reais.
 
 ## 3. Sequência (respeitando `git-workflow`)
-1. Atualizar versão (fonte única) + CHANGELOG na branch de desenvolvimento.
+1. Registrar as mudanças em `[Não lançado]` no CHANGELOG na branch de desenvolvimento.
 2. MR para a branch de homologação; pipeline verde é pré-requisito.
-3. Pacote piloto gerado a partir da homologação (se o projeto usar).
-4. MR para a branch de produção com as aprovações exigidas; pipeline verde.
-5. Tag anotada `vX.Y.Z` **no commit integrado** na produção: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
-6. Pipeline de release gera artefatos a partir da tag.
+3. MR para a branch de produção com as aprovações exigidas; pipeline verde.
+4. No merge na produção: atualizar a versão (fonte única) e mover `[Não lançado]` para
+   `## [X.Y.Z] - AAAA-MM-DD` (commit `docs(release): prepara a versão X.Y.Z`).
+5. Tag anotada `vX.Y.Z` **no commit integrado** na produção, no mesmo ciclo do merge:
+   `git tag -a vX.Y.Z -m "Release X.Y.Z"` e `git push origin vX.Y.Z`.
+6. Se houver pipeline de release, ele publica as notas a partir da tag.
 
 > Push de tag e operações em branches protegidas seguem a proteção e o protocolo de confirmação
 > do `git-workflow`. Esta skill nunca executa push sem esse fluxo.

@@ -33,12 +33,14 @@ Não use outros prefixos para branches de desenvolvimento.
 ### Homologação — `homolog`
 
 Branch compartilhada que recebe MRs das branches de desenvolvimento. É a etapa
-de validação por 2 ou 3 pessoas e a origem do pacote piloto.
+de validação por 2 ou 3 pessoas.
 
 ### Produção — `main`
 
-Branch oficial. Só recebe MR de `homolog`, depois da aprovação do piloto e de
-pelo menos 2 aprovações no MR. É a origem do pacote final.
+Branch oficial. Só recebe MR de `homolog`, depois da homologação e de
+pelo menos 2 aprovações no MR. Todo merge na `main` publica uma versão:
+atualiza a versão e o `CHANGELOG.md` e cria a tag `vX.Y.Z`
+(ver [tag-release.md](tag-release.md)).
 
 ## Fluxo de trabalho
 
@@ -73,23 +75,22 @@ feature/exportacao-csv  →  homolog
 
 Revise o destino antes de criar o MR. Não abra diretamente para `main`.
 
-### 4. Homologar e gerar o piloto
+### 4. Homologar
 
 Após o merge em `homolog`, 2 ou 3 pessoas testam a aplicação. Registre o
 resultado e corrija qualquer falha em uma nova branch de desenvolvimento,
-seguindo novamente o fluxo de MR para `homolog`. Quando os testes não
-identificarem falhas, gere e valide o pacote piloto a partir de `homolog`.
+seguindo novamente o fluxo de MR para `homolog`.
 
 ### 5. Aprovar para produção
 
-Com o piloto aprovado, abra o MR:
+Com a homologação concluída, abra o MR:
 
 ```text
 homolog  →  main
 ```
 
-O MR para `main` exige pelo menos 2 aprovações. Após a aprovação e o merge,
-gere e valide o pacote final a partir de `main` antes de publicar em produção.
+O MR para `main` exige pelo menos 2 aprovações. No merge, atualize a versão e o
+`CHANGELOG.md` e crie a tag `vX.Y.Z`, conforme [tag-release.md](tag-release.md).
 
 ### 6. Limpar a branch de desenvolvimento
 
@@ -143,9 +144,9 @@ Desenvolve + commita + testa + revisão do agente
       ↓
 MR da branch de desenvolvimento para homolog
       ↓
-2 ou 3 pessoas homologam → pacote piloto
+2 ou 3 pessoas homologam
       ↓
 MR de homolog para main (mínimo de 2 aprovações)
       ↓
-Pacote final → produção
+Versão + CHANGELOG + tag vX.Y.Z → produção
 ```

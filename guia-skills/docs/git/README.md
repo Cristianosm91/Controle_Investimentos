@@ -53,9 +53,9 @@ Atualizo homolog
   → crio feature/ | refactor/ | fix/ | docs/
   → desenvolvo, commito, testo e recebo revisão do agente
   → MR para homolog
-  → 2 ou 3 pessoas testam; pacote piloto aprovado
+  → 2 ou 3 pessoas testam (homologação)
   → MR homolog → main (mínimo de 2 aprovações)
-  → pacote final para produção
+  → no merge na main: versão, CHANGELOG e tag vX.Y.Z
 ```
 
 Consulte [branches.md](branches.md) para o fluxo completo e as exceções.
@@ -70,7 +70,7 @@ Consulte [branches.md](branches.md) para o fluxo completo e as exceções.
   [protecao-main.md](protecao-main.md)); o MR para `main` requer pelo menos 2 aprovações.
 - **Tags e Releases** — marcam versões oficiais (ex.: `v1.2.0`) e publicam as
   novidades (ver [tag-release.md](tag-release.md)).
-- **CI/CD (pipelines)** — o GitLab pode **testar e gerar o `.exe`
+- **CI/CD (pipelines)** — a plataforma pode **rodar lint e testes
   automaticamente** a cada envio, sem ninguém fazer à mão.
 - **Histórico e culpa saudável** (`blame`) — dá para ver quem mudou cada linha e
   por quê, lendo as mensagens de commit.
@@ -138,9 +138,9 @@ git commit -m "feat(export): adiciona exportação para CSV"
 git push origin feature/exportacao-csv
 
 # 5. Abrir MR feature/... -> homolog
-# 6. Após merge em homolog, 2 ou 3 pessoas testam e aprovam o piloto
+# 6. Após merge em homolog, 2 ou 3 pessoas testam e aprovam
 # 7. Abrir MR homolog -> main (mínimo de 2 aprovações)
-# 8. Após o merge, gerar o pacote final para produção
+# 8. No merge na main: atualizar versão e CHANGELOG e criar a tag vX.Y.Z
 ```
 
 ---
@@ -159,11 +159,11 @@ Para fechar um fluxo profissional completo no GitLab, ainda faltam:
 2. **Template de MR e de Issue** (`.gitlab/merge_request_templates/` e
    `.gitlab/issue_templates/`) — padroniza descrição, checklist e critérios de
    aceite direto na interface do GitLab.
-3. **CI/CD (`.gitlab-ci.yml`)** — pipeline mínima: lint, testes e build do
-   `.exe` automático. Fecha o ciclo com a skill `gerar-exe`.
+3. **CI/CD (`.gitlab-ci.yml` ou GitHub Actions)** — pipeline mínima: lint e
+   testes antes do merge.
 4. **`CONTRIBUTING.md` + `.gitignore` padrão** — porta de entrada única e
-   `.gitignore` base (Python/PyInstaller: `__pycache__/`, `build/`, `dist/`,
-   `*.spec`, `venv/`) para não versionar lixo.
+   `.gitignore` base para não versionar lixo (`__pycache__/`, `node_modules/`,
+   `dist/`, bancos e logs locais).
 
 ### Já cobertos nesta pasta
 
