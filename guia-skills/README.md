@@ -61,8 +61,7 @@ Guia/
 | Skill | Uso | Regras de referência |
 |---|---|---|
 | [app-ux](.github/skills/app-ux/SKILL.md) | Barra de título, ícone, versão no header, DPI | `docs/ux/` |
-| [gerar-exe](.github/skills/gerar-exe/SKILL.md) | Gerar `.exe` com PyInstaller (ícone, `--add-data`, `_MEIPASS`) | `docs/ux/`, `docs/git/versionamento.md` |
-| [git-workflow](.github/skills/git-workflow/SKILL.md) | Commits, branches, merge/push com confirmação (proteção de `homolog`/`main`), versão, tag/Release | `docs/git/` |
+| [git-workflow](.github/skills/git-workflow/SKILL.md) | Commits, branches, merge/push com confirmação (proteção de `homolog`/`main`), versão, CHANGELOG e tag no merge na `main` | `docs/git/` |
 | [salvar-senha](.github/skills/salvar-senha/SKILL.md) | "Lembrar senha" com DPAPI | `docs/seguranca/` |
 | [redigir-dados-sensiveis](.github/skills/redigir-dados-sensiveis/SKILL.md) | Anonimizar dados sensíveis em screenshots (Loja/PDV/NSU/Valor, usuário, caminhos) | — |
 | [gerar-pdf](.github/skills/gerar-pdf/SKILL.md) | Montar PDF/carrossel a partir de imagens | — |
@@ -128,7 +127,6 @@ No chat do Copilot (modo **Agent**), há duas formas:
 | Skill | O que digitar (exemplo) |
 |---|---|
 | `app-ux` | `/app-ux aplique a barra de título frameless neste app` |
-| `gerar-exe` | `/gerar-exe gere o executável do MeuApp.py` |
 | `git-workflow` | `/git-workflow gere a mensagem de commit das minhas alterações` |
 | `salvar-senha` | `/salvar-senha implemente o "Lembrar senha" na tela de login` |
 | `redigir-dados-sensiveis` | `/redigir-dados-sensiveis esconda Loja, PDV e NSU deste print` |

@@ -146,8 +146,8 @@ para escolher. Nunca fixe um ícone por conta própria.
    _ICON_PATH = next((p for p in _ICON_CANDIDATES if os.path.isfile(p)), "")
    ```
 
-4. Registre a escolha para reutilizá-la no build por meio da skill
-   `gerar-exe`; `--icon` e `--add-data` devem usar exatamente o mesmo `.ico`.
+4. Registre a escolha para reutilizá-la no empacotamento do app desktop;
+   `--icon` e `--add-data` devem usar exatamente o mesmo `.ico`.
 
 ## Checklist antes de gerar o `.exe`
 
