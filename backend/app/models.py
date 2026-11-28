@@ -52,6 +52,9 @@ class MetaMetodologia(Base):
     metodologia: Mapped[str] = mapped_column(String(10), primary_key=True)
     categoria: Mapped[str] = mapped_column(String(30), primary_key=True)
     peso_alvo: Mapped[Decimal] = mapped_column(Valor)
+    # Bandas de tolerância em pontos percentuais do patrimônio (fração); vazio = sem banda.
+    banda_inferior: Mapped[Decimal | None] = mapped_column(Valor)
+    banda_superior: Mapped[Decimal | None] = mapped_column(Valor)
 
 
 class Corretora(Base):
@@ -115,6 +118,11 @@ class Ativo(Base):
     # Renda fixa: vencimento do título e isenção de IR (LCI, LCA, CRI, CRA, poupança, debênture incentivada).
     data_vencimento: Mapped[date | None] = mapped_column(Date)
     isento_ir: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Classe que o ativo representa na alocação (ex.: ETF de renda fixa → R.FIXA); vazio = a própria classe.
+    # Não afeta IR nem filtros por classe.
+    classe_exposicao: Mapped[str | None] = mapped_column(String(20))
+    # Tipo de FII (TIJOLO, PAPEL...); vazio = inferido do setor/subsetor quando possível.
+    tipo_fii: Mapped[str | None] = mapped_column(String(20))
 
 
 class LoteImportacao(Base):
@@ -477,6 +485,9 @@ class Book(Base):
     nome: Mapped[str] = mapped_column(String(60), unique=True)
     peso: Mapped[Decimal] = mapped_column(Valor, default=Decimal(0))  # fração da estratégia
     ordem: Mapped[int] = mapped_column(default=0)
+    # Bandas de tolerância em pontos percentuais do portfólio (fração); vazio = sem banda.
+    banda_inferior: Mapped[Decimal | None] = mapped_column(Valor)
+    banda_superior: Mapped[Decimal | None] = mapped_column(Valor)
 
     estrategia: Mapped[Estrategia] = relationship()
 

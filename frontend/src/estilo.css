@@ -2572,3 +2572,187 @@ a.botao.botao-primario:hover {
   color: #1e293b;
   text-decoration: none;
 }
+
+/* ---------- valor com a conta (dica com a fórmula e os números) ---------- */
+
+.portfolio-ajuda-gatilho.ajuda-conta {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted #94a3b8;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.portfolio-ajuda-gatilho.ajuda-conta:hover:not(:disabled) {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+.ajuda-conta-numeros {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+button.link.botao-calculo {
+  padding: 0;
+  font-size: 0.78rem;
+}
+
+/* ---------- calculadora do preço médio ---------- */
+
+.memoria-pm {
+  max-height: min(60vh, 520px);
+  overflow: auto;
+}
+
+.memoria-pm .etiqueta {
+  margin-left: 0.4rem;
+}
+
+/* ---------- bandas de rebalanceamento ---------- */
+
+.etiqueta.banda-dentro {
+  background: #dcfce7;
+  color: var(--positivo);
+}
+
+.etiqueta.banda-abaixo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.etiqueta.banda-acima {
+  background: #fee2e2;
+  color: var(--negativo);
+}
+
+.meta-categoria {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.meta-categoria > label {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+/* ---------- entender a rentabilidade, risco e evolução do patrimônio ---------- */
+
+.titulo-secao {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.entender h4 {
+  margin: 1rem 0 0.4rem;
+}
+
+.entender-medidas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.75rem;
+}
+
+.entender-medidas > div {
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.entender-medidas h4 {
+  margin: 0 0 0.25rem;
+}
+
+.entender-medidas strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entender-explicacao {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+
+.conta-dinheiro {
+  width: auto;
+  min-width: min(100%, 420px);
+}
+
+.conta-dinheiro th {
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+
+.conta-sinal {
+  display: inline-block;
+  width: 1rem;
+  color: var(--sutil);
+  font-weight: 700;
+}
+
+.conta-dinheiro .conta-total th,
+.conta-dinheiro .conta-total td {
+  border-top: 2px solid var(--borda);
+  font-weight: 600;
+}
+
+details.entender-periodo {
+  margin: 1rem 0;
+}
+
+details.entender-periodo > summary {
+  cursor: pointer;
+}
+
+.evolucao-patrimonio {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.evolucao-resumo {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.evolucao-resumo dt {
+  color: var(--sutil);
+  font-size: 0.82rem;
+}
+
+.evolucao-resumo dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .evolucao-patrimonio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .evolucao-resumo {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+select.seletor-discreto {
+  min-height: 0;
+  padding: 0 0.2rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--sutil);
+  font-size: 0.8rem;
+}

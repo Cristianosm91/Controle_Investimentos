@@ -6,9 +6,26 @@ import { AjudaIndicador } from "../components/AjudaIndicador";
 import { CabecalhoAjuda } from "../components/AjudaTabela";
 import { moeda, numero, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
-import type { Alocacao as TAlocacao, GrupoAlocacao, ItemAlocacao, MetodologiaAlocacao } from "../tipos";
+import type { Alocacao as TAlocacao, GrupoAlocacao, ItemAlocacao, MetodologiaAlocacao, SituacaoBanda } from "../tipos";
 
 type Modo = "comprar" | "rebalancear";
+
+const ROTULO_SITUACAO: Record<SituacaoBanda, string> = { abaixo: "Abaixo da banda", dentro: "Dentro da banda", acima: "Acima da banda" };
+
+function Banda({ inferior, superior }: { inferior?: number | null; superior?: number | null }) {
+  if (inferior == null && superior == null) return <span className="sutil">—</span>;
+  const pp = (v: number) => `${(v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} p.p.`;
+  return (
+    <span>
+      {inferior != null ? `−${pp(inferior)}` : "—"} / {superior != null ? `+${pp(superior)}` : "—"}
+    </span>
+  );
+}
+
+function Situacao({ situacao }: { situacao?: SituacaoBanda | null }) {
+  if (!situacao) return <span className="sutil">—</span>;
+  return <span className={`etiqueta banda-${situacao}`}>{ROTULO_SITUACAO[situacao]}</span>;
+}
 
 function Desvio({ alvo, atual }: { alvo: number; atual: number }) {
   const desvio = atual - alvo;
@@ -16,6 +33,7 @@ function Desvio({ alvo, atual }: { alvo: number; atual: number }) {
 }
 
 function TabelaGrupos({ titulo, grupos }: { titulo: string; grupos: GrupoAlocacao[] }) {
+  const comBanda = grupos.some((g) => g.banda_inferior != null || g.banda_superior != null);
   return (
     <div className="painel">
       <h3>{titulo}</h3>
@@ -27,6 +45,12 @@ function TabelaGrupos({ titulo, grupos }: { titulo: string; grupos: GrupoAlocaca
               <th className="num"><CabecalhoAjuda titulo="Alvo" texto="Percentual definido como objetivo para esta estratégia ou book, conforme os pesos configurados." /></th>
               <th className="num"><CabecalhoAjuda titulo="Atual" texto="Percentual da posição atual em relação ao patrimônio considerado no filtro." /></th>
               <th className="num"><CabecalhoAjuda titulo="Desvio" texto="Diferença entre o percentual atual e o alvo (atual menos alvo). Valor positivo indica acima do alvo; negativo, abaixo." /></th>
+              {comBanda && (
+                <>
+                  <th className="num"><CabecalhoAjuda titulo="Banda" texto="Tolerância em pontos percentuais abaixo e acima do alvo, configurada no book (Configurações → Estratégias & Books)." /></th>
+                  <th><CabecalhoAjuda titulo="Situação" texto="Abaixo: atual menor que alvo − banda inferior; acima: atual maior que alvo + banda superior; dentro: entre os dois limites (inclusive)." /></th>
+                </>
+              )}
               <th className="num"><CabecalhoAjuda titulo="Valor atual" texto="Valor considerado para a posição; sem cotação disponível, a alocação usa o custo da posição." /></th>
               <th className="num"><CabecalhoAjuda titulo="Ajuste" texto="Valor sugerido para aproximar a posição do peso-alvo, considerando o aporte, o modo e as restrições do simulador." /></th>
             </tr>
@@ -43,6 +67,12 @@ function TabelaGrupos({ titulo, grupos }: { titulo: string; grupos: GrupoAlocaca
                 <td className="num">
                   <Desvio alvo={g.peso_alvo} atual={g.peso_atual} />
                 </td>
+                {comBanda && (
+                  <>
+                    <td className="num"><Banda inferior={g.banda_inferior} superior={g.banda_superior} /></td>
+                    <td><Situacao situacao={g.situacao} /></td>
+                  </>
+                )}
                 <td className="num">{moeda(g.valor_atual)}</td>
                 <td className="num">{moeda(g.ajuste)}</td>
               </tr>
@@ -56,6 +86,7 @@ function TabelaGrupos({ titulo, grupos }: { titulo: string; grupos: GrupoAlocaca
 
 function TabelaMetodologia({ metodologia, mostrarMeta }: { metodologia: MetodologiaAlocacao; mostrarMeta: boolean }) {
   const metas = metodologia.categorias.filter((categoria) => categoria.peso_alvo != null);
+  const comBanda = mostrarMeta && metodologia.categorias.some((c) => c.situacao);
   return (
     <div className="painel">
       <h3>{metodologia.nome}</h3>
@@ -67,6 +98,7 @@ function TabelaMetodologia({ metodologia, mostrarMeta }: { metodologia: Metodolo
               <th scope="col" className="num"><CabecalhoAjuda titulo="Valor atual" texto="Valor atual das posições na categoria, calculado com os critérios de cotação e caixa descritos nesta tela." /></th>
               <th scope="col" className="num"><CabecalhoAjuda titulo="% atual" texto="Participação do valor da categoria no patrimônio considerado para esta metodologia." /></th>
               <th scope="col" className="num"><CabecalhoAjuda titulo="Meta" texto="Peso-alvo configurado para a categoria. As metas individuais são exibidas somente ao selecionar um investidor." /></th>
+              {comBanda && <th scope="col"><CabecalhoAjuda titulo="Situação" texto="Posição da categoria em relação à banda configurada na meta (Configurações → Metas ARCA e KRAKEN)." /></th>}
             </tr>
           </thead>
           <tbody>
@@ -76,6 +108,11 @@ function TabelaMetodologia({ metodologia, mostrarMeta }: { metodologia: Metodolo
                 <td className="num">{moeda(categoria.valor_atual)}</td>
                 <td className="num">{percentual(categoria.peso_atual)}</td>
                 <td className="num">{percentual(mostrarMeta ? categoria.peso_alvo : null)}</td>
+                {comBanda && (
+                  <td>
+                    <Situacao situacao={categoria.situacao} />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -85,6 +122,7 @@ function TabelaMetodologia({ metodologia, mostrarMeta }: { metodologia: Metodolo
               <td className="num">{moeda(metodologia.total_atual)}</td>
               <td className="num">{percentual(metodologia.peso_total)}</td>
               <td className="num">{percentual(mostrarMeta && metas.length ? metas.reduce((total, categoria) => total + (categoria.peso_alvo ?? 0), 0) : null)}</td>
+              {comBanda && <td />}
             </tr>
           </tfoot>
         </table>
@@ -106,15 +144,16 @@ export function Alocacao() {
   const [aporte, setAporte] = useState("");
   const [modo, setModo] = useState<Modo>("comprar");
   const [respeitarTeto, setRespeitarTeto] = useState(true);
+  const [soForaDaBanda, setSoForaDaBanda] = useState(false);
   const [ordem, setOrdem] = useState("ajuste");
   const [soAjustes, setSoAjustes] = useState(false);
   const aporteAdiado = useDeferredValue(aporte);
 
   const { data: r, isLoading, isPlaceholderData, error } = useQuery({
-    queryKey: ["alocacao", filtro, aporteAdiado, modo, respeitarTeto],
+    queryKey: ["alocacao", filtro, aporteAdiado, modo, respeitarTeto, soForaDaBanda],
     queryFn: () =>
       api.get<TAlocacao>(
-        `/alocacao${query({ investidores: filtro, aporte: Number(aporteAdiado || 0), modo, respeitar_teto: respeitarTeto })}`,
+        `/alocacao${query({ investidores: filtro, aporte: Number(aporteAdiado || 0), modo, respeitar_teto: respeitarTeto, so_fora_da_banda: soForaDaBanda })}`,
       ),
     placeholderData: (anterior) => anterior,
   });
@@ -161,6 +200,14 @@ export function Alocacao() {
         <label className="check">
           <input type="checkbox" checked={respeitarTeto} onChange={(e) => setRespeitarTeto(e.target.checked)} />
           Não comprar acima do preço-teto
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={soForaDaBanda} onChange={(e) => setSoForaDaBanda(e.target.checked)} />
+          Só books fora da banda
+          <AjudaIndicador
+            titulo="Só books fora da banda"
+            texto="No modo só comprar, o aporte vai apenas para books abaixo da banda inferior; no rebalanceamento, só são ajustados os books fora da banda. Configure as bandas em Configurações → Estratégias & Books."
+          />
         </label>
       </form>
 

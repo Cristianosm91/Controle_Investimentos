@@ -121,3 +121,41 @@ export function CabecalhoAjuda({ titulo, texto }: { titulo: string; texto: strin
     </span>
   );
 }
+
+/** Valor que, ao passar o mouse ou focar, mostra a conta que o produziu (fórmula com os números).
+ *  `rotulo` deve incluir o valor exibido: ele vira o nome acessível do botão. */
+export function ValorComConta({
+  rotulo,
+  formula,
+  conta,
+  nota,
+  children,
+}: {
+  rotulo: string;
+  formula: string;
+  conta: string;
+  nota?: string;
+  children: ReactNode;
+}) {
+  return (
+    <AjudaTabela
+      label={`${rotulo} (ver a conta)`}
+      classe="ajuda-conta"
+      texto={
+        <>
+          <em>{formula}</em>
+          <br />
+          <strong className="ajuda-conta-numeros">{conta}</strong>
+          {nota && (
+            <>
+              <br />
+              <span className="sutil">{nota}</span>
+            </>
+          )}
+        </>
+      }
+    >
+      {children}
+    </AjudaTabela>
+  );
+}

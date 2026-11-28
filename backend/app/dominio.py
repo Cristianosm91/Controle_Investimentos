@@ -19,6 +19,15 @@ EVENTOS_OPERACAO: dict[str, str] = {
     "VENDA_SUBSCRICAO": "Venda de direito de subscrição",
 }
 
+# Tipo de FII pela exposição real do fundo (usado em exposição e agrupamentos; não afeta IR).
+TIPOS_FII: dict[str, str] = {
+    "TIJOLO": "Tijolo",
+    "PAPEL": "Papel",
+    "HIBRIDO": "Híbrido",
+    "FOF": "Fundo de fundos",
+    "DESENVOLVIMENTO": "Desenvolvimento",
+}
+
 EVENTOS_PLANILHA_OPERACOES: dict[str, str] = {
     "C": "C",
     "COMPRA": "C",

@@ -58,15 +58,23 @@ def _pct(fracao) -> str:
 def _alocacao(sessao: Session, investidor_ids: Sequence[int] | None, desvio_pp: int) -> list[Alerta]:
     r = alocacao.calcular(sessao, investidor_ids)
     limite = desvio_pp / 100
+
+    def fora_do_alvo(b) -> bool:
+        # Book com banda configurada usa a própria banda; sem banda, vale o desvio geral do parâmetro.
+        if b.situacao is not None:
+            return b.situacao != "dentro"
+        return abs(b.peso_atual - b.peso_alvo) >= limite
+
     fora = sorted(
-        (b for b in r.books if b.peso_alvo > 0 and abs(b.peso_atual - b.peso_alvo) >= limite),
+        (b for b in r.books if b.peso_alvo > 0 and fora_do_alvo(b)),
         key=lambda b: -abs(b.peso_atual - b.peso_alvo),
     )
     if not fora:
         return []
     titulo = f"Book {fora[0].nome} fora do alvo" if len(fora) == 1 else f"{len(fora)} books fora do alvo"
     detalhe = "; ".join(f"{b.nome}: {_pct(b.peso_atual)} × alvo {_pct(b.peso_alvo)}" for b in fora)
-    return [Alerta("alocacao", "media", titulo, f"{detalhe} (desvio de {desvio_pp} p.p. ou mais).", "/alocacao")]
+    criterio = "fora da banda configurada ou com " if any(b.situacao for b in fora) else ""
+    return [Alerta("alocacao", "media", titulo, f"{detalhe} ({criterio}desvio de {desvio_pp} p.p. ou mais).", "/alocacao")]
 
 
 def _vencimentos(sessao: Session, investidor_ids: Sequence[int] | None, dias: int, hoje: date) -> list[Alerta]:

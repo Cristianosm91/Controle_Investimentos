@@ -106,3 +106,22 @@ def test_posicoes_trazem_yoc_e_tir(cliente, carteira):
     assert p["proventos_12m"] == 20
     assert p["yoc_12m"] == pytest.approx(0.02)
     assert p["tir_aa"] is None  # sem cotação não há valor final
+
+
+def test_analise_conta_do_dinheiro_desde_o_inicio(cliente, carteira):
+    r = cliente.get("/api/rentabilidade/analise").json()
+    conta = r["conta"]
+    # Sem cotação, o patrimônio é o custo (1.000); compras 1.000; provento 20.
+    assert (conta["patrimonio_inicial"], conta["patrimonio_final"], conta["compras"]) == (0, 1000, 1000)
+    assert conta["proventos"] == 20 and conta["resultado"] == 20
+    assert conta["aporte_liquido"] == 980
+    assert conta["retorno_simples"] == pytest.approx(20 / 980)
+    assert r["meses"] >= 2 and r["meses_sem_cotacao"] == r["meses"]
+    assert r["twr_aa"] is None  # menos de 12 meses não é anualizado
+    assert r["risco"]["meses"] == r["meses"]
+    assert any("sem cotação histórica" in linha for linha in r["explicacao"])
+
+
+def test_analise_de_periodo_sem_meses_retorna_nulo(cliente, carteira):
+    assert cliente.get("/api/rentabilidade/analise", params={"inicio": "2100-01-01"}).json() is None
+    assert cliente.get("/api/rentabilidade/analise").status_code == 200

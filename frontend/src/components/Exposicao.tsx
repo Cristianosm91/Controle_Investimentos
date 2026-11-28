@@ -5,10 +5,12 @@ import type { MetodologiaAlocacao, Posicao } from "../tipos";
 import { Dica, useDica } from "./Dica";
 import { AjudaIndicador } from "./AjudaIndicador";
 
-export type Dimensao = "classe" | "setor" | "ticker" | "estrategia" | "book" | "carteira" | "moeda";
+export type Dimensao = "classe" | "exposicao" | "tipo_fii" | "setor" | "ticker" | "estrategia" | "book" | "carteira" | "moeda";
 
 export const ROTULO_DIMENSAO: Record<Dimensao, string> = {
   classe: "Classe",
+  exposicao: "Exposição real",
+  tipo_fii: "Tipo de FII",
   setor: "Setor",
   ticker: "Ativo",
   estrategia: "Estratégia",
@@ -17,15 +19,28 @@ export const ROTULO_DIMENSAO: Record<Dimensao, string> = {
   moeda: "Moeda",
 };
 
-const SEM_VALOR: Record<Exclude<Dimensao, "classe" | "ticker" | "moeda">, string> = {
+export const TIPOS_FII: Record<string, string> = {
+  TIJOLO: "Tijolo",
+  PAPEL: "Papel",
+  HIBRIDO: "Híbrido",
+  FOF: "Fundo de fundos",
+  DESENVOLVIMENTO: "Desenvolvimento",
+};
+
+const SEM_VALOR: Record<Exclude<Dimensao, "classe" | "ticker" | "moeda" | "exposicao" | "tipo_fii">, string> = {
   setor: "Sem setor",
   estrategia: "Sem estratégia",
   book: "Sem book",
   carteira: "Sem carteira",
 };
 
-export const chaveGrupo = (p: Posicao, d: Dimensao): string =>
-  d === "classe" || d === "ticker" || d === "moeda" ? p[d] : p[d] ?? SEM_VALOR[d];
+const ehFii = (p: Posicao) => (p.classe_exposicao ?? p.classe) === "FII";
+
+export const chaveGrupo = (p: Posicao, d: Dimensao): string => {
+  if (d === "exposicao") return p.classe_exposicao ?? p.classe;
+  if (d === "tipo_fii") return p.tipo_fii ? TIPOS_FII[p.tipo_fii] ?? p.tipo_fii : ehFii(p) ? "FII sem tipo" : "Não é FII";
+  return d === "classe" || d === "ticker" || d === "moeda" ? p[d] : p[d] ?? SEM_VALOR[d];
+};
 
 /** Valor de mercado; sem cotação, usa o custo para não sumir da exposição. */
 export const valorExposicao = (p: Posicao) => p.valor_mercado ?? p.custo;
@@ -123,11 +138,30 @@ export function Exposicao({ posicoes, corretoras, metodologias }: {
   metodologias?: MetodologiaAlocacao[];
 }) {
   const total = posicoes.reduce((s, p) => s + valorExposicao(p), 0);
+  const fiis = posicoes.filter(ehFii);
+  const totalFiis = fiis.reduce((s, p) => s + valorExposicao(p), 0);
+  const temExposicaoReal = posicoes.some((p) => p.classe_exposicao);
   return (
     <div className="exposicoes">
       {(["book", "classe", "setor", "moeda", "ticker"] as Dimensao[]).map((d) => (
         <Barras key={d} titulo={`Exposição por ${ROTULO_DIMENSAO[d].toLowerCase()}`} itens={somarPor(posicoes, d)} total={total} />
       ))}
+      {temExposicaoReal && (
+        <Barras
+          titulo="Exposição real por classe"
+          itens={somarPor(posicoes, "exposicao")}
+          total={total}
+          ajuda="Como a exposição por classe, mas contando cada ativo pela classe que ele representa (ex.: ETF de renda fixa em R.FIXA), conforme Configurações → Classes dos ativos."
+        />
+      )}
+      {fiis.length > 0 && (
+        <Barras
+          titulo="FIIs por tipo"
+          itens={somarPor(fiis, "tipo_fii")}
+          total={totalFiis}
+          ajuda="Participação de cada tipo de FII (papel, tijolo, híbrido...) no total investido em FIIs. O tipo vem de Configurações → Classes dos ativos ou é inferido do setor/subsetor."
+        />
+      )}
       {corretoras && corretoras.length > 0 && (
         <Barras titulo="Exposição por corretora" itens={corretoras} total={corretoras.reduce((s, [, v]) => s + v, 0)} />
       )}

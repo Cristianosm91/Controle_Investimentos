@@ -5,6 +5,7 @@ import { api, query } from "../api";
 import { invalidarDerivados, useAtivosDisponiveis } from "../cadastros";
 import { GraficoBarras, GraficoLinhas } from "../components/Graficos";
 import { AjudaIndicador } from "../components/AjudaIndicador";
+import { CardsRisco, PainelEntender, useAnalise } from "../components/EntenderRentabilidade";
 import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
 import { classeSinal, mesAno, MESES, moeda, moedaCompacta, percentual } from "../formato";
 import { filtrarAtivos, opcoesAtivos, opcoesClasses, OPCOES_MERCADO, valorFiltro } from "../filtrosAtivos";
@@ -165,6 +166,8 @@ export function Rentabilidade() {
     queryKey: ["rentabilidade", filtro, filtros, "todos"],
     queryFn: () => api.get<MesRentabilidade[]>(`/rentabilidade/mensal${query({ investidores: filtro, ...filtros })}`),
   });
+  const analiseQ = useAnalise(filtro, filtros, inicio);
+  const analise = analiseQ.data;
 
   const meses = periodoQ.data ?? [];
   const ultimo = meses[meses.length - 1];
@@ -253,6 +256,24 @@ export function Rentabilidade() {
               </small>
             </div>
           </div>
+
+          {analise && (
+            <>
+              <h2 className="titulo-secao">Risco no período</h2>
+              <CardsRisco risco={analise.risco} />
+              <details className="painel entender-periodo">
+                <summary>
+                  <strong>Entender a rentabilidade do período</strong>{" "}
+                  <span className="sutil">
+                    retorno simples {percentual(analise.conta.retorno_simples)} · TWR {percentual(analise.twr)} · TIR{" "}
+                    {percentual(analise.tir_aa)} a.a.
+                  </span>
+                </summary>
+                <PainelEntender analise={analise} />
+              </details>
+            </>
+          )}
+          {analiseQ.error && <div className="erro">{(analiseQ.error as Error).message}</div>}
 
           <div className="painel" aria-labelledby="componentes-registrados">
             <h3 id="componentes-registrados">Componentes registrados no período</h3>

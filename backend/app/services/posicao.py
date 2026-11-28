@@ -39,6 +39,7 @@ class Posicao:
     lucro_realizado: Decimal = ZERO
     lucro_daytrade: Decimal = ZERO
     data_inicio: date | None = None
+    data_fim: date | None = None  # última vez em que a posição foi zerada
 
     @property
     def preco_medio(self) -> Decimal:
@@ -181,6 +182,8 @@ def _saida(p: Posicao, m: Movimento, realiza_lucro: bool) -> Decimal:
     p.custo -= pm * saida
     p.quantidade -= saida
     _zerar_residuo(p)
+    if not p.aberta:
+        p.data_fim = m.data
     if not realiza_lucro:
         return ZERO
     if m.valor_original is None and m.taxas_cambio is None:
@@ -262,4 +265,6 @@ def consolidar(posicoes: Iterable[Posicao]) -> dict[int, Posicao]:
         c.lucro_daytrade += p.lucro_daytrade
         if p.aberta and p.data_inicio and (c.data_inicio is None or p.data_inicio < c.data_inicio):
             c.data_inicio = p.data_inicio
+        if p.data_fim and (c.data_fim is None or p.data_fim > c.data_fim):
+            c.data_fim = p.data_fim
     return total

@@ -273,12 +273,28 @@ def test_alertas_preco_alvo_vencimento_e_desvio(sessao):
 def test_alerta_de_alocacao_consolida_books(monkeypatch):
     from types import SimpleNamespace as NS
 
-    books = [NS(nome="Ações", peso_alvo=D("0.3"), peso_atual=D("0.5")), NS(nome="FII", peso_alvo=D("0.2"), peso_atual=D("0.22")),
-             NS(nome="RF", peso_alvo=D("0.5"), peso_atual=D("0.28"))]
+    books = [NS(nome="Ações", peso_alvo=D("0.3"), peso_atual=D("0.5"), situacao=None),
+             NS(nome="FII", peso_alvo=D("0.2"), peso_atual=D("0.22"), situacao=None),
+             NS(nome="RF", peso_alvo=D("0.5"), peso_atual=D("0.28"), situacao=None)]
     monkeypatch.setattr(alertas.alocacao, "calcular", lambda *_: NS(books=books))
     [a] = alertas._alocacao(None, None, 5)
     assert a.titulo == "2 books fora do alvo"
     assert a.detalhe.startswith("RF: 28,0% × alvo 50,0%; Ações: 50,0% × alvo 30,0%")
+
+
+def test_alerta_de_alocacao_usa_banda_do_book_quando_configurada(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    books = [
+        # Desvio de 10 p.p., mas dentro da banda configurada: sem alerta.
+        NS(nome="Ações", peso_alvo=D("0.3"), peso_atual=D("0.4"), situacao="dentro"),
+        # Desvio de 2 p.p., abaixo do parâmetro geral, mas fora da banda: alerta.
+        NS(nome="FII", peso_alvo=D("0.2"), peso_atual=D("0.18"), situacao="abaixo"),
+    ]
+    monkeypatch.setattr(alertas.alocacao, "calcular", lambda *_: NS(books=books))
+    [a] = alertas._alocacao(None, None, 5)
+    assert a.titulo == "Book FII fora do alvo"
+    assert "fora da banda configurada" in a.detalhe
 
 
 def test_radar_preco_alvo_api(cliente):

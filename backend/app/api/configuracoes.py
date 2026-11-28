@@ -69,7 +69,10 @@ def excluir_estrategia(id_: int, sessao: SessaoDep):
 
 def _book_out(sessao: Session, b: Book) -> BookOut:
     classes = sessao.scalars(select(ClasseBook.classe).where(ClasseBook.book_id == b.id).order_by(ClasseBook.classe))
-    return BookOut(id=b.id, estrategia_id=b.estrategia_id, nome=b.nome, peso=b.peso, ordem=b.ordem, classes=list(classes))
+    return BookOut(
+        id=b.id, estrategia_id=b.estrategia_id, nome=b.nome, peso=b.peso, ordem=b.ordem, classes=list(classes),
+        banda_inferior=b.banda_inferior, banda_superior=b.banda_superior,
+    )
 
 
 def _salvar_book(sessao: Session, obj: Book, dados: BookIn) -> BookOut:

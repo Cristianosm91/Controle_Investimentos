@@ -4,6 +4,7 @@ import { api, query } from "../../api";
 import { confirmarCorrecaoMoeda, invalidarDerivados, useAtivos } from "../../cadastros";
 import { useInvestidor } from "../../InvestidorContext";
 import type { Posicao } from "../../tipos";
+import { TIPOS_FII } from "../Exposicao";
 
 const BOLSAS = ["BVMF", "NASDAQ", "NYSE", "NYSEARCA", "NYSEAMERICAN", "BATS"];
 const CLASSES_CONHECIDAS = [
@@ -28,7 +29,15 @@ export function ClassesAtivos() {
     queryFn: () => api.get<string[]>("/classes"),
   });
   const alterarClasse = useMutation({
-    mutationFn: ({ id, ...campos }: { id: number; classe?: string; mercado?: string | null; moeda?: string; confirmar_correcao_moeda?: boolean }) =>
+    mutationFn: ({ id, ...campos }: {
+      id: number;
+      classe?: string;
+      mercado?: string | null;
+      moeda?: string;
+      confirmar_correcao_moeda?: boolean;
+      classe_exposicao?: string | null;
+      tipo_fii?: string | null;
+    }) =>
       api.patch(`/ativos/${id}/classe`, campos),
     onSuccess: () => {
       cliente.invalidateQueries({ queryKey: ["ativos"] });
@@ -42,6 +51,7 @@ export function ClassesAtivos() {
   const classes = [...new Set([...classesDisponiveis, ...CLASSES_CONHECIDAS])].sort();
   const idsAbertos = new Set(ativos.map((ativo) => ativo.ativo_id));
   const buscaNormalizada = busca.trim().toUpperCase();
+  const cadastro = (id: number) => cadastros.data?.find((item) => item.id === id);
   const itens = mostrarTodos
     ? (cadastros.data ?? [])
         .filter((ativo) => !buscaNormalizada || ativo.ticker.includes(buscaNormalizada))
@@ -52,14 +62,20 @@ export function ClassesAtivos() {
           mercado: ativo.mercado,
           moeda: ativo.moeda,
           aberta: error ? null : idsAbertos.has(ativo.id),
+          classe_exposicao: ativo.classe_exposicao ?? null,
+          tipo_fii: ativo.tipo_fii ?? null,
+          tipo_fii_inferido: null as string | null,
         }))
     : ativos.map((ativo) => ({
         id: ativo.ativo_id,
         ticker: ativo.ticker,
         classe: ativo.classe,
-        mercado: cadastros.data?.find((cadastro) => cadastro.id === ativo.ativo_id)?.mercado ?? null,
+        mercado: cadastro(ativo.ativo_id)?.mercado ?? null,
         moeda: ativo.moeda,
         aberta: true,
+        classe_exposicao: cadastro(ativo.ativo_id)?.classe_exposicao ?? null,
+        tipo_fii: cadastro(ativo.ativo_id)?.tipo_fii ?? null,
+        tipo_fii_inferido: ativo.tipo_fii_inferido ? ativo.tipo_fii ?? null : null,
       }));
 
   const selecionarClasse = (ativo: { id: number; ticker: string; classe: string }, classe: string) => {
@@ -107,6 +123,10 @@ export function ClassesAtivos() {
                 <th>Classe</th>
                 <th>Bolsa</th>
                 <th>Moeda</th>
+                <th title="Classe que o ativo representa na alocação (books, ARCA/KRAKEN e exposição real). Não muda IR nem filtros.">
+                  Exposição real
+                </th>
+                <th title="Tipo do FII para a exposição; automático = inferido do setor/subsetor.">Tipo de FII</th>
               </tr>
             </thead>
             <tbody>
@@ -180,12 +200,47 @@ export function ClassesAtivos() {
                       ))}
                     </select>
                   </td>
+                  <td>
+                    <select
+                      aria-label={`Exposição real de ${ativo.ticker}`}
+                      value={ativo.classe_exposicao ?? ""}
+                      disabled={alterarClasse.isPending}
+                      onChange={(e) => alterarClasse.mutate({ id: ativo.id, classe_exposicao: e.target.value || null })}
+                    >
+                      <option value="">Mesma da classe</option>
+                      {ativo.classe_exposicao && !classes.includes(ativo.classe_exposicao) && (
+                        <option value={ativo.classe_exposicao}>{ativo.classe_exposicao}</option>
+                      )}
+                      {classes.map((classe) => (
+                        <option key={classe} value={classe}>{classe}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    {(ativo.classe_exposicao ?? ativo.classe) === "FII" ? (
+                      <select
+                        aria-label={`Tipo de FII de ${ativo.ticker}`}
+                        value={ativo.tipo_fii ?? ""}
+                        disabled={alterarClasse.isPending}
+                        onChange={(e) => alterarClasse.mutate({ id: ativo.id, tipo_fii: e.target.value || null })}
+                      >
+                        <option value="">
+                          Automático{ativo.tipo_fii_inferido ? ` (${TIPOS_FII[ativo.tipo_fii_inferido] ?? ativo.tipo_fii_inferido})` : ""}
+                        </option>
+                        {Object.entries(TIPOS_FII).map(([valor, rotulo]) => (
+                          <option key={valor} value={valor}>{rotulo}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="sutil">—</span>
+                    )}
+                  </td>
                 </tr>
                 );
               })}
               {!itens.length && (
                 <tr>
-                  <td colSpan={4}>Nenhum ativo encontrado.</td>
+                  <td colSpan={6}>Nenhum ativo encontrado.</td>
                 </tr>
               )}
             </tbody>

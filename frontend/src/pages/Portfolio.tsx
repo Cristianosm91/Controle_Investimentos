@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { api, ErroApi, query } from "../api";
 import { invalidarDerivados, useAtivos, useParametros } from "../cadastros";
 import { chaveGrupo, Exposicao, ROTULO_DIMENSAO, somarPor, valorExposicao, type Dimensao } from "../components/Exposicao";
-import { AjudaTabela } from "../components/AjudaTabela";
+import { AjudaTabela, ValorComConta } from "../components/AjudaTabela";
+import { MemoriaPrecoMedio } from "../components/MemoriaPrecoMedio";
 import { SeloCotacaoAntiga } from "../components/SeloCotacaoAntiga";
 import { AjudaIndicador } from "../components/AjudaIndicador";
 import { margemSeguranca, precoReferencia, SeletorReferenciaValuation, type ReferenciaValuation } from "../components/ReferenciaValuation";
@@ -22,19 +23,23 @@ import type {
   ValorInvestido,
 } from "../tipos";
 
-const AGRUPAMENTOS: Dimensao[] = ["estrategia", "book", "carteira", "classe", "setor", "moeda"];
+const AGRUPAMENTOS: Dimensao[] = ["estrategia", "book", "carteira", "classe", "exposicao", "tipo_fii", "setor", "moeda"];
 const AJUDAS_COLUNAS: Record<string, string> = {
   peso: "Valor de mercado da posição dividido pelo valor de mercado total das posições consideradas.",
-  preco_medio: "Preço médio contábil da posição calculado a partir das operações e dos ajustes registrados.",
+  preco_medio:
+    "Preço médio contábil (usado no IR): custo da posição ÷ quantidade, com bonificações pelo custo atribuído. Abaixo: o PM real (só o dinheiro desembolsado ÷ quantidade) e o PM com renda (descontando proventos e aluguel recebidos). Passe o mouse no valor para ver a conta ou abra o cálculo passo a passo.",
   custo: "Custo contábil atual da posição, calculado a partir das operações registradas e dos ajustes aplicáveis.",
   valor_mercado: "Valor atual da posição pela cotação disponível. Se não houver cotação, o valor fica indisponível.",
-  lucro_aberto: "Diferença entre o valor de mercado atual das posições e o custo contábil das posições abertas.",
+  lucro_aberto: "Diferença entre o valor de mercado atual da posição e o capital investido nela; o percentual divide o lucro pelo capital investido.",
   lucro_dia: "Variação do valor de mercado no dia, estimada pela variação percentual da cotação. Fica indisponível sem cotação ou variação diária.",
   proventos: "Proventos líquidos registrados para o ativo; o percentual abaixo compara esse valor ao capital investido.",
   aluguel: "Soma dos rendimentos líquidos registrados como aluguel para este ativo. O percentual é dividido pelo capital investido.",
-  yoc_12m: "Proventos líquidos pagos nos últimos 365 dias divididos pelo custo contábil atual da posição.",
+  yoc_12m: "Proventos líquidos pagos nos últimos 365 dias divididos pelo capital investido atual da posição.",
   tir_aa: "TIR anualizada calculada a partir das operações, dos proventos líquidos (incluindo aluguel) e do valor de mercado atual como valor final.",
   margem: "Diferença percentual entre o preço justo de referência selecionado e a cotação atual.",
+  data_encerramento: "Data da operação que zerou a posição.",
+  lucro_realizado: "Resultado das vendas (swing trade): valor recebido menos o preço médio das cotas vendidas, já descontadas as taxas.",
+  resultado_total: "Resultado de swing trade + day trade + proventos + aluguel recebidos enquanto o ativo esteve na carteira.",
 };
 
 type Coluna = {
@@ -52,7 +57,30 @@ function Sinal({ valor, children }: { valor: number | null; children: React.Reac
   return <span className={classeSinal(valor)}>{children}</span>;
 }
 
-function colunas(total: number, nomes: Map<number, string>, porInvestidor: boolean, defasadas: Set<number>): Coluna[] {
+/** Câmbio implícito no valor de mercado (BRL = 1). */
+const cambioImplicito = (p: Posicao) =>
+  p.moeda === "BRL" || !p.cotacao || !p.quantidade || p.valor_mercado === null ? 1 : p.valor_mercado / (p.quantidade * p.cotacao);
+
+const resultadoEncerrada = (p: Posicao) => p.lucro_realizado + p.lucro_daytrade + p.proventos + p.aluguel;
+
+function colunas(
+  total: number,
+  nomes: Map<number, string>,
+  porInvestidor: boolean,
+  defasadas: Set<number>,
+  abrirMemoria: (p: Posicao) => void,
+): Coluna[] {
+  const botaoCalculo = (p: Posicao) => (
+    <button
+      type="button"
+      className="link botao-calculo"
+      aria-label={`Como chegamos no preço médio de ${p.ticker}`}
+      title="Ver o cálculo passo a passo"
+      onClick={() => abrirMemoria(p)}
+    >
+      ver cálculo
+    </button>
+  );
   const lista: Coluna[] = [
     {
       chave: "ticker",
@@ -83,12 +111,36 @@ function colunas(total: number, nomes: Map<number, string>, porInvestidor: boole
         const pmComRenda = p.quantidade
           ? p.preco_medio - (p.proventos + p.aluguel) / p.quantidade
           : null;
+        const pmReal = p.quantidade ? p.valor_investido / p.quantidade : null;
         return (
           <>
-            <strong>{moeda(p.preco_medio)}</strong>
-            <div className="sutil" title="PM descontando proventos e aluguel líquidos recebidos">
-              c/ renda {moeda(pmComRenda)}
+            <ValorComConta
+              rotulo={`Preço médio contábil ${moeda(p.preco_medio)}`}
+              formula="PM contábil = custo da posição ÷ quantidade"
+              conta={`${moeda(p.custo)} ÷ ${numero(p.quantidade, 8)} = ${moeda(p.preco_medio)} (${numero(p.preco_medio, 6)})`}
+              nota="Usado na declaração de IR; bonificações entram pelo custo atribuído."
+            >
+              <strong>{moeda(p.preco_medio)}</strong>
+            </ValorComConta>
+            <div className="sutil">
+              <ValorComConta
+                rotulo={`Preço médio real ${moeda(pmReal)}`}
+                formula="PM real = capital investido ÷ quantidade (só dinheiro desembolsado)"
+                conta={`${moeda(p.valor_investido)} ÷ ${numero(p.quantidade, 8)} = ${moeda(pmReal)}`}
+              >
+                real {moeda(pmReal)}
+              </ValorComConta>
             </div>
+            <div className="sutil">
+              <ValorComConta
+                rotulo={`Preço médio com renda ${moeda(pmComRenda)}`}
+                formula="PM com renda = PM contábil − (proventos + aluguel recebidos) ÷ quantidade"
+                conta={`${moeda(p.preco_medio)} − (${moeda(p.proventos)} + ${moeda(p.aluguel)}) ÷ ${numero(p.quantidade, 8)} = ${moeda(pmComRenda)}`}
+              >
+                c/ renda {moeda(pmComRenda)}
+              </ValorComConta>
+            </div>
+            {botaoCalculo(p)}
           </>
         );
       },
@@ -119,16 +171,37 @@ function colunas(total: number, nomes: Map<number, string>, porInvestidor: boole
       render: (p) => (
         <>
           <strong>{moeda(p.custo)}</strong>
-          <div
-            className="sutil"
-            title="Desembolso ainda associado à posição, conforme as operações registradas"
-          >
-            Capital investido {moeda(p.valor_investido)}
+          <div className="sutil">
+            <ValorComConta
+              rotulo={`Capital investido ${moeda(p.valor_investido)}`}
+              formula="Capital investido = desembolso ainda associado às cotas atuais (quantidade × PM real)"
+              conta={`${numero(p.quantidade, 8)} × ${p.quantidade ? numero(p.valor_investido / p.quantidade, 6) : "—"} = ${moeda(p.valor_investido)}`}
+              nota="Calculado com o preço médio com todas as casas decimais."
+            >
+              Capital investido {moeda(p.valor_investido)}
+            </ValorComConta>
           </div>
         </>
       ),
     },
-    { chave: "valor_mercado", titulo: "Mercado", numerica: true, valor: (p) => p.valor_mercado, render: (p) => moeda(p.valor_mercado) },
+    {
+      chave: "valor_mercado",
+      titulo: "Mercado",
+      numerica: true,
+      valor: (p) => p.valor_mercado,
+      render: (p) =>
+        p.valor_mercado === null ? (
+          moeda(p.valor_mercado)
+        ) : (
+          <ValorComConta
+            rotulo={`Valor de mercado ${moeda(p.valor_mercado)}`}
+            formula={p.moeda === "BRL" ? "Mercado = quantidade × cotação" : "Mercado = quantidade × cotação × câmbio"}
+            conta={`${numero(p.quantidade, 8)} × ${moeda(p.cotacao, p.moeda)}${p.moeda === "BRL" ? "" : ` × ${numero(cambioImplicito(p), 4)}`} = ${moeda(p.valor_mercado)}`}
+          >
+            {moeda(p.valor_mercado)}
+          </ValorComConta>
+        ),
+    },
     {
       chave: "lucro_dia",
       titulo: "Lucro dia",
@@ -148,7 +221,17 @@ function colunas(total: number, nomes: Map<number, string>, porInvestidor: boole
       valor: (p) => p.lucro_aberto,
       render: (p) => (
         <Sinal valor={p.lucro_aberto}>
-          {moeda(p.lucro_aberto)}
+          {p.lucro_aberto === null || p.valor_mercado === null ? (
+            moeda(p.lucro_aberto)
+          ) : (
+            <ValorComConta
+              rotulo={`Lucro aberto ${moeda(p.lucro_aberto)}`}
+              formula="Lucro aberto = mercado − capital investido; % = lucro ÷ capital investido"
+              conta={`${moeda(p.valor_mercado)} − ${moeda(p.valor_investido)} = ${moeda(p.lucro_aberto)} (${percentual(lucroAbertoPct(p))})`}
+            >
+              {moeda(p.lucro_aberto)}
+            </ValorComConta>
+          )}
           <div className="sutil">{percentual(lucroAbertoPct(p))}</div>
         </Sinal>
       ),
@@ -182,9 +265,18 @@ function colunas(total: number, nomes: Map<number, string>, porInvestidor: boole
       titulo: "YoC 12m",
       numerica: true,
       valor: (p) => p.yoc_12m,
-      render: (p) => (
-        <span title={`Proventos 12 meses: ${moeda(p.proventos_12m)}`}>{percentual(p.yoc_12m)}</span>
-      ),
+      render: (p) =>
+        p.yoc_12m === null ? (
+          percentual(p.yoc_12m)
+        ) : (
+          <ValorComConta
+            rotulo={`YoC 12 meses ${percentual(p.yoc_12m)}`}
+            formula="YoC = proventos líquidos dos últimos 12 meses ÷ capital investido"
+            conta={`${moeda(p.proventos_12m)} ÷ ${moeda(p.valor_investido)} = ${percentual(p.yoc_12m)}`}
+          >
+            {percentual(p.yoc_12m)}
+          </ValorComConta>
+        ),
     },
     {
       chave: "tir_aa",
@@ -194,6 +286,45 @@ function colunas(total: number, nomes: Map<number, string>, porInvestidor: boole
       render: (p) => <Sinal valor={p.tir_aa}>{percentual(p.tir_aa)}</Sinal>,
     },
     { chave: "setor", titulo: "Setor", valor: (p) => p.setor, render: (p) => <span className="sutil texto-limitado">{p.setor ?? "—"}</span> },
+    { chave: "data_inicio", titulo: "Início", valor: (p) => p.data_inicio, render: (p) => data(p.data_inicio) },
+    {
+      chave: "data_encerramento",
+      titulo: "Encerramento",
+      valor: (p) => p.data_encerramento ?? null,
+      render: (p) => data(p.data_encerramento),
+    },
+    {
+      chave: "lucro_realizado",
+      titulo: "Swing trade",
+      numerica: true,
+      valor: (p) => p.lucro_realizado,
+      render: (p) => <Sinal valor={p.lucro_realizado}>{moeda(p.lucro_realizado)}</Sinal>,
+    },
+    {
+      chave: "lucro_daytrade",
+      titulo: "Day trade",
+      numerica: true,
+      valor: (p) => p.lucro_daytrade,
+      render: (p) => <Sinal valor={p.lucro_daytrade}>{moeda(p.lucro_daytrade)}</Sinal>,
+    },
+    {
+      chave: "resultado_total",
+      titulo: "Resultado total",
+      numerica: true,
+      valor: resultadoEncerrada,
+      render: (p) => (
+        <Sinal valor={resultadoEncerrada(p)}>
+          <ValorComConta
+            rotulo={`Resultado total ${moeda(resultadoEncerrada(p))}`}
+            formula="Resultado = swing trade + day trade + proventos + aluguel"
+            conta={`${moeda(p.lucro_realizado)} + ${moeda(p.lucro_daytrade)} + ${moeda(p.proventos)} + ${moeda(p.aluguel)} = ${moeda(resultadoEncerrada(p))}`}
+          >
+            <strong>{moeda(resultadoEncerrada(p))}</strong>
+          </ValorComConta>
+          <div>{botaoCalculo(p)}</div>
+        </Sinal>
+      ),
+    },
   ];
   if (porInvestidor) {
     lista.splice(1, 0, {
@@ -206,11 +337,12 @@ function colunas(total: number, nomes: Map<number, string>, porInvestidor: boole
   return lista;
 }
 
-type AbaPortfolio = "Resumo" | "Rentabilidade" | "Proventos" | "Valuation";
+type AbaPortfolio = "Resumo" | "Rentabilidade" | "Proventos" | "Valuation" | "Encerradas";
 const COLUNAS_ABAS: Record<Exclude<AbaPortfolio, "Valuation">, string[]> = {
   Resumo: ["ticker", "investidor", "classe", "setor", "peso", "quantidade", "cotacao", "valor_mercado"],
   Rentabilidade: ["ticker", "investidor", "classe", "quantidade", "preco_medio", "custo", "valor_mercado", "lucro_dia", "lucro_aberto", "tir_aa"],
   Proventos: ["ticker", "investidor", "classe", "quantidade", "preco_medio", "proventos", "aluguel", "yoc_12m"],
+  Encerradas: ["ticker", "investidor", "classe", "data_inicio", "data_encerramento", "lucro_realizado", "lucro_daytrade", "proventos", "aluguel", "resultado_total"],
 };
 
 function FiltroClasses({
@@ -302,6 +434,8 @@ export function Portfolio() {
     [todasClasses, classesExcluidas, filtrandoClasses],
   );
   const posicoes = useMemo(() => todas.filter((p) => p.quantidade > 0), [todas]);
+  const encerradas = useMemo(() => todas.filter((p) => p.quantidade <= 0), [todas]);
+  const [memoria, setMemoria] = useState<Posicao | null>(null);
   const { data: valuations, isLoading: carregandoValuations, error: erroValuations } = useQuery({
     queryKey: ["valuation-historico"],
     queryFn: () => api.get<HistoricoValuation[]>("/valuation/historico"),
@@ -374,7 +508,7 @@ export function Portfolio() {
   );
   const chaveLinha = (p: Posicao) => `${p.investidor_id ?? 0}-${p.ativo_id}`;
   const mapaValuations = valuations ?? new Map<number, HistoricoValuation>();
-  const colunasBase = colunas(totais.mercado, nomes, porInvestidor, defasadas);
+  const colunasBase = colunas(totais.mercado, nomes, porInvestidor, defasadas, setMemoria);
   const cols: Coluna[] = aba === "Valuation"
     ? [
         ...colunasBase.filter((coluna) => ["ticker", "investidor", "classe", "cotacao"].includes(coluna.chave)),
@@ -398,29 +532,32 @@ export function Portfolio() {
       ]
     : colunasBase.filter((coluna) => COLUNAS_ABAS[aba].includes(coluna.chave));
 
+  const linhasDaAba = aba === "Encerradas" ? encerradas : posicoes;
   const ordenadas = useMemo(() => {
     const col = cols.find((c) => c.chave === ordem.chave) ?? cols[0];
-    return [...posicoes].sort((a, b) => {
+    return [...linhasDaAba].sort((a, b) => {
       const va = col.valor(a);
       const vb = col.valor(b);
       const r =
         va === null ? 1 : vb === null ? -1 : typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb));
       return ordem.desc ? -r : r;
     });
-  }, [posicoes, ordem, cols]);
+  }, [linhasDaAba, ordem, cols]);
 
   const ordenarPor = (chave: string) =>
     setOrdem((o) => ({ chave, desc: o.chave === chave ? !o.desc : false }));
 
+  // Posições encerradas não têm valor de mercado: o agrupamento (por peso) só vale para as abertas.
+  const agruparAba = aba === "Encerradas" ? "" : agrupar;
   const grupos = useMemo(() => {
-    if (!agrupar) return [{ nome: "", itens: ordenadas }];
+    if (!agruparAba) return [{ nome: "", itens: ordenadas }];
     const mapa = new Map<string, Posicao[]>();
     for (const p of ordenadas) {
-      const g = chaveGrupo(p, agrupar);
+      const g = chaveGrupo(p, agruparAba);
       mapa.set(g, [...(mapa.get(g) ?? []), p]);
     }
-    return somarPor(posicoes, agrupar).map(([nome]) => ({ nome, itens: mapa.get(nome) ?? [] }));
-  }, [agrupar, ordenadas, posicoes]);
+    return somarPor(posicoes, agruparAba).map(([nome]) => ({ nome, itens: mapa.get(nome) ?? [] }));
+  }, [agruparAba, ordenadas, posicoes]);
 
   const linha = (p: Posicao) => (
     <tr key={chaveLinha(p)}>
@@ -612,7 +749,7 @@ export function Portfolio() {
         </>
       )}
 
-      {posicoes.length > 0 && (
+      {posicoes.length + encerradas.length > 0 && (
         <>
         {tickersDefasados.length > 0 && (
           <div className="aviso" role="status">
@@ -623,13 +760,21 @@ export function Portfolio() {
           </div>
         )}
         <div className="abas" role="group" aria-label="Visões do portfólio">
-          {(["Resumo", "Rentabilidade", "Proventos", "Valuation"] as const).map((visao) => (
+          {(["Resumo", "Rentabilidade", "Proventos", "Valuation", "Encerradas"] as const).map((visao) => (
             <button key={visao} type="button" className={`aba${aba === visao ? " ativa" : ""}`}
-              aria-pressed={aba === visao} onClick={() => { setAba(visao); setOrdem({ chave: "ticker", desc: false }); }}>
+              aria-pressed={aba === visao} onClick={() => { setAba(visao); setOrdem({ chave: visao === "Encerradas" ? "data_encerramento" : "ticker", desc: visao === "Encerradas" }); }}>
               {visao}
+              {visao === "Encerradas" && encerradas.length > 0 && <span className="sutil"> ({encerradas.length})</span>}
             </button>
           ))}
         </div>
+        {aba === "Encerradas" && (
+          <p className="sutil">
+            Posições que já foram totalmente vendidas, com o resultado de tudo que foi negociado e recebido. O início é a data da
+            última vez em que a posição foi aberta.{agrupar && " O agrupamento não se aplica a posições encerradas."}
+            {encerradas.length === 0 && " Nenhuma posição encerrada para os filtros selecionados."}
+          </p>
+        )}
         {aba === "Valuation" && (
           <>
             <SeletorReferenciaValuation valor={referencia} onChange={setReferencia} />
@@ -671,6 +816,14 @@ export function Portfolio() {
           </table>
         </div>
         </>
+      )}
+      {memoria && (
+        <MemoriaPrecoMedio
+          ativoId={memoria.ativo_id}
+          ticker={memoria.ticker}
+          investidorId={porInvestidor ? memoria.investidor_id : null}
+          aoFechar={() => setMemoria(null)}
+        />
       )}
     </section>
   );

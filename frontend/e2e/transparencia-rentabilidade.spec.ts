@@ -1,0 +1,110 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, semear, test } from "./apoio";
+
+const violacoesGraves = async (page: Page, seletor: string) =>
+  (await new AxeBuilder({ page }).include(seletor).analyze()).violations.filter(
+    (item) => item.impact === "serious" || item.impact === "critical",
+  );
+
+test("portfólio mostra a conta do preço médio, a calculadora passo a passo e as posições encerradas", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const aberto = await semear.ativo(request);
+  const encerrado = await semear.ativo(request);
+  for (const [ativo, data, evento, quantidade, preco] of [
+    [aberto, "2025-01-02", "C", 100, 10],
+    [aberto, "2025-02-03", "C", 100, 20],
+    [encerrado, "2025-01-02", "C", 10, 10],
+    [encerrado, "2025-03-03", "V", 10, 15],
+  ] as const) {
+    await semear.operacao(request, { investidor_id: investidor.id, ativo_id: ativo.id, data, evento, quantidade, preco });
+  }
+
+  await page.goto("/portfolio");
+  const visoes = page.getByRole("group", { name: "Visões do portfólio" });
+  await visoes.getByRole("button", { name: "Rentabilidade" }).click();
+  const linha = page.getByRole("row").filter({ hasText: aberto.ticker });
+
+  const pm = linha.getByRole("button", { name: "Preço médio contábil R$ 15,00 (ver a conta)" });
+  await pm.focus();
+  await expect(page.getByRole("tooltip")).toContainText("R$ 3.000,00 ÷ 200 = R$ 15,00");
+  await page.keyboard.press("Escape");
+  await expect(linha.getByText(/real R\$\s15,00/)).toBeVisible();
+
+  await linha.getByRole("button", { name: `Como chegamos no preço médio de ${aberto.ticker}` }).click();
+  const dialogo = page.getByRole("dialog", { name: `Como chegamos no preço médio de ${aberto.ticker}` });
+  await expect(dialogo).toContainText("Preço médio de R$ 15,00: R$ 3.000,00 de custo ÷ 200 cotas.");
+  const passos = dialogo.getByRole("region", { name: `Passo a passo do preço médio de ${aberto.ticker}` }).getByRole("row");
+  await expect(passos).toHaveCount(3);
+  await expect(passos.nth(2)).toContainText("Compra a R$ 20,00");
+  await expect(passos.nth(2)).toContainText("R$ 15,00");
+  expect(await violacoesGraves(page, ".modal")).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialogo).toHaveCount(0);
+
+  await visoes.getByRole("button", { name: /^Encerradas/ }).click();
+  const linhaEncerrada = page.getByRole("row").filter({ hasText: encerrado.ticker });
+  await expect(linhaEncerrada).toContainText("03/03/2025");
+  await expect(linhaEncerrada.getByRole("button", { name: "Resultado total R$ 50,00 (ver a conta)" })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: aberto.ticker })).toHaveCount(0);
+});
+
+test("resumo explica as rentabilidades e a rentabilidade mostra o risco do período", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const ativo = await semear.ativo(request);
+  await semear.operacao(request, { investidor_id: investidor.id, ativo_id: ativo.id, data: "2025-01-02", evento: "C", quantidade: 10, preco: 10 });
+  await semear.provento(request, { investidor_id: investidor.id, ativo_id: ativo.id, data_pagamento: "2025-02-10", valor: 5 });
+
+  await page.goto("/");
+  await expect(page.locator(".card").filter({ hasText: "Retorno simples" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Evolução do patrimônio/ })).toBeVisible();
+  await page.getByRole("button", { name: "Desde o início", exact: true }).click();
+  await expect(page.locator(".evolucao-resumo")).toContainText("Patrimônio atual");
+
+  await page.getByRole("button", { name: "Entender as rentabilidades" }).click();
+  const dialogo = page.getByRole("dialog", { name: /Entender as rentabilidades/ });
+  await expect(dialogo.getByRole("heading", { name: "A conta do dinheiro" })).toBeVisible();
+  await expect(dialogo.getByRole("rowheader", { name: /Resultado em reais/ })).toBeVisible();
+  await expect(dialogo.locator(".entender-explicacao li").first()).toBeVisible();
+  expect(await violacoesGraves(page, ".modal")).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Desde o início" }).click();
+  await expect(page.getByRole("heading", { name: "Risco no período" })).toBeVisible();
+  for (const indicador of ["Volatilidade a.a.", "Índice de Sharpe", "Drawdown máximo"]) {
+    await expect(page.locator(".card").filter({ hasText: indicador })).toBeVisible();
+  }
+  await page.getByText("Entender a rentabilidade do período").click();
+  await expect(page.locator("details.entender-periodo").getByRole("heading", { name: "A conta do dinheiro" })).toBeVisible();
+});
+
+test("alocação mostra a banda do book e permite simular só os books fora dela", async ({ page, request }) => {
+  const estrategia = await request.post("/api/estrategias", { data: { nome: `Estratégia E2E ${Date.now()}`, peso: 1 } });
+  expect(estrategia.ok()).toBe(true);
+  const estrategiaId = (await estrategia.json()).id as number;
+  const book = await request.post("/api/books", {
+    data: {
+      estrategia_id: estrategiaId, nome: `Book E2E ${Date.now()}`, peso: 1, classes: [],
+      banda_inferior: 0.05, banda_superior: 0.1,
+    },
+  });
+  expect(book.ok()).toBe(true);
+  const { id: bookId, nome: nomeBook } = (await book.json()) as { id: number; nome: string };
+
+  try {
+    await page.goto("/alocacao");
+    const painel = page.locator(".painel").filter({ has: page.getByRole("heading", { name: "Por book", exact: true }) });
+    await expect(painel.getByRole("columnheader", { name: /Banda/ })).toBeVisible();
+    const linha = painel.getByRole("row").filter({ hasText: nomeBook });
+    await expect(linha).toContainText("−5 p.p. / +10 p.p.");
+    await expect(linha).toContainText("Abaixo da banda");
+    const opcao = page.getByRole("checkbox", { name: /Só books fora da banda/ });
+    await opcao.check();
+    await expect(opcao).toBeChecked();
+  } finally {
+    // O banco E2E é compartilhado: a estratégia criada aqui não pode afetar os outros testes de alocação.
+    await request.delete(`/api/books/${bookId}`);
+    await request.delete(`/api/estrategias/${estrategiaId}`);
+  }
+});

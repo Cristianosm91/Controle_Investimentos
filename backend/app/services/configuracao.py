@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from ..models import Ativo, AtivoBook, Book, CarteiraAtivo, ClasseBook
+from .exposicao_real import classe_alocacao
 
 
 @dataclass(frozen=True)
@@ -17,10 +18,13 @@ class Classificacao:
     carteiras: dict[int, CarteiraAtivo]  # ativo_id → vínculo (só carteiras ativas)
 
     def books_do_ativo(self, ativo: Ativo) -> list[tuple[Book, Decimal]]:
-        """Books do ativo com a fração de cada um; exceção por ativo prevalece sobre o book da classe."""
+        """Books do ativo com a fração de cada um; exceção por ativo prevalece sobre o book da classe.
+
+        A classe usada é a de exposição real, quando informada (ex.: ETF de renda fixa no book de renda fixa).
+        """
         if ativo.id in self.excecoes:
             return [(self.books[b], pct) for b, pct in self.excecoes[ativo.id] if b in self.books]
-        book_id = self.por_classe.get(ativo.classe)
+        book_id = self.por_classe.get(classe_alocacao(ativo))
         return [(self.books[book_id], Decimal(1))] if book_id in self.books else []
 
     def book_principal(self, ativo: Ativo) -> Book | None:

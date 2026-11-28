@@ -18,6 +18,7 @@ from . import caixa as servico_caixa
 from . import configuracao
 from . import parametros as servico_parametros
 from .carteira import LinhaCarteira, cambios_atuais, montar_carteira, ultimas_cotacoes
+from .exposicao_real import classe_alocacao
 from .filtros_ativos import classificar_mercado
 
 ZERO = Decimal(0)
@@ -48,6 +49,8 @@ class BookAlvo:
     nome: str
     estrategia: str
     peso_alvo: Decimal  # fração do portfólio
+    banda_inferior: Decimal | None = None  # pontos percentuais (fração) abaixo do alvo tolerados
+    banda_superior: Decimal | None = None
 
 
 @dataclass
@@ -71,6 +74,9 @@ class GrupoAlocacao:
     valor_atual: Decimal
     valor_alvo: Decimal
     ajuste: Decimal
+    banda_inferior: Decimal | None = None
+    banda_superior: Decimal | None = None
+    situacao: str | None = None  # "abaixo", "dentro" ou "acima" da banda; None sem banda
 
 
 @dataclass
@@ -112,8 +118,28 @@ def metas_do_investidor(sessao: Session, investidor_id: int) -> dict[tuple[str, 
     return {(meta.metodologia, meta.categoria): meta.peso_alvo for meta in metas}
 
 
+def bandas_do_investidor(
+    sessao: Session, investidor_id: int
+) -> dict[tuple[str, str], tuple[Decimal | None, Decimal | None]]:
+    metas = sessao.scalars(select(MetaMetodologia).where(MetaMetodologia.investidor_id == investidor_id))
+    return {(meta.metodologia, meta.categoria): (meta.banda_inferior, meta.banda_superior) for meta in metas}
+
+
+def situacao_banda(
+    atual: Decimal, alvo: Decimal | None, inferior: Decimal | None, superior: Decimal | None
+) -> str | None:
+    """Compara o peso atual com alvo − banda inferior e alvo + banda superior (pontos percentuais)."""
+    if alvo is None or (inferior is None and superior is None):
+        return None
+    if inferior is not None and atual < alvo - inferior:
+        return "abaixo"
+    if superior is not None and atual > alvo + superior:
+        return "acima"
+    return "dentro"
+
+
 def _categoria_metodologia(ativo: Ativo, metodologia: str) -> str:
-    classe = ativo.classe.strip().upper()
+    classe = classe_alocacao(ativo).strip().upper()
     mercado = classificar_mercado(ativo)
     cripto = classe == "CRIPTO" or ativo.coingecko_id is not None
 
@@ -192,7 +218,9 @@ def calcular_alocacao(
     aporte: Decimal = ZERO,
     modo: str = "comprar",
     respeitar_teto: bool = True,
+    so_fora_da_banda: bool = False,
 ) -> ResultadoAlocacao:
+    """`so_fora_da_banda`: ajusta só ativos de books fora da banda (comprar: abaixo; rebalancear: abaixo ou acima)."""
     if modo not in MODOS:
         raise ValueError(f"Modo deve ser um de {MODOS}")
     por_book = {b.id: b for b in books}
@@ -201,6 +229,23 @@ def calcular_alocacao(
 
     total_atual = sum((c.valor_atual for c in alocaveis), ZERO)
     base = total_atual + aporte
+
+    grupos_book = []
+    for b in books:
+        valor = sum(
+            (c.valor_atual * pct for c in alocaveis for bid, pct in c.books if bid == b.id), ZERO
+        )
+        alvo = base * b.peso_alvo
+        peso_atual = valor / total_atual if total_atual else ZERO
+        grupos_book.append(
+            GrupoAlocacao(
+                b.nome, b.estrategia, b.peso_alvo, peso_atual, valor, alvo, alvo - valor,
+                b.banda_inferior, b.banda_superior,
+                situacao_banda(peso_atual, b.peso_alvo, b.banda_inferior, b.banda_superior),
+            )
+        )
+    alvos_da_banda = {"abaixo"} if modo == "comprar" else {"abaixo", "acima"}
+    books_fora = {g.nome for g in grupos_book if g.situacao in alvos_da_banda}
 
     peso_alvo: dict[int, Decimal] = {}
     vazios = []
@@ -224,9 +269,15 @@ def calcular_alocacao(
     def pode_comprar(i: ItemAlocacao) -> bool:
         return i.candidato.preco_brl is not None and not (respeitar_teto and i.acima_teto)
 
+    def ajustavel(i: ItemAlocacao) -> bool:
+        return not so_fora_da_banda or i.book in books_fora
+
     sobra = aporte
     if modo == "comprar":
-        deficits = {id(i): max(ZERO, i.valor_alvo - i.candidato.valor_atual) if pode_comprar(i) else ZERO for i in itens}
+        deficits = {
+            id(i): max(ZERO, i.valor_alvo - i.candidato.valor_atual) if pode_comprar(i) and ajustavel(i) else ZERO
+            for i in itens
+        }
         soma = sum(deficits.values(), ZERO)
         fator = min(UM, aporte / soma) if soma else ZERO
         for i in itens:
@@ -235,22 +286,12 @@ def calcular_alocacao(
     else:
         for i in itens:
             diferenca = i.valor_alvo - i.candidato.valor_atual
-            i.ajuste = (diferenca if diferenca < 0 or pode_comprar(i) else ZERO).quantize(CENTAVO)
+            permitido = ajustavel(i) and (diferenca < 0 or pode_comprar(i))
+            i.ajuste = (diferenca if permitido else ZERO).quantize(CENTAVO)
         sobra = ZERO
     for i in itens:
         i.quantidade = _quantidade(i.ajuste, i.candidato) if i.ajuste else ZERO
 
-    grupos_book = []
-    for b in books:
-        valor = sum(
-            (c.valor_atual * pct for c in alocaveis for bid, pct in c.books if bid == b.id), ZERO
-        )
-        alvo = base * b.peso_alvo
-        grupos_book.append(
-            GrupoAlocacao(
-                b.nome, b.estrategia, b.peso_alvo, valor / total_atual if total_atual else ZERO, valor, alvo, alvo - valor
-            )
-        )
     grupos_estr: dict[str, GrupoAlocacao] = {}
     for g in grupos_book:
         e = grupos_estr.setdefault(g.estrategia, GrupoAlocacao(g.estrategia, None, ZERO, ZERO, ZERO, ZERO, ZERO))
@@ -265,6 +306,10 @@ def calcular_alocacao(
         avisos.append(f"Books com peso-alvo e sem ativos: {', '.join(vazios)} (o valor fica sem destino no simulador).")
     if sem_book:
         avisos.append(f"Classes sem book (fora da alocação): {', '.join(sem_book)}.")
+    if so_fora_da_banda and not any(g.situacao for g in grupos_book):
+        avisos.append("Nenhum book tem banda configurada: defina as bandas em Configurações → Estratégias & Books.")
+    elif so_fora_da_banda and not books_fora:
+        avisos.append("Todos os books com banda estão dentro dela: o simulador não sugere ajustes.")
 
     itens.sort(key=lambda i: (-i.ajuste, i.candidato.ticker))
     return ResultadoAlocacao(total_atual, aporte, sobra, list(grupos_estr.values()), grupos_book, itens, sem_book, avisos)
@@ -273,7 +318,10 @@ def calcular_alocacao(
 def books_alvo(sessao: Session, classificacao: configuracao.Classificacao) -> list[BookAlvo]:
     ordem = {e.id: e.ordem for e in sessao.scalars(select(Estrategia))}
     lista = sorted(classificacao.books.values(), key=lambda b: (ordem.get(b.estrategia_id, 0), b.ordem, b.nome))
-    return [BookAlvo(b.id, b.nome, b.estrategia.nome, b.estrategia.peso * b.peso) for b in lista]
+    return [
+        BookAlvo(b.id, b.nome, b.estrategia.nome, b.estrategia.peso * b.peso, b.banda_inferior, b.banda_superior)
+        for b in lista
+    ]
 
 
 def metodologias_da_carteira(
@@ -299,6 +347,7 @@ def calcular(
     aporte: Decimal = ZERO,
     modo: str = "comprar",
     respeitar_teto: bool = True,
+    so_fora_da_banda: bool = False,
 ) -> ResultadoAlocacao:
     classificacao = configuracao.carregar(sessao)
     cambios = cambios_atuais(sessao)
@@ -329,6 +378,8 @@ def calcular(
             cot = cotacoes.get(ativo.id)
             candidatos[ativo.id] = candidato(ativo, ZERO, cot.preco if cot else None)
 
-    resultado = calcular_alocacao(list(candidatos.values()), books_alvo(sessao, classificacao), aporte, modo, respeitar_teto)
+    resultado = calcular_alocacao(
+        list(candidatos.values()), books_alvo(sessao, classificacao), aporte, modo, respeitar_teto, so_fora_da_banda
+    )
     resultado.metodologias = metodologias_da_carteira(sessao, investidor_ids, linhas)
     return resultado

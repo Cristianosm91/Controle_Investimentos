@@ -137,9 +137,20 @@ interface FormBook {
   peso: string;
   ordem: string;
   classes: string[];
+  banda_inferior: string;
+  banda_superior: string;
 }
 
-const BOOK_VAZIO: FormBook = { estrategia_id: "", nome: "", peso: "", ordem: "0", classes: [] };
+const BOOK_VAZIO: FormBook = { estrategia_id: "", nome: "", peso: "", ordem: "0", classes: [], banda_inferior: "", banda_superior: "" };
+
+/** Banda em pontos percentuais digitada ("5") → fração da API (0,05); vazio = sem banda. */
+const paraBanda = (texto: string) => (texto.trim() === "" ? null : paraFracao(texto));
+
+function textoBanda(b: Book) {
+  if (b.banda_inferior == null && b.banda_superior == null) return "—";
+  const pp = (v: number | null | undefined) => (v == null ? "—" : `${paraPercentual(v)} p.p.`);
+  return `−${pp(b.banda_inferior)} / +${pp(b.banda_superior)}`;
+}
 
 function SeletorClasses({ valor, aoMudar }: { valor: string[]; aoMudar: (v: string[]) => void }) {
   const { data: classes = [] } = useQuery({ queryKey: ["classes"], queryFn: () => api.get<string[]>("/classes") });
@@ -203,6 +214,8 @@ function Books() {
         peso: paraFracao(f.peso),
         ordem: Number(f.ordem || 0),
         classes: f.classes,
+        banda_inferior: paraBanda(f.banda_inferior),
+        banda_superior: paraBanda(f.banda_superior),
       };
       return f.id ? api.put(`/books/${f.id}`, corpo) : api.post("/books", corpo);
     },
@@ -232,6 +245,8 @@ function Books() {
       peso: paraPercentual(b.peso),
       ordem: String(b.ordem),
       classes: b.classes,
+      banda_inferior: paraPercentual(b.banda_inferior),
+      banda_superior: paraPercentual(b.banda_superior),
     });
 
   const enviar = (e: FormEvent) => {
@@ -256,6 +271,7 @@ function Books() {
               <th>Book</th>
               <th className="num"><CabecalhoAjuda titulo="Peso na estratégia" texto="Participação-alvo do book dentro da estratégia. Os pesos dos books de cada estratégia devem somar 100%." /></th>
               <th className="num"><CabecalhoAjuda titulo="Peso no portfólio" texto="Peso calculado pela multiplicação do peso da estratégia pelo peso do book dentro dela." /></th>
+              <th className="num"><CabecalhoAjuda titulo="Banda" texto="Tolerância, em pontos percentuais do portfólio, abaixo e acima do peso no portfólio. Fora dela, a Alocação marca o book e o alerta de alocação é disparado." /></th>
               <th>Classes</th>
               <th />
             </tr>
@@ -266,7 +282,7 @@ function Books() {
               const soma = doGrupo.reduce((s, b) => s + b.peso, 0);
               return [
                 <tr key={`e-${e.id}`} className="linha-grupo">
-                  <td colSpan={6}>
+                  <td colSpan={7}>
                     <strong>{e.nome}</strong> · {percentual(e.peso)} do portfólio ·{" "}
                     <span className={somaOk(soma) ? "" : "negativo"}>books somam {percentual(soma)}</span>
                   </td>
@@ -277,6 +293,7 @@ function Books() {
                     <td>{b.nome}</td>
                     <td className="num">{percentual(b.peso)}</td>
                     <td className="num">{percentual(b.peso * e.peso)}</td>
+                    <td className="num">{textoBanda(b)}</td>
                     <td className="quebra">
                       <span className="sutil">{b.classes.join(", ") || "—"}</span>
                     </td>
@@ -319,6 +336,30 @@ function Books() {
         <label>
           Ordem
           <input type="number" value={form.ordem} onChange={(e) => setForm({ ...form, ordem: e.target.value })} />
+        </label>
+        <label>
+          Banda inferior (p.p.)
+          <input
+            type="number"
+            step="any"
+            min="0"
+            max="100"
+            placeholder="sem banda"
+            value={form.banda_inferior}
+            onChange={(e) => setForm({ ...form, banda_inferior: e.target.value })}
+          />
+        </label>
+        <label>
+          Banda superior (p.p.)
+          <input
+            type="number"
+            step="any"
+            min="0"
+            max="100"
+            placeholder="sem banda"
+            value={form.banda_superior}
+            onChange={(e) => setForm({ ...form, banda_superior: e.target.value })}
+          />
         </label>
         <SeletorClasses valor={form.classes} aoMudar={(classes) => setForm({ ...form, classes })} />
         <div className="acoes">

@@ -43,6 +43,37 @@ export interface Posicao {
   book: string | null;
   estrategia: string | null;
   carteira: string | null;
+  data_encerramento?: string | null;
+  classe_exposicao?: string | null;
+  tipo_fii?: string | null;
+  tipo_fii_inferido?: boolean;
+}
+
+export interface PassoPrecoMedio {
+  operacao_id: number;
+  investidor_id: number;
+  data: string;
+  evento: string;
+  daytrade: boolean;
+  preco: number;
+  cambio: number;
+  quantidade: number;
+  custo: number;
+  lucro_realizado: number;
+  quantidade_depois: number;
+  custo_depois: number;
+  preco_medio_depois: number | null;
+}
+
+export interface MemoriaPrecoMedio {
+  ativo_id: number;
+  ticker: string;
+  moeda: string;
+  investidores: number;
+  quantidade: number;
+  custo: number;
+  preco_medio: number | null;
+  passos: PassoPrecoMedio[];
 }
 
 export interface ValorInvestido {
@@ -169,6 +200,8 @@ export interface Ativo {
   coingecko_id: string | null;
   data_vencimento: string | null;
   isento_ir: boolean;
+  classe_exposicao?: string | null;
+  tipo_fii?: string | null;
 }
 
 export interface AtivoFiltro {
@@ -599,6 +632,50 @@ export interface Resumo {
   proventos_mensais: [string, number][];
 }
 
+export interface ContaPeriodo {
+  inicio: string;
+  fim: string;
+  patrimonio_inicial: number;
+  patrimonio_final: number;
+  compras: number;
+  vendas: number;
+  amortizacoes: number;
+  transferencias: number;
+  proventos: number;
+  aluguel: number;
+  aporte_liquido: number;
+  capital_aplicado: number;
+  resultado: number;
+  valorizacao: number;
+  retorno_simples: number | null;
+  crescimento_patrimonio: number | null;
+}
+
+export interface RiscoPeriodo {
+  meses: number;
+  volatilidade_aa: number | null;
+  sharpe: number | null;
+  meses_sharpe: number;
+  drawdown_maximo: number | null;
+  drawdown_pico: string | null;
+  drawdown_vale: string | null;
+  drawdown_atual: number | null;
+}
+
+export interface AnaliseRentabilidade {
+  meses: number;
+  conta: ContaPeriodo;
+  twr: number | null;
+  twr_aa: number | null;
+  tir_aa: number | null;
+  cdi: number | null;
+  ibov: number | null;
+  ipca: number | null;
+  risco: RiscoPeriodo;
+  explicacao: string[];
+  meses_sem_cotacao: number;
+}
+
 export interface MatrizProventos {
   titulo_linhas: string;
   linhas: string[];
@@ -617,6 +694,7 @@ export interface Dominio {
   categorias_carteira: string[];
   categorias_ir: Record<string, string>;
   grupos_prejuizo: Record<string, string>;
+  tipos_fii?: Record<string, string>;
 }
 
 // ---------- Configurações ----------
@@ -635,6 +713,8 @@ export interface Book {
   peso: number;
   ordem: number;
   classes: string[];
+  banda_inferior?: number | null;
+  banda_superior?: number | null;
 }
 
 export interface ExcecaoBook {
@@ -700,6 +780,8 @@ export interface CaixaSaldos {
   saldos: SaldoCaixa[];
 }
 
+export type SituacaoBanda = "abaixo" | "dentro" | "acima";
+
 export interface GrupoAlocacao {
   nome: string;
   estrategia: string | null;
@@ -708,6 +790,9 @@ export interface GrupoAlocacao {
   valor_atual: number;
   valor_alvo: number;
   ajuste: number;
+  banda_inferior?: number | null;
+  banda_superior?: number | null;
+  situacao?: SituacaoBanda | null;
 }
 
 export interface ItemAlocacao {
@@ -734,11 +819,14 @@ export interface CategoriaMetodologia {
   valor_atual: number;
   peso_atual: number;
   peso_alvo?: number | null;
+  banda_inferior?: number | null;
+  banda_superior?: number | null;
+  situacao?: SituacaoBanda | null;
 }
 
 export interface MetasMetodologia {
   nome: string;
-  categorias: { nome: string; peso_alvo: number | null }[];
+  categorias: { nome: string; peso_alvo: number | null; banda_inferior?: number | null; banda_superior?: number | null }[];
 }
 
 export interface MetodologiaAlocacao {

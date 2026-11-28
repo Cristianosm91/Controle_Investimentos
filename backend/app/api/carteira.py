@@ -12,11 +12,20 @@ from ..dominio import (
     GRUPOS_PREJUIZO,
     INDEXADORES,
     MOEDAS,
+    TIPOS_FII,
 )
-from ..schemas import AtualizacaoCotacoesOut, PosicaoOut, ValorInvestidoOut
-from ..services import caixa, configuracao, jobs, painel
-from ..services.carteira import LinhaCarteira, montar_carteira
-from .deps import InvestidoresDep, SessaoDep
+from ..models import Ativo
+from ..schemas import (
+    AtualizacaoCotacoesOut,
+    MemoriaPrecoMedioOut,
+    PassoPrecoMedioOut,
+    PosicaoOut,
+    ValorInvestidoOut,
+)
+from ..services import caixa, configuracao, jobs, memoria_pm, painel
+from ..services.carteira import LinhaCarteira, carregar_movimentos, montar_carteira
+from ..services.exposicao_real import tipo_fii
+from .deps import InvestidoresDep, SessaoDep, obter_ou_404
 
 router = APIRouter(tags=["carteira"])
 
@@ -87,12 +96,45 @@ def listar_posicoes(
             book=book.nome if book else None,
             estrategia=book.estrategia.nome if book else None,
             carteira=vinculo.carteira.nome if vinculo else None,
+            data_encerramento=None if l.posicao.aberta else l.posicao.data_fim,
+            classe_exposicao=l.ativo.classe_exposicao,
+            tipo_fii=fii[0],
+            tipo_fii_inferido=fii[1],
         )
         for l in linhas
         for m in [metricas[(l.investidor_id, l.ativo.id)]]
         for book in [classificacao.book_principal(l.ativo)]
         for vinculo in [classificacao.carteira(l.ativo.id)]
+        for fii in [tipo_fii(l.ativo)]
     ]
+
+
+@router.get(
+    "/posicoes/{ativo_id}/preco-medio",
+    response_model=MemoriaPrecoMedioOut,
+    description="Como se chegou ao preço médio: cotas, custo e PM depois de cada operação do ativo "
+    "(todos os investidores filtrados, ou só `investidor_id`).",
+)
+def memoria_preco_medio(
+    ativo_id: int, sessao: SessaoDep, investidores: InvestidoresDep, investidor_id: int | None = None,
+):
+    ativo = obter_ou_404(sessao, Ativo, ativo_id)
+    if investidor_id is not None:
+        if investidores is not None and investidor_id not in investidores:
+            raise HTTPException(422, "Investidor fora do filtro selecionado")
+        investidores = [investidor_id]
+    passos = memoria_pm.calcular(carregar_movimentos(sessao, investidores, ativo_ids={ativo_id}))
+    ultimo = passos[-1] if passos else None
+    return MemoriaPrecoMedioOut(
+        ativo_id=ativo.id,
+        ticker=ativo.ticker,
+        moeda=ativo.moeda,
+        investidores=len({p.investidor_id for p in passos}),
+        quantidade=ultimo.quantidade_depois if ultimo else Decimal(0),
+        custo=ultimo.custo_depois if ultimo else Decimal(0),
+        preco_medio=ultimo.preco_medio_depois if ultimo else None,
+        passos=[PassoPrecoMedioOut(**vars(p), preco_medio_depois=p.preco_medio_depois) for p in passos],
+    )
 
 
 @router.get("/carteira/valor-investido", response_model=ValorInvestidoOut)
@@ -125,4 +167,5 @@ def dominio():
         "categorias_carteira": CATEGORIAS_CARTEIRA,
         "categorias_ir": CATEGORIAS_IR,
         "grupos_prejuizo": GRUPOS_PREJUIZO,
+        "tipos_fii": TIPOS_FII,
     }

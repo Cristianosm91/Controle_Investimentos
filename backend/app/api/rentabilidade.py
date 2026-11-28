@@ -3,7 +3,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 
-from ..schemas import JanelaOut, MatrizProventosOut, MesRentabilidadeOut, ResumoOut
+from ..schemas import (
+    AnaliseRentabilidadeOut,
+    ContaPeriodoOut,
+    JanelaOut,
+    MatrizProventosOut,
+    MesRentabilidadeOut,
+    ResumoOut,
+    RiscoOut,
+)
 from ..services import painel
 from .deps import InvestidoresDep, SessaoDep
 
@@ -72,6 +80,42 @@ def rentabilidade_resumo(
             for j in r.janelas
         ],
         proventos_mensais=r.proventos_mensais,
+    )
+
+
+@router.get(
+    "/rentabilidade/analise",
+    response_model=AnaliseRentabilidadeOut | None,
+    description="Conta do dinheiro, risco (volatilidade, Sharpe, drawdown), TWR/TIR do período e explicação em texto. "
+    "Sem meses no período, retorna null.",
+)
+def rentabilidade_analise(
+    sessao: SessaoDep, investidores: InvestidoresDep, inicio: date | None = None, fim: date | None = None,
+    classe: Annotated[str | None, Query(max_length=30)] = None,
+    mercados: Annotated[str | None, Query(max_length=100)] = None,
+    classes: Annotated[str | None, Query(max_length=200)] = None,
+    ativo_ids: Annotated[str | None, Query(max_length=2000)] = None,
+):
+    try:
+        r = painel.analise(sessao, investidores, inicio, fim, classe, mercados, classes, ativo_ids)
+    except ValueError as erro:
+        raise HTTPException(422, str(erro)) from erro
+    if r is None:
+        return None
+    c = r.conta
+    return AnaliseRentabilidadeOut(
+        meses=r.meses,
+        conta=ContaPeriodoOut(
+            inicio=c.inicio, fim=c.fim, patrimonio_inicial=c.patrimonio_inicial, patrimonio_final=c.patrimonio_final,
+            compras=c.compras, vendas=c.vendas, amortizacoes=c.amortizacoes, transferencias=c.transferencias,
+            proventos=c.proventos, aluguel=c.aluguel, aporte_liquido=c.aporte_liquido,
+            capital_aplicado=c.capital_aplicado, resultado=c.resultado, valorizacao=c.valorizacao,
+            retorno_simples=c.retorno_simples, crescimento_patrimonio=c.crescimento_patrimonio,
+        ),
+        twr=r.twr, twr_aa=r.twr_aa, tir_aa=r.tir_aa, cdi=r.cdi, ibov=r.ibov, ipca=r.ipca,
+        risco=RiscoOut(**vars(r.risco)),
+        explicacao=r.explicacao,
+        meses_sem_cotacao=r.meses_sem_cotacao,
     )
 
 

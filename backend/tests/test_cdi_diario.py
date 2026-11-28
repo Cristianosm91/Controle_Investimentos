@@ -199,16 +199,18 @@ def test_migracao_cdi_ida_volta_preserva_ativos(tmp_path):
     from sqlalchemy import text
 
     from alembic import command
-    from app.models import Ativo
     from app.services import backup
 
     banco = tmp_path / "cdi-migracao.db"
     cfg = backup._alembic(f"sqlite:///{banco.as_posix()}")
     command.upgrade(cfg, "a2e6c19b407d")
     engine = create_engine(f"sqlite:///{banco.as_posix()}")
-    with Session(engine) as s:
-        s.add(Ativo(ticker="TESTE", moeda="BRL"))
-        s.commit()
+    # SQL direto: o modelo ORM atual pode ter colunas que ainda não existem nesta revisão.
+    with engine.begin() as c:
+        c.execute(text(
+            "INSERT INTO ativo (ticker, classe, moeda, cotacao_automatica, isento_ir) "
+            "VALUES ('TESTE', 'AÇÃO', 'BRL', 1, 0)"
+        ))
     command.upgrade(cfg, "d7e4b2a9c610")
     with engine.begin() as c:
         c.execute(text("INSERT INTO cdi_diario (data,taxa) VALUES ('2025-01-02',0.00045513)"))

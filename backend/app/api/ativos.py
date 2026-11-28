@@ -78,7 +78,7 @@ def alterar_ativo(id_: int, dados: AtivoIn, sessao: SessaoDep):
     era_calculado = renda_fixa.calculado(obj)
     campos = dados.model_dump(exclude={"confirmar_correcao_moeda", "moeda"})
     # Formulários que não editam estes campos não os apagam.
-    for campo in ("cnpj", "data_vencimento", "isento_ir"):
+    for campo in ("cnpj", "data_vencimento", "isento_ir", "classe_exposicao", "tipo_fii"):
         if campo not in dados.model_fields_set:
             campos.pop(campo)
     if "coingecko_id" not in dados.model_fields_set and dados.classe == "CRIPTO":
@@ -109,6 +109,9 @@ def alterar_classe_ativo(id_: int, dados: ClasseAtivoIn, sessao: SessaoDep):
             obj.classe = dados.classe
         if "mercado" in dados.model_fields_set:
             obj.mercado = dados.mercado
+        for campo in ("classe_exposicao", "tipo_fii"):
+            if campo in dados.model_fields_set:
+                setattr(obj, campo, getattr(dados, campo))
         sessao.commit()
     sessao.refresh(obj)
     return obj

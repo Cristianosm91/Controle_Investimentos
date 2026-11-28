@@ -9,6 +9,7 @@ from sqlalchemy import extract, func, select
 from sqlalchemy.orm import Session
 
 from ..models import Ativo, Provento
+from . import analise as a
 from . import rentabilidade as r
 from .caixa import calcular_valor_investido
 from .filtros_ativos import ids_filtrados
@@ -135,6 +136,70 @@ def resumo(
         tir_aa=tir,
         janelas=janelas,
         proventos_mensais=[(m.data, m.proventos) for m in serie[-12:]],
+    )
+
+
+# ---------- análise de um período ----------
+
+@dataclass
+class AnalisePeriodo:
+    meses: int
+    conta: a.ContaPeriodo
+    twr: Decimal | None
+    twr_aa: Decimal | None
+    tir_aa: float | None
+    cdi: Decimal | None
+    ibov: Decimal | None
+    ipca: Decimal | None
+    risco: a.Risco
+    explicacao: list[str]
+    meses_sem_cotacao: int
+
+
+def analise(
+    sessao: Session,
+    investidor_ids: Sequence[int] | None,
+    inicio: date | None,
+    fim: date | None,
+    classe: str | None = None,
+    mercados: str | None = None,
+    classes: str | None = None,
+    ativos: str | None = None,
+) -> AnalisePeriodo | None:
+    hoje = date.today()
+    dados, serie, bench, _ = _calcular(sessao, investidor_ids, hoje, classe, mercados, classes, ativos)
+    indices = [
+        i for i, m in enumerate(serie) if (not inicio or m.data >= inicio) and (not fim or m.data <= fim)
+    ]
+    if not indices:
+        return None
+    primeiro, ultimo = indices[0], indices[-1]
+    janela = serie[primeiro : ultimo + 1]
+    referencias = bench[primeiro : ultimo + 1]
+    anteriores = [serie[i - 1].mercado if i else ZERO for i in indices]
+    bases = [ant + max(m.fluxo, ZERO) for ant, m in zip(anteriores, janela, strict=True)]
+
+    inicio_conta = r.fim_do_mes(janela[0].data.replace(day=1) - timedelta(days=1))
+    renda = [(d, v, False) for _, _, d, v in dados.proventos] + [(d, v, True) for _, _, d, v in dados.alugueis]
+    conta = a.conta_periodo(dados.movimentos, renda, inicio_conta, janela[-1].data, anteriores[0], janela[-1].mercado)
+    tir = a.tir_periodo(dados.movimentos, [(d, v) for d, v, _ in renda], conta, min(janela[-1].data, hoje))
+
+    twr = r.acumular(m.twr for m in janela)[-1]
+    acumulados = {nome: r.acumular(getattr(b, nome) for b in referencias)[-1] for nome in ("cdi", "ibov", "ipca")}
+    risco = a.risco([(m.data, m.twr) for m in janela], [b.cdi for b in referencias])
+    twr_aa = a.anualizar(twr, len(janela))
+    return AnalisePeriodo(
+        meses=len(janela),
+        conta=conta,
+        twr=twr,
+        twr_aa=twr_aa,
+        tir_aa=tir,
+        cdi=acumulados["cdi"],
+        ibov=acumulados["ibov"],
+        ipca=acumulados["ipca"],
+        risco=risco,
+        explicacao=a.explicar(conta, janela, bases, twr, twr_aa, tir, acumulados["cdi"], acumulados["ibov"], risco),
+        meses_sem_cotacao=sum(1 for m in janela if m.sem_cotacao),
     )
 
 
