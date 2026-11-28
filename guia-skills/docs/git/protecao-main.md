@@ -39,7 +39,7 @@ pelo projeto. Nenhum membro deve poder fazer push direto nessas branches.
 
 - MR de desenvolvimento: branch `feature/`, `refactor/`, `fix/` ou `docs/`
   para `homolog`.
-- MR de produção: `homolog` para `main`, após homologação e aprovação do piloto.
+- MR de produção: `homolog` para `main`, após a homologação.
 - Exija pelo menos **2 aprovações** no MR para `main`.
 - Para MR de desenvolvimento para `homolog`, recomenda-se pelo menos 1
   aprovação humana, além dos testes e da revisão do agente.
@@ -55,7 +55,7 @@ push direto, mas não necessariamente restringe a origem de todo MR.
 
 > Um `git push origin main` ou `git push origin homolog` deve ser recusado pelo
 > servidor. O caminho normal é branch de desenvolvimento → MR → `homolog` →
-> validação/piloto → MR → `main`.
+> validação → MR → `main` (com versão, CHANGELOG e tag no merge).
 
 ## 3. Proteção no clone — feita pela skill
 

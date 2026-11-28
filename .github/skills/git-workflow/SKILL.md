@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: 'Use ao escrever ou validar commits, criar branches, fazer merge/push/MR/PR e definir versões/pacotes. Cobre Conventional Commits, fluxo feature/refactor/fix/docs → homolog → main no GitLab ou GitHub, proteção de homolog/main feita pelo próprio agente (sem hook local), exceção por operação após confirmação explícita, tags e pacotes piloto/produção. Palavras-gatilho: commit, branch, homolog, main, merge, push, proteção, confirmação, Merge Request, Pull Request, GitLab, GitHub, versionamento, versão, tag, changelog, semver, pacote, piloto, produção, revisão, r1, r2.'
+description: 'Use ao escrever ou validar commits, criar branches, fazer merge/push/MR/PR e definir versões, changelog e tags. Cobre Conventional Commits, fluxo feature/refactor/fix/docs → homolog → main no GitLab ou GitHub, proteção de homolog/main feita pelo próprio agente (sem hook local), exceção por operação após confirmação explícita e a release no merge na main (versão, CHANGELOG e tag vX.Y.Z). Palavras-gatilho: commit, branch, homolog, main, merge, push, proteção, confirmação, Merge Request, Pull Request, GitLab, GitHub, versionamento, versão, tag, changelog, semver, release, produção.'
 ---
 
 # Git / Fluxo de trabalho
@@ -12,8 +12,7 @@ As regras completas ficam em `guia-skills/docs/git/`.
 - Escrever, gerar ou **validar mensagem de commit** (título e corpo).
 - Criar ou **nomear uma branch**.
 - Fazer **merge, push ou MR**, inclusive exceções confirmadas para `main`/`homolog`.
-- Definir a **próxima versão** / criar tag / atualizar changelog.
-- Identificar pacotes de **piloto/produção** e suas revisões pela branch.
+- Definir a **próxima versão**, atualizar o **CHANGELOG** e criar a **tag** ao integrar na `main`.
 
 ## Fontes de verdade (leia antes de aplicar)
 - Commits: [docs/git/commits.md](../../../guia-skills/docs/git/commits.md)
@@ -28,16 +27,13 @@ As regras completas ficam em `guia-skills/docs/git/`.
 - **Branches de desenvolvimento:** somente `feature/nome`, `refactor/descricao`,
   `fix/descricao` ou `docs/descricao`.
 - **Fluxo padrão:** branch de desenvolvimento → MR para `homolog` → testes por
-  2 ou 3 pessoas → pacote piloto → MR `homolog` → `main` com no mínimo 2
-  aprovações → pacote final.
+  2 ou 3 pessoas → MR `homolog` → `main` com no mínimo 2 aprovações → no merge
+  na `main`: versão, `CHANGELOG.md` e tag `vX.Y.Z`.
 - Não desenvolver nem commitar diretamente em `homolog` ou `main`. Merge local
   e push normal são exceções somente após confirmação específica, conforme abaixo.
 - **Versão:** `MAJOR.MINOR.CORREÇÃO` — funcionalidade nova → MINOR; correção → CORREÇÃO;
-  mudança grande/incompatível → MAJOR. Toda versão em produção recebe tag `vX.Y.Z`.
-- **Pacotes:** classificação automática pela branch; `homolog` gera
-  `<aplicacao>-piloto-v<versao>` (regerações `-r1`, `-r2`, ...), `main` gera
-  `<aplicacao>-v<versao>`. Identificação da origem, persistência e reserva das
-  revisões seguem [versionamento.md](../../../guia-skills/docs/git/versionamento.md).
+  mudança grande/incompatível → MAJOR. Todo merge na `main` publica uma versão:
+  atualiza a versão e o `CHANGELOG.md` e cria a tag `vX.Y.Z` (ver "Release" abaixo).
 
 ## Regras obrigatórias de fluxo
 
@@ -50,8 +46,9 @@ As regras completas ficam em `guia-skills/docs/git/`.
    Caso contrário, peça que um Maintainer/Owner faça essa configuração e não
    improvise outro destino.
 3. Direcione MRs de `feature/`, `refactor/`, `fix/` ou `docs/` para `homolog`.
-   Direcione MRs de `homolog` para `main` somente após a homologação e a
-   aprovação do piloto; exija pelo menos 2 aprovações no MR para `main`.
+   Direcione MRs de `homolog` para `main` somente após a homologação; exija
+   pelo menos 2 aprovações no MR para `main`. No merge na `main`, faça a release
+   (versão, CHANGELOG e tag), conforme a seção "Release".
 4. Se o desenvolvedor solicitar explicitamente outro destino ou desvio do
    fluxo, informe a regra que será contornada e o risco, e peça confirmação
    explícita antes de criar/alterar o MR, executar o merge local ou fazer push
@@ -100,7 +97,7 @@ Não há hook local: **esta skill é a proteção**. Ao executar operações Git
    Um pedido inicial como "faça merge na main" não é a confirmação do aviso.
    Esclareça a modalidade se estiver ambígua.
 2. Antes de agir, apresente repositório, origem, destino, remoto (se houver),
-   operação e etapas ignoradas (homologação, piloto, aprovações), com os riscos.
+   operação e etapas ignoradas (homologação, aprovações), com os riscos.
    Use a ferramenta de perguntas para obter confirmação explícita após o aviso.
 3. A confirmação vale apenas para as operações discriminadas. Pode cobrir merge
    local + push normal se ambos forem descritos; não vale para outras branches,
@@ -121,15 +118,34 @@ Não há hook local: **esta skill é a proteção**. Ao executar operações Git
 8. Verifique o resultado e diferencie merge local, push aceito e MR integrado.
    Não diga que a `main` remota mudou se apenas o merge local foi concluído.
 
-## Release: gerar o `.exe` antes da tag
-Ao **publicar uma versão** (app com executável), gere o `.exe` conforme a skill
-`gerar-exe`: atualize `__version__` e `CHANGELOG.md` antes da
-homologação, gere/valide o piloto a partir de `homolog`, obtenha a aprovação,
-integre em `main` por MR, gere/valide o pacote final a partir de `main` e só
-então crie a tag `vX.Y.Z`. Nunca declare builds ou aprovações que não foram
-executados/confirmados.
-O piloto nunca é renomeado como pacote definitivo: gere novamente na `main`.
-Não classifique branch desconhecida como produção nem escolha manualmente o canal.
+## Release: versão, CHANGELOG e tag no merge na `main`
+Todo merge na `main` (MR aprovado ou exceção confirmada) é uma release. No mesmo ciclo:
+
+1. **Versão:** defina `X.Y.Z` pelas mudanças desde a última tag (`git log vA.B.C..HEAD`):
+   `feat` → MINOR, só `fix`/`perf` → CORREÇÃO, incompatível → MAJOR.
+2. **Fonte da versão:** atualize todos os pontos que a declaram (ex.: `__version__`
+   no backend e `package.json`/`package-lock.json` com
+   `npm version X.Y.Z --no-git-tag-version`) e procure a versão antiga no repositório
+   para não deixar nenhum ponto para trás.
+3. **CHANGELOG:** mova o conteúdo de `## [Não lançado]` para `## [X.Y.Z] - AAAA-MM-DD`,
+   deixe `[Não lançado]` vazio e atualize os links de comparação do rodapé
+   (`[Não lançado]: …/compare/vX.Y.Z...HEAD` e `[X.Y.Z]: …/compare/vA.B.C...vX.Y.Z`).
+   Atualize também o selo/“Novidades da versão” do README, se existirem.
+4. **Commit:** `docs(release): prepara a versão X.Y.Z` em uma branch `docs/release-vX-Y-Z`
+   (ou na própria branch da mudança), validado pelos testes do projeto e integrado à `main`.
+5. **Tag:** depois que a `main` remota contém o commit da release, crie a tag anotada
+   nesse commit e publique-a:
+   `git tag -a vX.Y.Z <sha-da-main> -m "Release X.Y.Z"` e `git push origin vX.Y.Z`.
+   Confira com `git ls-remote --tags origin vX.Y.Z`.
+
+Regras:
+- A tag é criada no próprio merge na `main`; não depende de nenhuma etapa posterior.
+- Ao pedir a confirmação de um merge/push na `main`, inclua no escopo apresentado a
+  atualização de versão/CHANGELOG e a criação/publicação da tag; uma vez confirmado,
+  conclua as três etapas sem deixar a tag pendente.
+- Nunca mova, recrie ou exclua uma tag já publicada sem autorização separada.
+- A Release na plataforma (GitHub/GitLab) é opcional e usa a seção do CHANGELOG como notas.
+- Nunca declare testes, aprovações ou publicações que não foram executados/confirmados.
 
 ## Procedimento
 1. Identifique a tarefa (commit, branch/merge/push/MR ou versão).

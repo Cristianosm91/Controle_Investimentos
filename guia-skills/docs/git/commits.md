@@ -67,7 +67,7 @@ feat(download): achata logs do servidor em pasta única
 | **style** | Formatação, espaços, ponto-e-vírgula (**sem lógica**) | `style: ajusta indentação do app.js` |
 | **test** | Adiciona ou ajusta **testes** | `test: cobre filtro de logs por horário` |
 | **perf** | Melhora de **desempenho** | `perf: reduz tempo de listagem de diretórios` |
-| **build** / **ci** | Sistema de build ou automação | `build: inclui opengl32sw.dll no PyInstaller` |
+| **build** / **ci** | Sistema de build ou automação | `build: atualiza o Vite para a versão 5.4` |
 
 > **Por que `chore` no commit do ícone?** Porque trocar o ícone **não adiciona
 > função nova nem corrige bug** — é manutenção. Por isso não é `feat` nem `fix`.
