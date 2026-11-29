@@ -12,11 +12,13 @@ export function EvolucaoPatrimonio({
   investidores,
   filtros,
   periodo,
+  aoMudarPeriodo,
 }: {
   meses: MesRentabilidade[];
   investidores: string | undefined;
   filtros: FiltrosAnalise;
   periodo: Periodo;
+  aoMudarPeriodo: (periodo: Periodo) => void;
 }) {
   const [visualizacao, setVisualizacao] = useState<"barras" | "linhas">("barras");
   const { inicio } = intervaloPeriodo(periodo);
@@ -42,6 +44,19 @@ export function EvolucaoPatrimonio({
           />
         </h3>
         <div className="acoes">
+          <div className="abas sem-borda evolucao-periodo" role="group" aria-label="Período">
+            {PERIODOS.map((opcao) => (
+              <button
+                key={opcao.id}
+                type="button"
+                className={opcao.id === periodo ? "aba ativa" : "aba"}
+                aria-pressed={opcao.id === periodo}
+                onClick={() => aoMudarPeriodo(opcao.id)}
+              >
+                {opcao.rotulo}
+              </button>
+            ))}
+          </div>
           <div className="evolucao-grafico-toggle" role="group" aria-label="Tipo de gráfico">
             <button
               type="button"
