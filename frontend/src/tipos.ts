@@ -593,6 +593,8 @@ export interface MesRentabilidade {
   lucro: number;
   twr: number;
   twr_acumulado: number;
+  retorno_simples: number | null;
+  tir_am: number | null;
   sem_cotacao: number;
   ibov: number | null;
   ifix: number | null;

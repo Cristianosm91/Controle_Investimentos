@@ -23,6 +23,24 @@ const PERIODOS = [
 ] as const;
 type Periodo = (typeof PERIODOS)[number]["id"];
 
+const METRICAS_GRAFICO = [
+  { id: "twr", rotulo: "TWR acumulado" },
+  { id: "retorno_simples", rotulo: "Retorno simples" },
+  { id: "tir_am", rotulo: "TIR a.a." },
+] as const;
+const METRICAS_MENSAIS = [
+  { id: "twr", rotulo: "TWR" },
+  { id: "retorno_simples", rotulo: "Retorno simples" },
+  { id: "tir_am", rotulo: "TIR mensal equivalente" },
+] as const;
+type MetricaRentabilidade = (typeof METRICAS_GRAFICO)[number]["id"];
+
+const ROTULOS_METRICA: Record<MetricaRentabilidade, string> = {
+  twr: "TWR",
+  retorno_simples: "Retorno simples",
+  tir_am: "TIR mensal equivalente",
+};
+
 function inicioDoPeriodo(p: Periodo): string | undefined {
   const hoje = new Date();
   if (p === "tudo") return undefined;
@@ -36,7 +54,7 @@ function inicioDoPeriodo(p: Periodo): string | undefined {
 const compor = (vs: (number | null)[]) =>
   vs.some((v) => v !== null) ? vs.reduce<number>((acc, v) => acc * (1 + (v ?? 0)), 1) - 1 : null;
 
-function MapaDeCalor({ meses }: { meses: MesRentabilidade[] }) {
+function MapaDeCalor({ meses, metrica }: { meses: MesRentabilidade[]; metrica: MetricaRentabilidade }) {
   const anos = useMemo(() => {
     const mapa = new Map<number, (MesRentabilidade | null)[]>();
     for (const m of meses) {
@@ -71,19 +89,19 @@ function MapaDeCalor({ meses }: { meses: MesRentabilidade[] }) {
         </thead>
         <tbody>
           {anos.map(([ano, lista]) => {
-            const twrAno = compor(lista.map((m) => m?.twr ?? null));
+            const retornoAno = compor(lista.map((m) => m?.[metrica] ?? null));
             return (
               <tr key={ano}>
                 <td>
                   <strong>{ano}</strong>
                 </td>
                 {lista.map((m, i) => (
-                  <td key={i} className="num" style={{ background: cor(m?.twr ?? null) }}>
-                    {m ? percentual(m.twr) : ""}
+                  <td key={i} className="num" style={{ background: cor(m?.[metrica] ?? null) }}>
+                    {m ? percentual(m[metrica]) : ""}
                   </td>
                 ))}
-                <td className="num" style={{ background: cor(twrAno) }}>
-                  <strong>{percentual(twrAno)}</strong>
+                <td className="num" style={{ background: cor(retornoAno) }}>
+                  <strong>{percentual(retornoAno)}</strong>
                 </td>
                 <td className="num sutil">{percentual(compor(lista.map((m) => m?.cdi ?? null)))}</td>
                 <td className="num sutil">{percentual(compor(lista.map((m) => m?.ibov ?? null)))}</td>
@@ -94,6 +112,30 @@ function MapaDeCalor({ meses }: { meses: MesRentabilidade[] }) {
       </table>
     </div>
   );
+}
+
+function acumularRetornos(valores: (number | null)[]): (number | null)[] {
+  let acumulado = 1;
+  let iniciou = false;
+  return valores.map((valor) => {
+    if (valor !== null) {
+      acumulado *= 1 + valor;
+      iniciou = true;
+    }
+    return iniciou ? acumulado - 1 : null;
+  });
+}
+
+function anualizarAcumulados(valores: (number | null)[], datas: string[]): (number | null)[] {
+  let primeiroIndice: number | null = null;
+  return valores.map((valor, indice) => {
+    if (valor === null) return null;
+    if (primeiroIndice === null) primeiroIndice = indice;
+    const [anoInicio, mesInicio] = datas[primeiroIndice].split("-").map(Number);
+    const [anoFim, mesFim] = datas[indice].split("-").map(Number);
+    const meses = (anoFim - anoInicio) * 12 + mesFim - mesInicio + 1;
+    return valor <= -1 ? null : (1 + valor) ** (12 / meses) - 1;
+  });
 }
 
 function AvisoSemHistorico({ meses }: { meses: number }) {
@@ -146,6 +188,8 @@ export function Rentabilidade() {
   const [periodo, setPeriodo] = useState<Periodo>("12m");
   const [referencias, setReferencias] = useState<Benchmark[]>(["cdi", "ibov"]);
   const [verReal, setVerReal] = useState(false);
+  const [metricaGrafico, setMetricaGrafico] = useState<MetricaRentabilidade>("twr");
+  const [metricaMensal, setMetricaMensal] = useState<MetricaRentabilidade>("twr");
   const inicio = inicioDoPeriodo(periodo);
   const ativosPorMercado = useMemo(() => filtrarAtivos(ativos, mercados, null), [ativos, mercados]);
   const opcoesDeClasse = useMemo(() => opcoesClasses(ativosPorMercado), [ativosPorMercado]);
@@ -175,6 +219,29 @@ export function Rentabilidade() {
   const soma = (f: (m: MesRentabilidade) => number) => meses.reduce((s, m) => s + f(m), 0);
   const alternar = (b: Benchmark) =>
     setReferencias((atual) => (atual.includes(b) ? atual.filter((x) => x !== b) : [...atual, b]));
+  const tituloGrafico = metricaGrafico === "twr"
+    ? "TWR acumulado × referências"
+    : metricaGrafico === "retorno_simples"
+      ? "Retorno simples acumulado × referências"
+      : "TIR anualizada × referências";
+  const tituloMensal = metricaMensal === "tir_am"
+    ? "TIR mensal equivalente"
+    : `${ROTULOS_METRICA[metricaMensal]} mensal`;
+  const serieCarteira = metricaGrafico === "twr"
+    ? meses.map((m) => m.twr_acumulado)
+    : acumularRetornos(meses.map((m) => m[metricaGrafico]));
+  const serieCarteiraComparada = metricaGrafico === "tir_am"
+    ? anualizarAcumulados(serieCarteira, datas)
+    : serieCarteira;
+  const seriesReferencias = referencias.map((b) => {
+    const valores = meses.map((m) => m[`${b}_acumulado`]);
+    return {
+      nome: metricaGrafico === "tir_am" ? `${NOMES_BENCHMARK[b]} a.a.` : NOMES_BENCHMARK[b],
+      cor: CORES_BENCHMARK[b],
+      valores: metricaGrafico === "tir_am" ? anualizarAcumulados(valores, datas) : valores,
+      tracejada: true,
+    };
+  });
 
   return (
     <section>
@@ -227,11 +294,21 @@ export function Rentabilidade() {
         <>
           <div className="cards">
             <div className="card">
+              <span>Retorno simples no período <AjudaIndicador titulo="Retorno simples no período" texto="Resultado em reais dividido pelo capital aplicado no período (patrimônio inicial mais aporte líquido). Diferentemente da TWR, inclui o efeito dos aportes e retiradas na base do cálculo." /></span>
+              <strong className={classeSinal(analise?.conta.retorno_simples ?? null)}>{percentual(analise?.conta.retorno_simples ?? null)}</strong>
+              <small className="sutil">resultado ÷ capital aplicado</small>
+            </div>
+            <div className="card">
               <span>TWR no período <AjudaIndicador titulo="TWR no período" texto="Retorno acumulado da carteira no período, composto a partir dos retornos mensais e separado dos fluxos de aportes e retiradas. CDI e IBOV são referências acumuladas." /></span>
               <strong className={classeSinal(ultimo.twr_acumulado)}>{percentual(ultimo.twr_acumulado)}</strong>
               <small className="sutil">
                 CDI {percentual(ultimo.cdi_acumulado)} · IBOV {percentual(ultimo.ibov_acumulado)}
               </small>
+            </div>
+            <div className="card">
+              <span>TIR a.a. no período <AjudaIndicador titulo="TIR anualizada no período" texto="Taxa interna de retorno anualizada a partir das datas e valores das movimentações, rendimentos e patrimônio final do período." /></span>
+              <strong className={classeSinal(analise?.tir_aa ?? null)}>{percentual(analise?.tir_aa ?? null)}</strong>
+              <small className="sutil">taxa interna de retorno anualizada</small>
             </div>
             <div className="card">
               <span>Retorno real no período <AjudaIndicador titulo="Retorno real no período" texto="TWR acumulada ajustada pela inflação medida pelo IPCA no período." /></span>
@@ -303,34 +380,54 @@ export function Rentabilidade() {
 
           <div className="painel">
             <div className="titulo-linha">
-              <h3>TWR acumulado × referências <AjudaIndicador titulo="TWR acumulado e referências" texto="Compara a evolução da TWR acumulada da carteira com as referências selecionadas; a série real ajusta a carteira pelo IPCA." /></h3>
+              <h3>{tituloGrafico} <AjudaIndicador titulo={tituloGrafico} texto={metricaGrafico === "tir_am"
+                ? "Compara a TIR anualizada equivalente da carteira com as referências também anualizadas."
+                : "Compara a rentabilidade acumulada da carteira com as referências selecionadas; a série real ajusta a TWR pelo IPCA."} /></h3>
               <div className="acoes">
+                <label>
+                  Indicador
+                  <select
+                    aria-label="Indicador do gráfico de rentabilidade"
+                    value={metricaGrafico}
+                    onChange={(e) => {
+                      const selecionada = METRICAS_GRAFICO.find((item) => item.id === e.target.value);
+                      if (selecionada) setMetricaGrafico(selecionada.id);
+                    }}
+                  >
+                    {METRICAS_GRAFICO.map((item) => (
+                      <option key={item.id} value={item.id}>{item.rotulo}</option>
+                    ))}
+                  </select>
+                </label>
                 {BENCHMARKS.map((b) => (
                   <label key={b} className="check">
                     <input type="checkbox" checked={referencias.includes(b)} onChange={() => alternar(b)} />
                     {NOMES_BENCHMARK[b]}
                   </label>
                 ))}
-                <label className="check">
-                  <input type="checkbox" checked={verReal} onChange={(e) => setVerReal(e.target.checked)} />
-                  Carteira real
-                </label>
+                {metricaGrafico === "twr" && (
+                  <label className="check">
+                    <input type="checkbox" checked={verReal} onChange={(e) => setVerReal(e.target.checked)} />
+                    Carteira real
+                  </label>
+                )}
               </div>
             </div>
             <GraficoLinhas
-              titulo="TWR acumulado × referências"
+              titulo={tituloGrafico}
               datas={datas}
               zero
               formatar={(v) => percentual(v)}
               series={[
-                { nome: "Carteira", cor: "var(--primaria)", valores: meses.map((m) => m.twr_acumulado) },
-                ...(verReal ? [{ nome: "Carteira real (− IPCA)", cor: "#7c3aed", valores: meses.map((m) => m.real_acumulado) }] : []),
-                ...referencias.map((b) => ({
-                  nome: NOMES_BENCHMARK[b],
-                  cor: CORES_BENCHMARK[b],
-                  valores: meses.map((m) => m[`${b}_acumulado`]),
-                  tracejada: true,
-                })),
+                {
+                  nome: metricaGrafico === "tir_am" ? "TIR a.a." : metricaGrafico === "twr" ? "TWR" : "Retorno simples",
+                  cor: "var(--primaria)",
+                  valores: serieCarteiraComparada,
+                },
+                ...(verReal && metricaGrafico === "twr"
+                  ? [{ nome: "Carteira real (− IPCA)", cor: "#7c3aed", valores: meses.map((m) => m.real_acumulado) }]
+                  : []),
+                ...seriesReferencias,
               ]}
             />
           </div>
@@ -358,8 +455,27 @@ export function Rentabilidade() {
 
       {todosQ.data && todosQ.data.length > 0 && (
         <div className="painel">
-          <h3>TWR mensal <AjudaIndicador titulo="TWR mensal" texto="Cada célula mostra a TWR do mês; o total anual compõe os retornos mensais. CDI e IBOV mostram as referências anuais compostas." /></h3>
-          <MapaDeCalor meses={todosQ.data} />
+          <div className="titulo-linha">
+            <h3>{tituloMensal} <AjudaIndicador titulo={tituloMensal} texto={metricaMensal === "tir_am"
+              ? "Cada célula mostra a TIR anualizada do mês convertida à taxa mensal equivalente; o total anual compõe os meses."
+              : "Cada célula mostra o retorno do mês; o total anual compõe os retornos mensais. CDI e IBOV mostram as referências anuais compostas."} /></h3>
+            <label>
+              Indicador mensal
+              <select
+                aria-label="Indicador mensal de rentabilidade"
+                value={metricaMensal}
+                onChange={(e) => {
+                  const selecionada = METRICAS_MENSAIS.find((item) => item.id === e.target.value);
+                  if (selecionada) setMetricaMensal(selecionada.id);
+                }}
+              >
+                {METRICAS_MENSAIS.map((item) => (
+                  <option key={item.id} value={item.id}>{item.rotulo}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <MapaDeCalor meses={todosQ.data} metrica={metricaMensal} />
           {todosQ.data.some((m) => m.sem_cotacao > 0) && (
             <p className="sutil">
               Meses com ativos sem cotação usam o custo como valor de mercado. Carregue o histórico em Configurações →

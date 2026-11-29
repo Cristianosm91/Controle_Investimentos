@@ -41,6 +41,7 @@ def rentabilidade_mensal(
             aluguel=l.mes.aluguel,
             lucro_trades=l.mes.lucro_trades, lucro_daytrade=l.mes.lucro_daytrade, fluxo=l.mes.fluxo, lucro=l.mes.lucro,
             twr=l.mes.twr, twr_acumulado=l.twr_acumulado, sem_cotacao=len(l.mes.sem_cotacao),
+            retorno_simples=l.retorno_simples, tir_am=l.tir_am,
             ibov=l.benchmark.ibov, ifix=l.benchmark.ifix, cdi=l.benchmark.cdi, ipca=l.benchmark.ipca,
             ibov_acumulado=l.acumulados["ibov"], ifix_acumulado=l.acumulados["ifix"],
             cdi_acumulado=l.acumulados["cdi"], ipca_acumulado=l.acumulados["ipca"],

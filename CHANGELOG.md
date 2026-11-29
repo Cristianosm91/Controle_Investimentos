@@ -17,6 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Cripto: as variações de 24 horas, 7 dias e 30 dias passam a ocupar colunas separadas.
 - Portfólio: ativos encerrados passam a exibir também a data de início da posição.
 - Configurações → Classes dos ativos: setor e subsetor podem ser mantidos manualmente; o tipo de FII também aproveita o segmento dos fundamentos do Fundamentus quando disponível e pode ser sobrescrito.
+- Rentabilidade: exibe retorno simples e TIR anualizada, permite escolher a métrica comparada às referências e alterna o mapa mensal entre TWR, retorno simples e TIR mensal equivalente.
 
 ## [1.7.1] - 2026-11-28
 

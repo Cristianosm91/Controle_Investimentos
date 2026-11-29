@@ -27,7 +27,34 @@ def test_rentabilidade_mensal_sem_cotacao_usa_custo(cliente, carteira):
     assert primeiro["investido"] == 1000 and primeiro["mercado"] == 1000
     assert primeiro["sem_cotacao"] == 1
     assert primeiro["proventos"] == 20
+    assert primeiro["retorno_simples"] == pytest.approx(20 / 980)
+    assert primeiro["tir_am"] is not None
     assert primeiro["ibov"] is None  # sem índices carregados
+
+
+def test_tir_mensal_equivale_a_tir_anualizada_do_mes(cliente):
+    investidor = cliente.post("/api/investidores", json={"nome": "Conta sintética"}).json()["id"]
+    ativo = cliente.post("/api/ativos", json={"ticker": "TEST3"}).json()["id"]
+    cliente.post("/api/operacoes", json={
+        "investidor_id": investidor,
+        "ativo_id": ativo,
+        "data": "2025-03-10",
+        "evento": "C",
+        "quantidade": 100,
+        "preco": 10,
+    })
+    cliente.post("/api/proventos", json={
+        "investidor_id": investidor,
+        "ativo_id": ativo,
+        "data_pagamento": "2025-03-15",
+        "evento": "DIVIDENDO",
+        "valor": 20,
+    })
+
+    mes = next(m for m in cliente.get("/api/rentabilidade/mensal").json() if m["data"] == "2025-03-31")
+
+    assert mes["retorno_simples"] == pytest.approx(20 / 980)
+    assert mes["tir_am"] == pytest.approx(0.0295488564)
 
 
 def test_resumo(cliente, carteira):

@@ -92,6 +92,17 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   await expect(page.getByRole("heading", { name: "Qualidade das cotações" })).toBeVisible();
 
   await page.goto("/dashboard");
+  await expect(page.locator(".card").filter({ hasText: "Retorno simples no período" })).toBeVisible();
+  await expect(page.locator(".card").filter({ hasText: "TWR no período" })).toBeVisible();
+  await expect(page.locator(".card").filter({ hasText: "TIR a.a. no período" })).toBeVisible();
+  await page.getByLabel("Indicador do gráfico de rentabilidade").selectOption("retorno_simples");
+  await expect(page.getByRole("heading", { name: /Retorno simples acumulado × referências/ })).toBeVisible();
+  await page.getByLabel("Indicador do gráfico de rentabilidade").selectOption("tir_am");
+  await expect(page.getByRole("heading", { name: /TIR anualizada × referências/ })).toBeVisible();
+  await page.getByLabel("Indicador mensal de rentabilidade").selectOption("retorno_simples");
+  await expect(page.getByRole("heading", { name: "Retorno simples mensal" })).toBeVisible();
+  await page.getByLabel("Indicador mensal de rentabilidade").selectOption("tir_am");
+  await expect(page.getByRole("heading", { name: "TIR mensal equivalente" })).toBeVisible();
   await page.getByRole("button", { name: "Desde o início" }).click();
   await expect(page.getByRole("heading", { name: "Risco no período" })).toBeVisible();
   for (const indicador of ["Volatilidade a.a.", "Índice de Sharpe", "Drawdown máximo"]) {
