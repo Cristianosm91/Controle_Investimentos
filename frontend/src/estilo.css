@@ -2826,35 +2826,16 @@ details.entender-periodo > summary {
 .tema-controle {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  white-space: nowrap;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
 }
 
 .tema-controle:not(:disabled):hover {
   background: var(--superficie-secundaria);
   border-color: var(--borda);
   color: var(--texto);
-}
-
-@media (max-width: 720px) {
-  .tema-controle {
-    width: 36px;
-    height: 36px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .tema-controle-rotulo {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
 }
 
 :root[data-tema="escuro"] {

@@ -202,11 +202,9 @@ function Estrutura() {
             type="button"
             aria-label={`Ativar tema ${tema === "escuro" ? "claro" : "escuro"}`}
             aria-pressed={tema === "escuro"}
-            title={`Ativar tema ${tema === "escuro" ? "claro" : "escuro"}`}
             onClick={() => setTema((atual) => atual === "escuro" ? "claro" : "escuro")}
           >
             <Icone nome={tema === "escuro" ? "sun" : "moon"} size={17} aria-hidden="true" />
-            <span className="tema-controle-rotulo">Tema {tema === "escuro" ? "claro" : "escuro"}</span>
           </button>
           <SeletorInvestidor />
         </header>
