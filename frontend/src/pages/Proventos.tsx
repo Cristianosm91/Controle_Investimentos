@@ -129,7 +129,7 @@ export function Proventos() {
         cabecalho={
           <>
             <button className="secundario" onClick={() => setImportando(true)}>
-              Importar extrato B3
+              Importar extrato
             </button>
             <button onClick={() => setEdicao("novo")}>+ Novo provento</button>
           </>

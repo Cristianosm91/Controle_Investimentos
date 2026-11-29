@@ -301,8 +301,8 @@ test.describe("Fluxos críticos", () => {
 
     await page.goto("/operacoes");
     await esperarPaginaSemErro(page, "Operações");
-    await page.getByRole("button", { name: "Importar extrato B3" }).click();
-    const dialogo = page.getByRole("dialog", { name: "Importar extrato da B3" });
+    await page.getByRole("button", { name: "Importar extrato" }).click();
+    const dialogo = page.getByRole("dialog", { name: "Importar extrato" });
     await dialogo.getByRole("combobox", { name: "Investidor (CPF do extrato)", exact: true }).selectOption({ label: investidor.nome });
     await dialogo.getByLabel("Arquivo (.xlsx)").setInputFiles(arquivo);
 
@@ -336,8 +336,8 @@ test.describe("Fluxos críticos", () => {
 
     await page.goto("/proventos");
     await esperarPaginaSemErro(page, "Proventos");
-    await page.getByRole("button", { name: "Importar extrato B3" }).click();
-    const dialogo = page.getByRole("dialog", { name: "Importar extrato da B3" });
+    await page.getByRole("button", { name: "Importar extrato" }).click();
+    const dialogo = page.getByRole("dialog", { name: "Importar extrato" });
     await dialogo.getByRole("combobox", { name: "Investidor (CPF do extrato)", exact: true })
       .selectOption({ label: investidor.nome });
     await dialogo.getByRole("button", { name: "Colar dados da planilha" }).click();
