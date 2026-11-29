@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, query } from "../api";
@@ -481,11 +482,11 @@ export function FormOperacao({ operacao, aoFechar }: { operacao?: Operacao; aoFe
       {ehCripto && (
         <label>
           Moeda das taxas
-          <select value={f.taxasMoeda} onChange={(e) => mudar({
+          <SeletorPesquisavel value={f.taxasMoeda} onChange={(e) => mudar({
             taxasMoeda: e.target.value, taxasCambioUsdAuto: true,
           })}>
             {["BRL", "USD", "EUR", "GBP"].map((codigo) => <option key={codigo}>{codigo}</option>)}
-          </select>
+          </SeletorPesquisavel>
         </label>
       )}
       <label>
@@ -496,14 +497,14 @@ export function FormOperacao({ operacao, aoFechar }: { operacao?: Operacao; aoFe
         <>
           <label>
             Moeda da operação
-            <select value={f.moeda} onChange={(e) => mudar({
+            <SeletorPesquisavel value={f.moeda} onChange={(e) => mudar({
               moeda: e.target.value,
               cambioUsdAuto: true,
               taxasMoeda: f.taxasMoeda === f.moeda ? e.target.value : f.taxasMoeda,
               taxasCambioUsdAuto: f.taxasMoeda === f.moeda ? true : f.taxasCambioUsdAuto,
             })}>
               {["BRL", "USD", "EUR", "GBP"].map((codigo) => <option key={codigo}>{codigo}</option>)}
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label>
             Taxa da operação (USD por 1 {f.moeda})
@@ -770,11 +771,11 @@ export function FormCaixa({ mov, aoFechar }: { mov?: MovCaixa; aoFechar: () => v
       </label>
       <label>
         Moeda
-        <select value={f.moeda} onChange={(e) => mudar({ moeda: e.target.value })}>
+        <SeletorPesquisavel value={f.moeda} onChange={(e) => mudar({ moeda: e.target.value })}>
           {(dominio?.moedas ?? ["BRL"]).map((m) => (
             <option key={m}>{m}</option>
           ))}
-        </select>
+        </SeletorPesquisavel>
       </label>
       <CampoCorretora valor={f.corretora_id} aoMudar={(v) => mudar({ corretora_id: v })} />
       <label className="largura-total">

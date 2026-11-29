@@ -22,7 +22,8 @@
 }
 
 .cripto input,
-.cripto select {
+.cripto select,
+.cripto .seletor-pesquisavel-conteiner {
   max-width: 100%;
 }
 

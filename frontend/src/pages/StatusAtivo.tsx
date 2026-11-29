@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { api, query } from "../api";
@@ -104,7 +105,7 @@ export function StatusAtivo() {
       <div className="painel status-filtros">
         <label>
           Analisar
-          <select
+          <SeletorPesquisavel
             value={escopo}
             onChange={(evento) => {
               setEscopo(evento.target.value as Escopo);
@@ -115,11 +116,11 @@ export function StatusAtivo() {
             <option value="ativo">Ativo</option>
             <option value="carteira">Carteira</option>
             <option value="book">Book</option>
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           {escopo === "ativo" ? "Ativo" : escopo === "carteira" ? "Carteira" : "Book"}
-          <select
+          <SeletorPesquisavel
             value={escopoId}
             onChange={(evento) => {
               setEscopoId(evento.target.value);
@@ -133,17 +134,17 @@ export function StatusAtivo() {
                 {item.nome}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         {escopo === "ativo" && (
           <div className="status-filtro-resultado">
             <label>
               Resultado
-              <select value={filtroResultado} onChange={(evento) => setFiltroResultado(evento.target.value as FiltroResultado)}>
+              <SeletorPesquisavel value={filtroResultado} onChange={(evento) => setFiltroResultado(evento.target.value as FiltroResultado)}>
                 <option value="todos">Todos</option>
                 <option value="lucro">No lucro</option>
                 <option value="prejuizo">No prejuízo</option>
-              </select>
+              </SeletorPesquisavel>
             </label>
             <AjudaIndicador
               titulo="Resultado total do ativo"

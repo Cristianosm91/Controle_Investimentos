@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, query } from "../api";
@@ -324,7 +325,7 @@ export function ListaPaginada<T>({
           {classes && (
             <label className="campo-filtro">
               <span>Classe</span>
-              <select
+              <SeletorPesquisavel
                 value={classeSelecionada}
                 onChange={(e) =>
                   filtrar(() => (aoMudarClasse ? aoMudarClasse(e.target.value) : setClasse(e.target.value)))
@@ -336,26 +337,26 @@ export function ListaPaginada<T>({
                     {opcao.rotulo}
                   </option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
           )}
           {eventos && (
             <label className="campo-filtro">
               <span>Evento</span>
-              <select value={evento} onChange={(e) => filtrar(() => setEvento(e.target.value))}>
+              <SeletorPesquisavel value={evento} onChange={(e) => filtrar(() => setEvento(e.target.value))}>
                 <option value="">Todos os eventos</option>
                 {eventos.map((opcao) => (
                   <option key={opcao.valor} value={opcao.valor}>
                     {opcao.rotulo}
                   </option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
           )}
           {corretoras && (
             <label className="campo-filtro">
               <span>Corretora</span>
-              <select
+              <SeletorPesquisavel
                 value={corretoraId}
                 onChange={(e) => filtrar(() => setCorretoraId(e.target.value))}
               >
@@ -365,12 +366,12 @@ export function ListaPaginada<T>({
                     {corretora.nome}
                   </option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
           )}
           <label className="campo-filtro">
             <span>Período</span>
-            <select
+            <SeletorPesquisavel
               aria-label="Período rápido"
               value={periodo}
               onChange={(e) => {
@@ -390,7 +391,7 @@ export function ListaPaginada<T>({
             >
               <option value="personalizado">Personalizado</option>
               {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.rotulo}</option>)}
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label className="campo-filtro">
             <span>Data inicial</span>
@@ -488,7 +489,7 @@ export function ListaPaginada<T>({
           <div className="paginacao">
             <label>
               Linhas por página
-              <select
+              <SeletorPesquisavel
                 aria-label="Linhas por página"
                 value={tamanhoPagina}
                 onChange={(e) => {
@@ -500,7 +501,7 @@ export function ListaPaginada<T>({
               >
                 <option value={100}>100</option>
                 <option value={TODAS_PAGINAS}>Todas</option>
-              </select>
+              </SeletorPesquisavel>
             </label>
             {tamanhoPagina !== TODAS_PAGINAS ? (
               <>

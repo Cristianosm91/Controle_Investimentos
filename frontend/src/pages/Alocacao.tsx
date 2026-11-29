@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -192,10 +193,10 @@ export function Alocacao() {
         </label>
         <label>
           Modo
-          <select value={modo} onChange={(e) => setModo(e.target.value as Modo)}>
+          <SeletorPesquisavel value={modo} onChange={(e) => setModo(e.target.value as Modo)}>
             <option value="comprar">Só comprar (distribui o aporte)</option>
             <option value="rebalancear">Comprar e vender (rebalanceamento completo)</option>
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label className="check">
           <input type="checkbox" checked={respeitarTeto} onChange={(e) => setRespeitarTeto(e.target.checked)} />
@@ -280,13 +281,13 @@ export function Alocacao() {
             <div className="acoes">
               <label className="check">
                 Ordenar
-                <select value={ordem} onChange={(e) => setOrdem(e.target.value)}>
+                <SeletorPesquisavel value={ordem} onChange={(e) => setOrdem(e.target.value)}>
                   {Object.entries(ORDENS).map(([k, o]) => (
                     <option key={k} value={k}>
                       {o.rotulo}
                     </option>
                   ))}
-                </select>
+                </SeletorPesquisavel>
               </label>
               <label className="check">
                 <input type="checkbox" checked={soAjustes} onChange={(e) => setSoAjustes(e.target.checked)} />

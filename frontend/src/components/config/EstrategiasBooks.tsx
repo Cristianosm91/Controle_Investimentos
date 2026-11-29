@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api } from "../../api";
@@ -316,14 +317,14 @@ function Books() {
         <h3>{form.id ? `Editar book ${form.nome}` : "Novo book"}</h3>
         <label>
           Estratégia
-          <select required value={form.estrategia_id} onChange={(e) => setForm({ ...form, estrategia_id: e.target.value })}>
+          <SeletorPesquisavel required value={form.estrategia_id} onChange={(e) => setForm({ ...form, estrategia_id: e.target.value })}>
             <option value="">—</option>
             {estrategias.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.nome}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Nome
@@ -451,7 +452,7 @@ function Excecoes() {
         <CampoAtivo ativoId={ativo ? String(ativo.id) : ""} aoMudar={(a) => setAtivo(a)} />
         {linhas.map((l, i) => (
           <div key={i} className="linha-form largura-total">
-            <select
+            <SeletorPesquisavel
               required
               aria-label={`Book da linha ${i + 1}`}
               value={l.book_id}
@@ -463,7 +464,7 @@ function Excecoes() {
                   {b.nome}
                 </option>
               ))}
-            </select>
+            </SeletorPesquisavel>
             <input
               required
               type="number"

@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, query } from "../api";
@@ -333,18 +334,18 @@ export function Relatorios() {
       <form className="formulario simulador" onSubmit={buscar}>
         <label>
           Dados
-          <select value={fonte} onChange={(e) => alterarFonte(e.target.value as Fonte)}>
+          <SeletorPesquisavel value={fonte} onChange={(e) => alterarFonte(e.target.value as Fonte)}>
             {Object.entries(NOMES_FONTES).map(([valor, rotulo]) => (
               <option key={valor} value={valor}>{rotulo}</option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Período
-          <select aria-label="Período rápido" value={periodo} onChange={(e) => aplicarPeriodo(e.target.value)}>
+          <SeletorPesquisavel aria-label="Período rápido" value={periodo} onChange={(e) => aplicarPeriodo(e.target.value)}>
             <option value="personalizado">Personalizado</option>
             {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.rotulo}</option>)}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>Data inicial<CampoData valor={inicio} aoMudar={(valor) => { setInicio(valor); setPeriodo("personalizado"); }} /></label>
         <label>Data final<CampoData valor={fim} aoMudar={(valor) => { setFim(valor); setPeriodo("personalizado"); }} /></label>
@@ -356,30 +357,30 @@ export function Relatorios() {
             </label>
             <label>
               Classe
-              <select value={classe} onChange={(e) => setClasse(e.target.value)}>
+              <SeletorPesquisavel value={classe} onChange={(e) => setClasse(e.target.value)}>
                 <option value="">Todas</option>
                 {[...new Set(ativos.map((ativo) => ativo.classe))].sort().map((valor) => (
                   <option key={valor} value={valor}>{valor}</option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
           </>
         )}
         <label>
           Corretora
-          <select value={corretoraId} onChange={(e) => setCorretoraId(e.target.value)}>
+          <SeletorPesquisavel value={corretoraId} onChange={(e) => setCorretoraId(e.target.value)}>
             <option value="">Todas</option>
             {corretoras.map((corretora) => <option key={corretora.id} value={corretora.id}>{corretora.nome}</option>)}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Evento
-          <select value={evento} onChange={(e) => setEvento(e.target.value)}>
+          <SeletorPesquisavel value={evento} onChange={(e) => setEvento(e.target.value)}>
             <option value="">Todos</option>
             {Object.entries(opcoesEvento ?? {}).map(([valor, rotulo]) => (
               <option key={valor} value={valor}>{rotulo}</option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <button type="submit" disabled={carregando}>
           {carregando ? "Gerando…" : "Gerar prévia"}

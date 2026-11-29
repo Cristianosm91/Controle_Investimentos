@@ -1,4 +1,4 @@
-import { expect, selecionarInvestidorNoTopo, semear, test } from "./apoio";
+import { expect, selecionarInvestidorNoTopo, selecionarOpcaoPesquisavel, semear, test } from "./apoio";
 
 test("conciliação compara posição na data e lista as operações consideradas", async ({ page, request }) => {
   const investidor = await semear.investidor(request);
@@ -14,8 +14,8 @@ test("conciliação compara posição na data e lista as operações considerada
 
   await page.goto("/conciliacao");
   const formulario = page.getByRole("main");
-  await formulario.getByLabel("Investidor").selectOption(String(investidor.id));
-  await formulario.getByLabel("Ativo").selectOption(String(ativo.id));
+  await selecionarOpcaoPesquisavel(page, formulario.getByLabel("Investidor"), String(investidor.id));
+  await selecionarOpcaoPesquisavel(page, formulario.getByLabel("Ativo"), String(ativo.id));
   await page.getByLabel("Data de referência").fill("31/01/2026");
   await page.getByLabel("Quantidade no extrato").fill("10");
   await page.getByLabel("Custo total no extrato (R$)").fill("150");

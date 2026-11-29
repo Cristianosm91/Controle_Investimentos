@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import { api } from "../api";
@@ -16,7 +17,7 @@ export function CampoInvestidor({ valor, aoMudar }: Selecao) {
   return (
     <label>
       Investidor
-      <select required value={valor} onChange={(e) => aoMudar(e.target.value)}>
+      <SeletorPesquisavel required value={valor} onChange={(e) => aoMudar(e.target.value)}>
         <option value="">—</option>
         {investidores
           .filter((i) => i.ativo || String(i.id) === valor)
@@ -25,7 +26,7 @@ export function CampoInvestidor({ valor, aoMudar }: Selecao) {
               {i.nome}
             </option>
           ))}
-      </select>
+      </SeletorPesquisavel>
     </label>
   );
 }
@@ -104,13 +105,13 @@ export function CampoEvento({ valor, aoMudar, tipo, excluir = [] }: Selecao & {
   return (
     <label>
       Evento
-      <select required value={valor} onChange={(e) => aoMudar(e.target.value)}>
+      <SeletorPesquisavel required value={valor} onChange={(e) => aoMudar(e.target.value)}>
         {Object.entries(dominio?.[tipo] ?? {}).filter(([codigo]) => !excluir.includes(codigo)).map(([codigo, rotulo]) => (
           <option key={codigo} value={codigo}>
             {rotulo}
           </option>
         ))}
-      </select>
+      </SeletorPesquisavel>
     </label>
   );
 }
@@ -198,7 +199,7 @@ export function CampoAtivo({ ativoId, aoMudar }: { ativoId: string; aoMudar: (at
             <div className="campos-cadastro-ativo">
               <label>
                 Classe
-                <select required value={classe} onChange={(e) => {
+                <SeletorPesquisavel required value={classe} onChange={(e) => {
                   const novaClasse = e.target.value;
                   setClasse(novaClasse);
                   if (novaClasse === "CRIPTO") {
@@ -210,7 +211,7 @@ export function CampoAtivo({ ativoId, aoMudar }: { ativoId: string; aoMudar: (at
                   {classes.map((opcao) => (
                     <option key={opcao} value={opcao}>{opcao}</option>
                   ))}
-                </select>
+                </SeletorPesquisavel>
               </label>
               {classe === "CRIPTO" && (
                 <label>
@@ -227,20 +228,20 @@ export function CampoAtivo({ ativoId, aoMudar }: { ativoId: string; aoMudar: (at
               )}
               <label>
                 Mercado
-                <select disabled={classe === "CRIPTO"} value={mercado} onChange={(e) => setMercado(e.target.value)}>
+                <SeletorPesquisavel disabled={classe === "CRIPTO"} value={mercado} onChange={(e) => setMercado(e.target.value)}>
                   <option value="">Sem bolsa</option>
                   {MERCADOS_CADASTRO_ATIVO.map((opcao) => (
                     <option key={opcao} value={opcao}>{opcao}</option>
                   ))}
-                </select>
+                </SeletorPesquisavel>
               </label>
               <label>
                 Moeda
-                <select value={moeda} onChange={(e) => setMoeda(e.target.value)}>
+                <SeletorPesquisavel value={moeda} onChange={(e) => setMoeda(e.target.value)}>
                   <option value="BRL">BRL</option>
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
-                </select>
+                </SeletorPesquisavel>
               </label>
               <button
                 type="button"
@@ -281,11 +282,11 @@ export function CamposMoedaCambio({ moeda, cambio, data, automatico, aoMudar }: 
     <>
       <label>
         Moeda
-        <select value={moeda} onChange={(e) => aoMudar(e.target.value, e.target.value === "BRL" ? "1" : cambio, true)}>
+        <SeletorPesquisavel value={moeda} onChange={(e) => aoMudar(e.target.value, e.target.value === "BRL" ? "1" : cambio, true)}>
           {(dominio?.moedas ?? ["BRL"]).map((m) => (
             <option key={m}>{m}</option>
           ))}
-        </select>
+        </SeletorPesquisavel>
       </label>
       {moeda !== "BRL" && (
         <label>

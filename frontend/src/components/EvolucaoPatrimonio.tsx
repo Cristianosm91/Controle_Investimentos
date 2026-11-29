@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useState } from "react";
 import { classeSinal, moeda, moedaCompacta, percentual } from "../formato";
 import type { MesRentabilidade } from "../tipos";
@@ -47,10 +48,10 @@ export function EvolucaoPatrimonio({
         <div className="acoes">
           <label>
             Visualização
-            <select value={visualizacao} onChange={(e) => setVisualizacao(e.target.value as "barras" | "linhas")}>
+            <SeletorPesquisavel value={visualizacao} onChange={(e) => setVisualizacao(e.target.value as "barras" | "linhas")}>
               <option value="barras">Barras</option>
               <option value="linhas">Linhas</option>
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label className="check">
             <input type="checkbox" checked={anual} onChange={(e) => setAnual(e.target.checked)} />

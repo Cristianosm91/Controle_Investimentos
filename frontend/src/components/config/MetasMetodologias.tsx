@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api } from "../../api";
@@ -137,10 +138,10 @@ export function MetasMetodologiasConfig() {
       </p>
       <label>
         Investidor
-        <select value={investidor} onChange={(evento) => setInvestidor(evento.target.value)}>
+        <SeletorPesquisavel value={investidor} onChange={(evento) => setInvestidor(evento.target.value)}>
           <option value="">Selecione um investidor</option>
           {investidores.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}
-        </select>
+        </SeletorPesquisavel>
       </label>
       {consulta.isLoading && <p role="status">Carregando metas…</p>}
       {consulta.error && <div className="erro" role="alert">Não foi possível carregar as metas: {consulta.error.message}</div>}

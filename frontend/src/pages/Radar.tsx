@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -118,7 +119,7 @@ export function Radar() {
           >
             <label>
               Ativo cadastrado
-              <select
+              <SeletorPesquisavel
                 value={ativoSelecionado}
                 onChange={(evento) => setAtivoSelecionado(evento.target.value)}
                 disabled={ativos.isLoading || !elegiveis.length}
@@ -129,7 +130,7 @@ export function Radar() {
                     {ativo.ticker} — {ativo.nome ?? ativo.classe}
                   </option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
             <button className="radar-adicionar" disabled={!ativoSelecionado || adicionar.isPending}>
               {adicionar.isPending ? "ADICIONANDO…" : "ADICIONAR AO RADAR"}
@@ -154,11 +155,11 @@ export function Radar() {
             </label>
             <label>
               Classe
-              <select value={classeNova} onChange={(evento) => setClasseNova(evento.target.value as typeof classeNova)}>
+              <SeletorPesquisavel value={classeNova} onChange={(evento) => setClasseNova(evento.target.value as typeof classeNova)}>
                 <option value="AÇÃO">Ação</option>
                 <option value="FII">FII</option>
                 <option value="FIAGRO">Fiagro</option>
-              </select>
+              </SeletorPesquisavel>
             </label>
             <button className="radar-adicionar" disabled={cadastrar.isPending}>
               {cadastrar.isPending ? "CADASTRANDO…" : "CADASTRAR E ADICIONAR"}

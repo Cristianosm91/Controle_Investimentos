@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, query } from "../api";
@@ -65,7 +66,7 @@ function ImportarAluguel({ aoFechar }: { aoFechar: () => void }) {
         <div className="formulario em-linha">
           <label>
             Investidor
-            <select
+            <SeletorPesquisavel
               value={investidor}
               onChange={(e) => {
                 setInvestidor(e.target.value);
@@ -79,7 +80,7 @@ function ImportarAluguel({ aoFechar }: { aoFechar: () => void }) {
                   {i.nome}
                 </option>
               ))}
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label>
             Arquivo (.xlsx ou .csv)
@@ -192,14 +193,14 @@ function Resumo({ filtro }: { filtro: string | undefined }) {
       <div className="linha-form">
         <label>
           Período do resumo{" "}
-          <select value={ano} onChange={(e) => setAno(e.target.value)}>
+          <SeletorPesquisavel value={ano} onChange={(e) => setAno(e.target.value)}>
             <option value="">Todo o histórico</option>
             {r.anos.map((a) => (
               <option key={a} value={a}>
                 {a}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
       </div>
       <div className="cards">

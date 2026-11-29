@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, query } from "../api";
@@ -87,14 +88,14 @@ export function MatrizProventos({
       <div className="acoes filtros">
         <label className="check">
           Visão
-          <select value={ano} onChange={(e) => setAno(e.target.value)}>
+          <SeletorPesquisavel value={ano} onChange={(e) => setAno(e.target.value)}>
             <option value="">Ano × mês</option>
             {[...(anos.data?.linhas ?? [])].reverse().map((a) => (
               <option key={a} value={a}>
                 {a}: ativo × mês
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         {m && (
           <span className="sutil">

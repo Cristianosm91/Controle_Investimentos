@@ -24,6 +24,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Metas: alinha verticalmente os campos de data-alvo, aporte mensal e rentabilidade real no formulário.
 - Radar: separa em linhas distintas a explicação das métricas de longo prazo e o link para Atualizações.
 - Status do ativo: permite filtrar ativos no lucro ou prejuízo pelo resultado total, incluindo resultado aberto, trades, proventos e aluguel.
+- Seletores de opções: permitem digitar para filtrar resultados e confirmar a escolha com teclado ou mouse.
 
 ## [1.7.1] - 2026-11-28
 

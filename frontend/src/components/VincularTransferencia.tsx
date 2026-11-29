@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api, query } from "../api";
@@ -79,14 +80,14 @@ export function VincularTransferencia({
             </label>
             <label>
               Operação oposta
-              <select required value={operacaoId} onChange={(e) => setOperacaoId(e.target.value)}>
+              <SeletorPesquisavel required value={operacaoId} onChange={(e) => setOperacaoId(e.target.value)}>
                 <option value="">Selecione</option>
                 {filtradas.map((candidata) => (
                   <option key={candidata.id} value={candidata.id}>
                     {candidata.ticker} · {data(candidata.data)} · {numero(candidata.quantidade, 8)}
                   </option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
             {!filtradas.length && <p className="sutil">Nenhuma operação corresponde à busca.</p>}
           </>

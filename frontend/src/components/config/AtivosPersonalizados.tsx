@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api, query } from "../../api";
@@ -239,30 +240,30 @@ export function AtivosPersonalizados() {
         </label>
         <label>
           Moeda
-          <select value={form.moeda} onChange={(e) => setForm({ ...form, moeda: e.target.value })}>
+          <SeletorPesquisavel value={form.moeda} onChange={(e) => setForm({ ...form, moeda: e.target.value })}>
             {(dominio?.moedas ?? ["BRL"]).map((m) => (
               <option key={m}>{m}</option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Tipo
-          <select value={form.automatico ? "auto" : "manual"} onChange={(e) => setForm({ ...form, automatico: e.target.value === "auto" })}>
+          <SeletorPesquisavel value={form.automatico ? "auto" : "manual"} onChange={(e) => setForm({ ...form, automatico: e.target.value === "auto" })}>
             <option value="auto">Rendimento automático</option>
             <option value="manual">Saldo manual</option>
-          </select>
+          </SeletorPesquisavel>
         </label>
         {form.automatico && (
           <>
             <label>
               Indexador
-              <select value={form.indexador} onChange={(e) => setForm({ ...form, indexador: e.target.value })}>
+              <SeletorPesquisavel value={form.indexador} onChange={(e) => setForm({ ...form, indexador: e.target.value })}>
                 {Object.entries(indexadores).map(([codigo, rotulo]) => (
                   <option key={codigo} value={codigo}>
                     {rotulo}
                   </option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
             {form.indexador !== "PRE" && (
               <label>

@@ -144,6 +144,46 @@ select {
   background: #fff;
 }
 
+.seletor-pesquisavel-conteiner {
+  position: relative;
+  display: inline-block;
+  min-width: 11rem;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.seletor-pesquisavel-conteiner > .seletor-pesquisavel {
+  width: 100%;
+  min-width: 0;
+}
+
+.seletor-pesquisavel-lista {
+  position: fixed;
+  z-index: 1000;
+  overflow-y: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-controle);
+  background: var(--painel);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 18%);
+}
+
+.seletor-pesquisavel-opcao {
+  padding: 0.45rem 0.55rem;
+  border-radius: calc(var(--raio-controle) - 2px);
+  cursor: pointer;
+}
+
+.seletor-pesquisavel-opcao:hover,
+.seletor-pesquisavel-opcao[aria-selected="true"] {
+  background: var(--superficie-secundaria);
+}
+
+.seletor-pesquisavel-vazio {
+  padding: 0.5rem;
+  color: var(--sutil);
+}
+
 /* ---------- layout ---------- */
 
 .app {
@@ -776,7 +816,8 @@ button.ajuda-info svg {
   font-size: 0.85rem;
 }
 
-.campo-filtro > select {
+.campo-filtro > select,
+.campo-filtro > .seletor-pesquisavel-conteiner {
   min-width: 11rem;
 }
 
@@ -1447,7 +1488,8 @@ span.texto-limitado {
   gap: 0.4rem;
 }
 
-.radar .radar-controles select {
+.radar .radar-controles select,
+.radar .radar-controles .seletor-pesquisavel {
   min-height: 2.4rem;
 }
 
@@ -2320,6 +2362,7 @@ a.botao.botao-primario:hover {
 
 .valuation input:focus-visible,
 .valuation select:focus-visible,
+.valuation .seletor-pesquisavel:focus-visible,
 .valuation button:focus-visible {
   outline: 2px solid #3b82f6;
 }
@@ -2364,6 +2407,7 @@ a.botao.botao-primario:hover {
   }
 
   .formulario.simulador select,
+  .formulario.simulador .seletor-pesquisavel,
   .formulario.simulador input:not([type="checkbox"]) {
     width: 100%;
     min-width: 0;
@@ -2401,7 +2445,8 @@ a.botao.botao-primario:hover {
   flex-wrap: wrap;
 }
 
-.valuation-referencia select {
+.valuation-referencia select,
+.valuation-referencia .seletor-pesquisavel-conteiner {
   max-width: 100%;
 }
 
@@ -2769,7 +2814,7 @@ details.entender-periodo > summary {
   }
 }
 
-select.seletor-discreto {
+.seletor-pesquisavel.seletor-discreto {
   min-height: 0;
   padding: 0 0.2rem;
   border-color: transparent;

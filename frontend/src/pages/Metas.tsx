@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { api } from "../api";
@@ -78,13 +79,13 @@ function FormularioMeta({ inicial, aoFechar }: { inicial: FormMeta; aoFechar: ()
         </label>
         <label>
           Tipo
-          <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value as TipoMeta })}>
+          <SeletorPesquisavel value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value as TipoMeta })}>
             {Object.entries(ROTULO_TIPO).map(([valor, rotulo]) => (
               <option key={valor} value={valor}>
                 {rotulo}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           {form.tipo === "RENDA" ? "Renda mensal desejada (R$)" : "Patrimônio desejado (R$)"}

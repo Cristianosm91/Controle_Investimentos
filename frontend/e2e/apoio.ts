@@ -1,4 +1,4 @@
-import { test as base, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { test as base, expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 
 /** Único destino que o navegador pode acessar nos testes: o backend descartável do E2E. */
 const HOST_PERMITIDO = `127.0.0.1:${process.env.E2E_PORTA ?? 8765}`;
@@ -121,6 +121,30 @@ export async function listarBackups(request: APIRequestContext) {
 }
 
 // ---------- Interação ----------
+
+/** Seleciona uma opção pesquisável por valor ou rótulo, como no seletor nativo. */
+export async function selecionarOpcaoPesquisavel(page: Page, campo: Locator, alvo: string | { label: string }) {
+  await campo.click();
+  const idLista = await campo.getAttribute("aria-controls");
+  if (!idLista) throw new Error("O seletor não expõe a lista de opções.");
+  const lista = page.locator(`[id="${idLista}"]`);
+  const atributo = typeof alvo === "string" ? "data-value" : "data-option-label";
+  const valorAlvo = typeof alvo === "string" ? alvo : alvo.label;
+  let rotulo: string | null = null;
+  await expect.poll(async () => {
+    rotulo = null;
+    for (const opcao of await lista.getByRole("option").all()) {
+      if (await opcao.getAttribute(atributo) === valorAlvo) {
+        rotulo = await opcao.getAttribute("data-label");
+        break;
+      }
+    }
+    return rotulo !== null;
+  }, { message: `Opção não encontrada: ${JSON.stringify(alvo)}`, timeout: 10_000 }).toBe(true);
+  if (rotulo === null) throw new Error(`Opção não encontrada: ${JSON.stringify(alvo)}`);
+  await campo.fill(rotulo);
+  await lista.getByRole("option", { name: rotulo, exact: true }).click();
+}
 
 /**
  * Executa uma ação que abre `confirm()` nativo e responde a ele. Devolve o texto exibido ao usuário.

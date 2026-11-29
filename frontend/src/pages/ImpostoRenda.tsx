@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -36,13 +37,13 @@ function SeletorAno({ anos, valor, aoMudar }: { anos: number[]; valor: number; a
   return (
     <label className="check">
       Ano
-      <select value={valor} onChange={(e) => aoMudar(Number(e.target.value))}>
+      <SeletorPesquisavel value={valor} onChange={(e) => aoMudar(Number(e.target.value))}>
         {anos.map((a) => (
           <option key={a} value={a}>
             {a}
           </option>
         ))}
-      </select>
+      </SeletorPesquisavel>
     </label>
   );
 }

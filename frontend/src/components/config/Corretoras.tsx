@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api } from "../../api";
@@ -111,12 +112,12 @@ export function Corretoras() {
             <p className="sutil">O cadastro escolhido abaixo será mantido. A união é manual e afeta todos os investidores.</p>
             <label>
               Corretora de destino
-              <select value={destino} onChange={(e) => setDestino(e.target.value)}>
+              <SeletorPesquisavel value={destino} onChange={(e) => setDestino(e.target.value)}>
                 <option value="">Selecione</option>
                 {corretoras?.filter((c) => c.id !== editando.id).map((c) => (
                   <option key={c.id} value={c.id}>{c.nome}</option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
             <button type="button" disabled={ocupada || !destino} onClick={confirmarUniao}>Unir corretoras</button>
           </div>

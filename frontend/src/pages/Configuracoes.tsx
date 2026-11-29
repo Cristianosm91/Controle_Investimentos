@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -206,14 +207,14 @@ function Investidores() {
         </label>
         <label>
           Grupo
-          <select value={form.grupo_id} onChange={(e) => setForm({ ...form, grupo_id: e.target.value })}>
+          <SeletorPesquisavel value={form.grupo_id} onChange={(e) => setForm({ ...form, grupo_id: e.target.value })}>
             <option value="">—</option>
             {grupos.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.nome}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Cor
