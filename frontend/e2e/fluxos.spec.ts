@@ -312,6 +312,42 @@ test.describe("Fluxos críticos", () => {
     await expect(linha).toHaveCount(0);
   });
 
+  test("Status filtra ativos pelo resultado total, incluindo proventos e aluguel", async ({ page, request }) => {
+    const investidor = await semear.investidor(request);
+    const noLucro = await semear.ativo(request);
+    const noPrejuizo = await semear.ativo(request);
+    for (const ativo of [noLucro, noPrejuizo]) {
+      await semear.operacao(request, {
+        investidor_id: investidor.id, ativo_id: ativo.id, data: "2025-01-02", evento: "C", quantidade: 10, preco: 100,
+      });
+      await semear.operacao(request, {
+        investidor_id: investidor.id, ativo_id: ativo.id, data: "2025-02-02", evento: "V", quantidade: 10, preco: 90,
+      });
+    }
+    await semear.provento(request, {
+      investidor_id: investidor.id, ativo_id: noLucro.id, data_pagamento: "2025-03-01", valor: 60,
+    });
+    const aluguel = await request.post("/api/proventos", {
+      data: {
+        investidor_id: investidor.id, ativo_id: noLucro.id, data_pagamento: "2025-03-02", evento: "ALUGUEL", valor: 50,
+      },
+    });
+    expect(aluguel.ok()).toBe(true);
+
+    await page.goto("/status");
+    await selecionarInvestidorNoTopo(page, investidor.nome);
+    const ativo = page.getByRole("combobox", { name: "Ativo", exact: true });
+    const resultado = page.getByRole("combobox", { name: "Resultado", exact: true });
+    await resultado.selectOption("lucro");
+    await expect(ativo.locator("option")).toHaveCount(1);
+    await expect(ativo).toHaveValue(String(noLucro.id));
+    await resultado.selectOption("prejuizo");
+    await expect(ativo.locator("option")).toHaveCount(1);
+    await expect(ativo).toHaveValue(String(noPrejuizo.id));
+    await resultado.selectOption("todos");
+    await expect(ativo.locator("option")).toHaveCount(2);
+  });
+
   test("E2E-T-014 importar extrato B3 fictício: prévia, importar e desfazer", { tag: "@smoke" }, async ({ page, request }, testInfo) => {
     const investidor = await semear.investidor(request);
     const ticker = tickerFicticio();
