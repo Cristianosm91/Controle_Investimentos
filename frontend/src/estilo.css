@@ -561,15 +561,9 @@ button.seletor-botao:not(:disabled):hover {
 }
 
 .resumo-periodo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  color: var(--sutil);
-  font-size: 0.85rem;
-}
-
-.resumo-periodo .seletor-pesquisavel-conteiner {
-  min-width: 13rem;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  margin-bottom: 0;
 }
 
 .resumo-primeiro-nivel {
