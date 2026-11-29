@@ -5,6 +5,7 @@ import { useAtivos, useCorretoras, useDominio } from "../cadastros";
 import { CampoData } from "../components/CampoData";
 import { data, moeda, numero } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
+import { intervaloPeriodo, PERIODOS, type Periodo } from "../periodos";
 import { baixar, nomeArquivo, type Aba, type Celula } from "../exportar";
 import type { HistoricoLancamento, MovCaixa, Operacao, Pagina, Provento } from "../tipos";
 
@@ -158,6 +159,7 @@ export function Relatorios() {
   const [fonte, setFonte] = useState<Fonte>("operacoes");
   const [inicio, setInicio] = useState("");
   const [fim, setFim] = useState("");
+  const [periodo, setPeriodo] = useState<Periodo | "personalizado">("tudo");
   const [ticker, setTicker] = useState("");
   const [classe, setClasse] = useState("");
   const [corretoraId, setCorretoraId] = useState("");
@@ -310,6 +312,19 @@ export function Relatorios() {
     setLinhas(null);
   };
 
+  const aplicarPeriodo = (valor: string) => {
+    if (valor === "personalizado") {
+      setPeriodo("personalizado");
+      return;
+    }
+    const selecionado = PERIODOS.find((p) => p.id === valor);
+    if (!selecionado) return;
+    const intervalo = intervaloPeriodo(selecionado.id);
+    setInicio(intervalo.inicio ?? "");
+    setFim(intervalo.fim ?? "");
+    setPeriodo(selecionado.id);
+  };
+
   return (
     <section>
       <h1>Relatórios</h1>
@@ -324,8 +339,15 @@ export function Relatorios() {
             ))}
           </select>
         </label>
-        <label>Data inicial<CampoData valor={inicio} aoMudar={setInicio} /></label>
-        <label>Data final<CampoData valor={fim} aoMudar={setFim} /></label>
+        <label>
+          Período
+          <select aria-label="Período rápido" value={periodo} onChange={(e) => aplicarPeriodo(e.target.value)}>
+            <option value="personalizado">Personalizado</option>
+            {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.rotulo}</option>)}
+          </select>
+        </label>
+        <label>Data inicial<CampoData valor={inicio} aoMudar={(valor) => { setInicio(valor); setPeriodo("personalizado"); }} /></label>
+        <label>Data final<CampoData valor={fim} aoMudar={(valor) => { setFim(valor); setPeriodo("personalizado"); }} /></label>
         {fonte !== "caixa" && (
           <>
             <label>

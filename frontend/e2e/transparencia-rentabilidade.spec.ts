@@ -72,6 +72,9 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   }
   await expect(page.getByRole("heading", { name: "Qualidade das cotações" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Evolução do patrimônio/ })).toBeVisible();
+  for (const rotulo of ["Anual", "6 meses", "12 meses", "2 anos", "3 anos", "5 anos", "Desde o início"]) {
+    await expect(page.getByRole("button", { name: rotulo, exact: true })).toBeVisible();
+  }
   await page.getByRole("button", { name: "Desde o início", exact: true }).click();
   await expect(page.locator(".evolucao-resumo")).toContainText("Patrimônio atual");
   await page.getByLabel("Visualização").selectOption("linhas");
@@ -92,6 +95,9 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   await expect(page.getByRole("heading", { name: "Qualidade das cotações" })).toBeVisible();
 
   await page.goto("/dashboard");
+  for (const rotulo of ["Anual", "6 meses", "12 meses", "2 anos", "3 anos", "5 anos", "Desde o início"]) {
+    await expect(page.getByRole("button", { name: rotulo, exact: true })).toBeVisible();
+  }
   await expect(page.locator(".card").filter({ hasText: "Retorno simples no período" })).toBeVisible();
   await expect(page.locator(".card").filter({ hasText: "TWR no período" })).toBeVisible();
   await expect(page.locator(".card").filter({ hasText: "TIR a.a. no período" })).toBeVisible();
@@ -110,6 +116,21 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   }
   await page.getByText("Entender a rentabilidade do período").click();
   await expect(page.locator("details.entender-periodo").getByRole("heading", { name: "A conta do dinheiro" })).toBeVisible();
+});
+
+test("filtros de datas oferecem períodos padrão em listas e relatórios", async ({ page }) => {
+  await page.goto("/operacoes");
+  const filtroOperacoes = page.getByLabel("Período rápido");
+  await expect(filtroOperacoes).toHaveValue("tudo");
+  await filtroOperacoes.selectOption("6m");
+  await expect(page.getByLabel("Data inicial")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
+  await expect(page.getByLabel("Data final")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
+
+  await page.goto("/relatorios");
+  const filtroRelatorios = page.getByLabel("Período rápido");
+  await filtroRelatorios.selectOption("5a");
+  await expect(page.getByLabel("Data inicial")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
+  await expect(page.getByLabel("Data final")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
 });
 
 test("alocação mostra a banda do book e permite simular só os books fora dela", async ({ page, request }) => {

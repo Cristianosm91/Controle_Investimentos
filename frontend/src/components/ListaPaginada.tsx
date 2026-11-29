@@ -8,6 +8,7 @@ import { CampoData } from "./CampoData";
 import { useFonteExportacao } from "./Exportacao";
 import { FiltroMultisselecao, type OpcaoFiltro } from "./FiltroMultisselecao";
 import { valorFiltro } from "../filtrosAtivos";
+import { intervaloPeriodo, PERIODOS, type Periodo } from "../periodos";
 
 const POR_PAGINA = 100;
 const LOTE_EXPORTACAO = 1000;
@@ -87,6 +88,7 @@ export function ListaPaginada<T>({
   const [corretoraId, setCorretoraId] = useState("");
   const [inicio, setInicio] = useState("");
   const [fim, setFim] = useState("");
+  const [periodo, setPeriodo] = useState<Periodo | "personalizado">("tudo");
   const [pagina, setPagina] = useState(0);
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
   const [erroExclusao, setErroExclusao] = useState<string | null>(null);
@@ -367,12 +369,36 @@ export function ListaPaginada<T>({
             </label>
           )}
           <label className="campo-filtro">
+            <span>Período</span>
+            <select
+              aria-label="Período rápido"
+              value={periodo}
+              onChange={(e) => {
+                if (e.target.value === "personalizado") {
+                  setPeriodo("personalizado");
+                  return;
+                }
+                const selecionado = PERIODOS.find((p) => p.id === e.target.value);
+                if (!selecionado) return;
+                filtrar(() => {
+                  const intervalo = intervaloPeriodo(selecionado.id);
+                  setInicio(intervalo.inicio ?? "");
+                  setFim(intervalo.fim ?? "");
+                  setPeriodo(selecionado.id);
+                });
+              }}
+            >
+              <option value="personalizado">Personalizado</option>
+              {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.rotulo}</option>)}
+            </select>
+          </label>
+          <label className="campo-filtro">
             <span>Data inicial</span>
-            <CampoData valor={inicio} aoMudar={(v) => filtrar(() => setInicio(v))} title="Data inicial" />
+            <CampoData valor={inicio} aoMudar={(v) => filtrar(() => { setInicio(v); setPeriodo("personalizado"); })} title="Data inicial" />
           </label>
           <label className="campo-filtro">
             <span>Data final</span>
-            <CampoData valor={fim} aoMudar={(v) => filtrar(() => setFim(v))} title="Data final" />
+            <CampoData valor={fim} aoMudar={(v) => filtrar(() => { setFim(v); setPeriodo("personalizado"); })} title="Data final" />
           </label>
           {cabecalho}
         </div>
