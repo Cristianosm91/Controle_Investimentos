@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, semear, test } from "./apoio";
+import { expect, selecionarInvestidorNoTopo, semear, test } from "./apoio";
 
 const violacoesGraves = async (page: Page, seletor: string) =>
   (await new AxeBuilder({ page }).include(seletor).analyze()).violations.filter(
@@ -131,6 +131,47 @@ test("filtros de datas oferecem períodos padrão em listas e relatórios", asyn
   await filtroRelatorios.selectOption("5a");
   await expect(page.getByLabel("Data inicial")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
   await expect(page.getByLabel("Data final")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
+});
+
+test("Proventos mostra matrizes anuais por classe e mercado com os doze meses", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const fii = await semear.ativo(request, undefined, { classe: "FII", mercado: "BVMF" });
+  const americano = await semear.ativo(request, undefined, { mercado: "NASDAQ" });
+  const hoje = new Date();
+  const pagamentoAtual = hoje.toISOString().slice(0, 10);
+  const pagamentoAntigo = `${hoje.getFullYear() - 1}-03-15`;
+  await semear.provento(request, {
+    investidor_id: investidor.id, ativo_id: fii.id, data_pagamento: pagamentoAntigo, valor: 5,
+  });
+  await semear.provento(request, {
+    investidor_id: investidor.id, ativo_id: fii.id, data_pagamento: pagamentoAtual, valor: 10,
+  });
+  await semear.provento(request, {
+    investidor_id: investidor.id, ativo_id: americano.id, data_pagamento: pagamentoAtual, valor: 7,
+  });
+
+  await page.goto("/proventos");
+  await selecionarInvestidorNoTopo(page, investidor.nome);
+  const mercados = page.getByRole("group", { name: "Mercados" });
+  await page.getByText("Todos os mercados", { exact: true }).click();
+  await mercados.getByRole("button", { name: "Limpar seleção" }).click();
+  await mercados.getByRole("checkbox", { name: "Brasil" }).check();
+  await page.getByRole("button", { name: "Matriz mensal" }).click();
+
+  const porClasse = page.getByRole("table", { name: "Proventos por classe · todos os anos" });
+  const porMercado = page.getByRole("table", { name: "Proventos por mercado · todos os anos" });
+  const meses = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+  for (const tabela of [porClasse, porMercado]) {
+    await expect(tabela).toBeVisible();
+    for (const mes of meses) {
+      await expect(tabela.getByRole("columnheader", { name: mes, exact: true })).toBeVisible();
+    }
+  }
+  await expect(porClasse.getByRole("row", { name: new RegExp(`FII · ${hoje.getFullYear() - 1}`) })).toBeVisible();
+  await expect(porClasse.getByRole("row", { name: new RegExp(`FII · ${hoje.getFullYear()}`) })).toBeVisible();
+  await expect(porClasse.getByRole("row", { name: new RegExp(`AÇÃO · ${hoje.getFullYear()}`) })).toHaveCount(0);
+  await expect(porMercado.getByRole("row", { name: new RegExp(`Brasil · ${hoje.getFullYear() - 1}`) })).toBeVisible();
+  await expect(porMercado.getByRole("row", { name: new RegExp(`EUA · ${hoje.getFullYear()}`) })).toHaveCount(0);
 });
 
 test("alocação mostra a banda do book e permite simular só os books fora dela", async ({ page, request }) => {

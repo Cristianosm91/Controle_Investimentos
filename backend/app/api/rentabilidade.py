@@ -120,18 +120,24 @@ def rentabilidade_analise(
     )
 
 
-@router.get("/proventos/matriz", response_model=MatrizProventosOut)
+@router.get(
+    "/proventos/matriz",
+    response_model=MatrizProventosOut,
+    description="Valores líquidos em BRL por mês. Sem agrupar, mostra anos ou ativos do ano selecionado; "
+    "agrupar=classe|mercado mostra uma linha por grupo e ano. Os filtros de investidor, mercado, classe e ativo se aplicam.",
+)
 def matriz_de_proventos(
     sessao: SessaoDep,
     investidores: InvestidoresDep,
     ano: Annotated[int | None, Query(ge=1990, le=2100)] = None,
+    agrupar: Annotated[str | None, Query(pattern="^(classe|mercado)$")] = None,
     classe: Annotated[str | None, Query(max_length=30)] = None,
     mercados: Annotated[str | None, Query(max_length=100)] = None,
     classes: Annotated[str | None, Query(max_length=200)] = None,
     ativo_ids: Annotated[str | None, Query(max_length=2000)] = None,
 ):
     try:
-        m = painel.matriz_proventos(sessao, investidores, ano, classe, mercados, classes, ativo_ids)
+        m = painel.matriz_proventos(sessao, investidores, ano, classe, mercados, classes, ativo_ids, agrupar)
     except ValueError as erro:
         raise HTTPException(422, str(erro)) from erro
     totais_mes = [sum(linha[i] for linha in m.valores) for i in range(12)]

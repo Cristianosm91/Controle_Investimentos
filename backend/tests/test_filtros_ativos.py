@@ -126,6 +126,13 @@ def test_proventos_matriz_agenda_e_rentabilidade_respeitam_filtros(cliente, cart
     ativos = carteira_multimercado["ativos"]
     investidor = carteira_multimercado["investidor"]
     hoje = date.today()
+    cliente.post("/api/proventos", json={
+        "investidor_id": investidor,
+        "ativo_id": ativos["PETR4"],
+        "data_pagamento": date(hoje.year - 1, 3, 15).isoformat(),
+        "evento": "DIVIDENDO",
+        "valor": 5,
+    })
     params = {
         "investidores": investidor,
         "mercados": "BRASIL,CRIPTO",
@@ -143,6 +150,26 @@ def test_proventos_matriz_agenda_e_rentabilidade_respeitam_filtros(cliente, cart
     assert set(matriz["linhas"]) == {"PETR4", "BTC"}
     assert matriz["total"] == pytest.approx(22)
 
+    por_classe = cliente.get("/api/proventos/matriz", params={**params, "agrupar": "classe"}).json()
+    assert por_classe["titulo_linhas"] == "Classe / Ano"
+    assert set(por_classe["linhas"]) == {
+        f"AÇÃO · {hoje.year - 1}",
+        f"AÇÃO · {hoje.year}",
+        f"CRIPTO · {hoje.year}",
+    }
+    assert por_classe["total"] == pytest.approx(27)
+    anterior = por_classe["linhas"].index(f"AÇÃO · {hoje.year - 1}")
+    assert por_classe["valores"][anterior][2] == pytest.approx(5)
+
+    por_mercado = cliente.get("/api/proventos/matriz", params={**params, "agrupar": "mercado"}).json()
+    assert por_mercado["titulo_linhas"] == "Mercado / Ano"
+    assert set(por_mercado["linhas"]) == {
+        f"Brasil · {hoje.year - 1}",
+        f"Brasil · {hoje.year}",
+        f"Cripto · {hoje.year}",
+    }
+    assert por_mercado["total"] == pytest.approx(27)
+
     agenda = cliente.get("/api/proventos/agenda", params=params).json()
     assert agenda["total_recebido_12m"] == pytest.approx(22)
     assert {item["ticker"] for item in agenda["por_ativo"]} == {"PETR4", "BTC"}
@@ -153,7 +180,7 @@ def test_proventos_matriz_agenda_e_rentabilidade_respeitam_filtros(cliente, cart
 
     resumo = cliente.get("/api/rentabilidade/resumo", params=params).json()
     assert resumo["investido"] == pytest.approx(440)
-    assert resumo["proventos_total"] == pytest.approx(22)
+    assert resumo["proventos_total"] == pytest.approx(27)
 
 
 @pytest.mark.parametrize(
