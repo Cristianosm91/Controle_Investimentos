@@ -22,9 +22,14 @@ test.describe("Fluxos críticos", () => {
   test("tema escuro alterna e mantém a preferência após recarregar", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+    const alternarTema = page.getByRole("button", { name: "Ativar tema escuro" });
+    await expect(alternarTema).toHaveText("");
+    await expect(alternarTema.locator("svg")).toBeVisible();
+    await alternarTema.click();
     await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
-    await expect(page.getByRole("button", { name: "Ativar tema claro" })).toBeVisible();
+    const ativarClaro = page.getByRole("button", { name: "Ativar tema claro" });
+    await expect(ativarClaro).toBeVisible();
+    await expect(ativarClaro).toHaveText("");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim()))
       .toBe("#0b1120");
     expect(await page.evaluate(() => localStorage.getItem("investhub:tema"))).toBe("escuro");
