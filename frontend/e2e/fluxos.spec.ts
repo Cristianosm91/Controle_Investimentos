@@ -236,7 +236,7 @@ test.describe("Fluxos críticos", () => {
     await esperarPaginaSemErro(page, "Imposto de Renda");
     await selecionarInvestidorNoTopo(page, investidor.nome);
     const seletorIR = page.getByRole("combobox", { name: "Investidor (CPF)", exact: true });
-    if (await seletorIR.count()) await expect(seletorIR).toHaveValue(String(investidor.id));
+    if (await seletorIR.count()) await expect(seletorIR).toHaveValue(investidor.nome);
 
     await expect(page.getByRole("combobox", { name: "Ano", exact: true })).toHaveValue("2026");
     const mes = page.getByRole("row").filter({ has: page.getByRole("cell", { name: "abr./2026", exact: true }) });
@@ -288,8 +288,9 @@ test.describe("Fluxos críticos", () => {
     await expect(aviso).toContainText(novos[0].nome);
 
     await page.getByRole("banner").getByRole("button", { name: /Todos os investidores/ }).click();
-    await expect(page.getByRole("menu")).toBeVisible();
-    await expect(page.getByRole("menu").getByRole("checkbox", { name: investidor.nome })).toHaveCount(0);
+    const seletorInvestidores = page.getByRole("group", { name: "Filtrar por investidores" });
+    await expect(seletorInvestidores).toBeVisible();
+    await expect(seletorInvestidores.getByRole("checkbox", { name: investidor.nome })).toHaveCount(0);
 
     const resposta = await request.get(`/api/operacoes?investidores=${investidor.id}`);
     expect(((await resposta.json()) as { total: number }).total).toBe(0);
