@@ -2822,3 +2822,231 @@ details.entender-periodo > summary {
   color: var(--sutil);
   font-size: 0.8rem;
 }
+
+.tema-controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.tema-controle:not(:disabled):hover {
+  background: var(--superficie-secundaria);
+  border-color: var(--borda);
+  color: var(--texto);
+}
+
+@media (max-width: 720px) {
+  .tema-controle {
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .tema-controle-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #0b1120;
+  --painel: #111827;
+  --superficie-secundaria: #1e293b;
+  --borda: #334155;
+  --texto: #e2e8f0;
+  --sutil: #a3b2c7;
+  --texto-muted: #94a3b8;
+  --primaria: #1d4ed8;
+  --primaria-hover: #1e40af;
+  --primaria-suave: #1e3a5f;
+  --menu: #080f1c;
+  --menu-hover: #172033;
+  --menu-selecionado: #1e293b;
+  --menu-texto: #cbd5e1;
+  --positivo: #4ade80;
+  --negativo: #f87171;
+}
+
+:root[data-tema="escuro"] a:not(.botao),
+:root[data-tema="escuro"] a.botao.secundario,
+:root[data-tema="escuro"] button.link {
+  color: #93c5fd;
+}
+
+:root[data-tema="escuro"] a:not(.botao):hover,
+:root[data-tema="escuro"] a.botao.secundario:hover,
+:root[data-tema="escuro"] button.link:not(:disabled):hover {
+  color: #bfdbfe;
+}
+
+:root[data-tema="escuro"] button:focus-visible,
+:root[data-tema="escuro"] a:focus-visible,
+:root[data-tema="escuro"] summary:focus-visible,
+:root[data-tema="escuro"] input:focus-visible,
+:root[data-tema="escuro"] select:focus-visible,
+:root[data-tema="escuro"] textarea:focus-visible,
+:root[data-tema="escuro"] .portfolio-ajuda-gatilho:focus-visible {
+  outline-color: #93c5fd;
+}
+
+:root[data-tema="escuro"] .aba.ativa {
+  color: #93c5fd;
+}
+
+:root[data-tema="escuro"] button.perigo:not(.link),
+:root[data-tema="escuro"] button.botao-perigo {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+:root[data-tema="escuro"] button.perigo:not(.link):not(:disabled):hover,
+:root[data-tema="escuro"] button.botao-perigo:not(:disabled):hover {
+  background: #991b1b;
+  border-color: #991b1b;
+}
+
+:root[data-tema="escuro"] input,
+:root[data-tema="escuro"] select,
+:root[data-tema="escuro"] textarea {
+  background: var(--painel);
+  border-color: var(--borda);
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] button.secundario,
+:root[data-tema="escuro"] .seletor-botao,
+:root[data-tema="escuro"] .seletor-menu,
+:root[data-tema="escuro"] .ajuda-indicador-texto,
+:root[data-tema="escuro"] .portfolio-ajuda-tooltip,
+:root[data-tema="escuro"] .portfolio-acoes-menu {
+  background: var(--painel);
+  border-color: var(--borda);
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] button.secundario:not(:disabled):hover,
+:root[data-tema="escuro"] button.seletor-botao:not(:disabled):hover,
+:root[data-tema="escuro"] .seletor-item:hover,
+:root[data-tema="escuro"] .portfolio-acoes > summary:hover,
+:root[data-tema="escuro"] .portfolio-acoes-menu a:hover,
+:root[data-tema="escuro"] .portfolio-acoes-menu button:hover:not(:disabled) {
+  background: var(--superficie-secundaria);
+  border-color: var(--borda);
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] .tabela th,
+:root[data-tema="escuro"] .tabela.matriz tfoot td {
+  background: var(--superficie-secundaria);
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] .tabela th,
+:root[data-tema="escuro"] .tabela td {
+  border-bottom-color: var(--borda);
+}
+
+:root[data-tema="escuro"] .tabela tbody tr:hover,
+:root[data-tema="escuro"] .linha-detalhe > td {
+  background: #182337;
+}
+
+:root[data-tema="escuro"] .tabela tbody tr.qualidade-relacionada > td {
+  background: #202b3d;
+}
+
+:root[data-tema="escuro"] .tabela tbody tr.qualidade-relacionada > td:first-child {
+  box-shadow: inset 3px 0 #64748b;
+}
+
+:root[data-tema="escuro"] .aviso {
+  background: #172b45;
+  border-color: #1e40af;
+  color: #bfdbfe;
+}
+
+:root[data-tema="escuro"] .aviso.atencao,
+:root[data-tema="escuro"] .etiqueta.status-verificar,
+:root[data-tema="escuro"] .etiqueta.alerta-media,
+:root[data-tema="escuro"] .etiqueta.severidade-aviso,
+:root[data-tema="escuro"] .etiqueta.cotacao-antiga,
+:root[data-tema="escuro"] .etiqueta.banda-abaixo {
+  background: #422006;
+  border-color: #854d0e;
+  color: #fde68a;
+}
+
+:root[data-tema="escuro"] .erro,
+:root[data-tema="escuro"] .etiqueta.severidade-erro,
+:root[data-tema="escuro"] .etiqueta.banda-acima {
+  background: #450a0a;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+:root[data-tema="escuro"] .etiqueta.status-novo,
+:root[data-tema="escuro"] .etiqueta.banda-dentro {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+:root[data-tema="escuro"] .etiqueta,
+:root[data-tema="escuro"] .etiqueta.status-duplicado,
+:root[data-tema="escuro"] .etiqueta.status-ignorado,
+:root[data-tema="escuro"] .etiqueta.valuation-indisponivel-badge {
+  background: var(--superficie-secundaria);
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] .importar-extrato tr.linha-duplicado td,
+:root[data-tema="escuro"] .importar-extrato tr.linha-ignorado td {
+  color: var(--texto-muted);
+}
+
+:root[data-tema="escuro"] .linha-grupo td {
+  background: #1e293b;
+}
+
+:root[data-tema="escuro"] button.configuracoes-item.ativo {
+  color: #bfdbfe;
+}
+
+:root[data-tema="escuro"] .radar .radar-remover,
+:root[data-tema="escuro"] button.campo-data-calendario {
+  background: var(--painel);
+  border-color: var(--borda);
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] button.campo-data-calendario:hover {
+  background: var(--superficie-secundaria);
+}
+
+:root[data-tema="escuro"] .skeleton {
+  background: #334155;
+}
+
+:root[data-tema="escuro"] .valuation-grupo {
+  background: #151f30;
+}
+
+:root[data-tema="escuro"] .valuation-grupo h3 {
+  color: var(--texto);
+}
+
+:root[data-tema="escuro"] .tema-controle:not(:disabled):hover {
+  background: var(--superficie-secundaria);
+  border-color: var(--borda);
+  color: var(--texto);
+}
