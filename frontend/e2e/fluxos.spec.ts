@@ -295,6 +295,10 @@ test.describe("Fluxos críticos", () => {
 
     await page.goto("/radar");
     await esperarPaginaSemErro(page, "Radar");
+    const ajuda = page.locator(".radar-ajuda");
+    await expect(ajuda.locator("p")).toHaveCount(2);
+    await expect(ajuda.locator("p").nth(0)).toContainText("Métricas de 60 dias e 52 semanas");
+    await expect(ajuda.locator("p").nth(1).getByRole("link", { name: "Atualizações" })).toBeVisible();
     const linha = page.getByRole("row").filter({ hasText: ativo.ticker });
     await expect(linha).toHaveCount(1);
     await expect(linha).toContainText("Só no Radar");

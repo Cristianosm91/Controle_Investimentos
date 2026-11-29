@@ -1475,9 +1475,14 @@ span.texto-limitado {
 }
 
 .radar-ajuda {
-  margin-bottom: 0;
+  display: grid;
+  gap: 0.25rem;
   margin-top: 0.8rem;
   max-width: 760px;
+}
+
+.radar-ajuda p {
+  margin: 0;
 }
 
 /* Link dentro de texto precisa de pista além da cor (WCAG 1.4.1). */

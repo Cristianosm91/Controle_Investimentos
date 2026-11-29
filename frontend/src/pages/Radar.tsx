@@ -165,10 +165,12 @@ export function Radar() {
             </button>
           </form>
         </div>
-        <p className="sutil radar-ajuda">
-          Métricas de 60 dias e 52 semanas só aparecem quando o histórico armazenado cobre o período completo. Use a
-          tela <Link to="/configuracoes?secao=atualizacoes">Atualizações</Link> para carregar o histórico da B3.
-        </p>
+        <div className="sutil radar-ajuda">
+          <p>Métricas de 60 dias e 52 semanas só aparecem quando o histórico armazenado cobre o período completo.</p>
+          <p>
+            Use a tela <Link to="/configuracoes?secao=atualizacoes">Atualizações</Link> para carregar o histórico da B3.
+          </p>
+        </div>
         <div className="ajuda-metricas sutil">
           <span>Variações <AjudaIndicador titulo="Variações do Radar" texto="Comparam a última cotação com a cotação histórica anterior para 1, 7 e 14 dias. A disponibilidade depende do histórico." /></span>
           <span>Drawdown 60d <AjudaIndicador titulo="Drawdown de 60 dias" texto="Última cotação dividida pela maior cotação dos últimos 60 dias, menos um. Depende de histórico suficiente." /></span>
