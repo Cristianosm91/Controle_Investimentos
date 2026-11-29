@@ -93,10 +93,13 @@ test("exposições ARCA e KRAKEN seguem investidores e classes do portfólio", a
   await selecionarInvestidorNoTopo(page, investidor.nome);
   const arca = page.locator(".card.exposicao").filter({ hasText: "Exposição ARCA" });
   const kraken = page.locator(".card.exposicao").filter({ hasText: "Exposição KRAKEN" });
+  const moedas = page.locator(".card.exposicao").filter({ hasText: "Exposição por moeda" });
   const linha = (card: typeof arca, nome: string) => card.locator(".barra-linha").filter({ hasText: nome });
   await expect(linha(arca, "FIIs")).toContainText("60,00%");
   await expect(linha(arca, "Exterior")).toContainText("20,00%");
   await expect(linha(kraken, "Cripto")).toContainText("20,00%");
+  await expect(linha(moedas, "Cripto")).toContainText("20,00%");
+  await expect(moedas.locator(".barra-linha")).toHaveCount(2);
   await expect(linha(kraken, "Ações BR")).toContainText("20,00%");
   await expect(linha(kraken, "Negócios")).toBeVisible();
 
