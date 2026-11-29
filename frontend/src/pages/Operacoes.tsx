@@ -197,7 +197,7 @@ export function Operacoes() {
         cabecalho={
           <>
             <button className="secundario" onClick={() => setImportando(true)}>
-              Importar extrato B3
+              Importar extrato
             </button>
             <button onClick={() => abrirEdicao("nova")}>+ Nova operação</button>
           </>

@@ -102,7 +102,7 @@ export function ImportarExtrato({ aoFechar }: { aoFechar: () => void }) {
   const erro = previa.error ?? importar.error ?? desfazer.error;
 
   return (
-    <Modal titulo="Importar extrato da B3" aoFechar={aoFechar} largo>
+    <Modal titulo="Importar extrato" aoFechar={aoFechar} largo>
       <div className="importar-extrato">
         <p className="sutil">
           Na Área do Investidor da B3, exporte em Excel o relatório <strong>Negociação</strong> (compras e vendas),{" "}

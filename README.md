@@ -151,7 +151,7 @@ Escolha a forma que combina com você (é possível combinar as origens):
 | Origem | Onde | Quando usar |
 |---|---|---|
 | **Planilha antiga** | Linha de comando ([Importando a planilha](#importando-a-planilha)) | Migração inicial a partir da planilha de controle |
-| **Extratos da B3** | Botão **Importar extrato B3** em *Operações* e *Proventos* | Relatórios *Negociação*, *Movimentação* e *Proventos recebidos* da Área do Investidor |
+| **Extratos** | Botão **Importar extrato** em *Operações* e *Proventos* | Relatórios da B3 (*Negociação*, *Movimentação* e *Proventos recebidos*) ou modelos personalizados de operações e proventos |
 | **Modelos personalizados** | Links de download em *Operações* e *Proventos*; importação no mesmo diálogo de extratos | Planilhas do app, com classe opcional nas operações e campos de proventos |
 | **Extrato de aluguel** | Botão de importação em *Aluguel (BTC)* | Extrato da conta da corretora (`.xlsx`/`.csv`) |
 | **Digitação** | *Operações*, *Proventos* e *Caixa* | Lançamentos do dia a dia |
@@ -308,7 +308,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 ### Modelos para preencher
 
 Baixe os modelos personalizados nos links de *Operações* e *Proventos*, ou os modelos B3 no diálogo
-**Importar extrato B3**. O modelo de aluguel fica em *Aluguel → Importar extrato da corretora*.
+**Importar extrato** aceita relatórios da B3 e modelos personalizados de operações e proventos. O modelo de aluguel fica em *Aluguel → Importar extrato da corretora*.
 Cada `.xlsx` contém uma aba de dados e a aba **Instruções**, com significado das colunas e exemplos que não são importados automaticamente.
 
 | Modelo | Identificador na API | Campos e comportamento |
