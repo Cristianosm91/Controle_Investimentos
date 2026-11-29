@@ -16,6 +16,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O botão e a janela de importação passam a usar o nome **Importar extrato**, pois aceitam modelos personalizados além dos arquivos da B3.
 - Cripto: as variações de 24 horas, 7 dias e 30 dias passam a ocupar colunas separadas.
 - Portfólio: ativos encerrados passam a exibir também a data de início da posição.
+- Configurações → Classes dos ativos: setor e subsetor podem ser mantidos manualmente; o tipo de FII também aproveita o segmento dos fundamentos do Fundamentus quando disponível e pode ser sobrescrito.
 
 ## [1.7.1] - 2026-11-28
 

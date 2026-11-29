@@ -109,7 +109,7 @@ def alterar_classe_ativo(id_: int, dados: ClasseAtivoIn, sessao: SessaoDep):
             obj.classe = dados.classe
         if "mercado" in dados.model_fields_set:
             obj.mercado = dados.mercado
-        for campo in ("classe_exposicao", "tipo_fii"):
+        for campo in ("classe_exposicao", "tipo_fii", "setor", "subsetor"):
             if campo in dados.model_fields_set:
                 setattr(obj, campo, getattr(dados, campo))
         sessao.commit()

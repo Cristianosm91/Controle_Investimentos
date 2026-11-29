@@ -301,3 +301,28 @@ test("tabela do portfólio mantém os dados e oferece ações e ajuda acessívei
   expect(dimensoes.rolagem).toBeGreaterThan(dimensoes.largura);
   expect(dimensoes.pagina).toBeLessThanOrEqual(360);
 });
+
+test("classificação setorial é editável e alimenta a exposição e o tipo automático de FII", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const fii = await semear.ativo(request, undefined, { classe: "FII" });
+  await semear.operacao(request, {
+    investidor_id: investidor.id, ativo_id: fii.id, data: "2026-03-02", evento: "C", quantidade: 10, preco: 25,
+  });
+
+  await page.goto("/configuracoes?secao=classes-ativos");
+  await selecionarInvestidorNoTopo(page, investidor.nome);
+  const setor = page.getByLabel(`Setor de ${fii.ticker}`, { exact: true });
+  const subsetor = page.getByLabel(`Subsetor de ${fii.ticker}`, { exact: true });
+  await setor.fill("Imobiliário");
+  await setor.press("Tab");
+  await subsetor.fill("Logística");
+  await subsetor.press("Tab");
+  await expect(page.getByLabel(`Subsetor de ${fii.ticker}`, { exact: true })).toHaveValue("Logística");
+
+  await page.goto("/portfolio");
+  const exposicaoSetor = page.locator(".card.exposicao").filter({ hasText: "Exposição por setor" });
+  await expect(exposicaoSetor.locator(".barra-linha").filter({ hasText: "Imobiliário" })).toBeVisible();
+  const tabela = page.locator(".card.exposicao").filter({ hasText: "FIIs por tipo" });
+  await expect(tabela.locator(".barra-linha").filter({ hasText: "Tijolo" })).toBeVisible();
+  await expect(tabela.locator(".barra-linha").filter({ hasText: "FII sem tipo" })).toHaveCount(0);
+});

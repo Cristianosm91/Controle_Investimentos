@@ -210,6 +210,8 @@ class ClasseAtivoIn(BaseModel):
     confirmar_correcao_moeda: bool = False
     classe_exposicao: str | None = Field(default=None, max_length=20, description="Vazio = a própria classe")
     tipo_fii: str | None = Field(default=None, description="Vazio = inferido do setor/subsetor")
+    setor: str | None = Field(default=None, max_length=80)
+    subsetor: str | None = Field(default=None, max_length=80)
 
     @field_validator("classe_exposicao", "tipo_fii")
     @classmethod
@@ -231,8 +233,8 @@ class ClasseAtivoIn(BaseModel):
 
     @model_validator(mode="after")
     def _campos(self) -> "ClasseAtivoIn":
-        if not self.model_fields_set & {"classe", "mercado", "moeda", "classe_exposicao", "tipo_fii"}:
-            raise ValueError("Informe a classe, bolsa, moeda, exposição ou tipo de FII do ativo")
+        if not self.model_fields_set & {"classe", "mercado", "moeda", "classe_exposicao", "tipo_fii", "setor", "subsetor"}:
+            raise ValueError("Informe a classe, bolsa, moeda, exposição, tipo de FII ou setor do ativo")
         return self
 
 
