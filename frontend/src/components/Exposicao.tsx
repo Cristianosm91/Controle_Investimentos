@@ -39,6 +39,7 @@ const ehFii = (p: Posicao) => (p.classe_exposicao ?? p.classe) === "FII";
 export const chaveGrupo = (p: Posicao, d: Dimensao): string => {
   if (d === "exposicao") return p.classe_exposicao ?? p.classe;
   if (d === "tipo_fii") return p.tipo_fii ? TIPOS_FII[p.tipo_fii] ?? p.tipo_fii : ehFii(p) ? "FII sem tipo" : "Não é FII";
+  if (d === "moeda" && p.classe === "CRIPTO") return "Cripto";
   return d === "classe" || d === "ticker" || d === "moeda" ? p[d] : p[d] ?? SEM_VALOR[d];
 };
 
@@ -144,7 +145,15 @@ export function Exposicao({ posicoes, corretoras, metodologias }: {
   return (
     <div className="exposicoes">
       {(["book", "classe", "setor", "moeda", "ticker"] as Dimensao[]).map((d) => (
-        <Barras key={d} titulo={`Exposição por ${ROTULO_DIMENSAO[d].toLowerCase()}`} itens={somarPor(posicoes, d)} total={total} />
+        <Barras
+          key={d}
+          titulo={`Exposição por ${ROTULO_DIMENSAO[d].toLowerCase()}`}
+          itens={somarPor(posicoes, d)}
+          total={total}
+          ajuda={d === "moeda"
+            ? "Agrupa pela moeda de cotação; criptomoedas aparecem juntas como Cripto para evitar uma linha por token."
+            : undefined}
+        />
       ))}
       {temExposicaoReal && (
         <Barras
