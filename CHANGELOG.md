@@ -21,6 +21,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Períodos: filtros de Rentabilidade, evolução patrimonial, listas e relatórios oferecem atalhos anual, 6/12 meses, 2/3/5 anos e desde o início. Cripto mantém seus períodos próprios de 7/30/90 dias, limitados ao histórico disponível de 90 dias.
 - Portfólio: adiciona investido e lucro aberto ao Resumo; separa PM contábil, real e ajustado e custo contábil e real em Rentabilidade; mostra proventos e aluguel totais e dos últimos 12 meses, sem PM, na aba Proventos.
 - Proventos: mantém a matriz atual e acrescenta tabelas por classe/ano e mercado/ano, com colunas mensais e total para todos os anos disponíveis.
+- Metas: alinha verticalmente os campos de data-alvo, aporte mensal e rentabilidade real no formulário.
 
 ## [1.7.1] - 2026-11-28
 

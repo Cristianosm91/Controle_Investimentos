@@ -70,7 +70,7 @@ function FormularioMeta({ inicial, aoFechar }: { inicial: FormMeta; aoFechar: ()
 
   return (
     <Modal titulo={form.id ? "Editar meta" : "Nova meta"} aoFechar={aoFechar}>
-      <form className="formulario em-modal" onSubmit={enviar}>
+      <form className="formulario em-modal formulario-meta" onSubmit={enviar}>
         {salvar.error && <div className="erro largura-total">{(salvar.error as Error).message}</div>}
         <label>
           Nome

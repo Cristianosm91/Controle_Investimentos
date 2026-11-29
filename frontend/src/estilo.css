@@ -1025,6 +1025,10 @@ button.aba.ativa:not(:disabled):hover {
   max-width: none;
 }
 
+.formulario-meta {
+  align-items: start;
+}
+
 .formulario small {
   font-size: 0.75rem;
 }
