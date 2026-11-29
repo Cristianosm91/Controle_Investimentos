@@ -264,6 +264,7 @@ def analise(
 @dataclass
 class MetricasPosicao:
     proventos_12m: Decimal
+    aluguel_12m: Decimal
     yoc_12m: Decimal | None
     tir_aa: float | None
 
@@ -291,8 +292,9 @@ def metricas_posicoes(
     resultado = {}
     for k, (custo, mercado) in valores.items():
         p12 = sum((v for d, v in provs.get(k, []) if d > corte), ZERO)
+        a12 = sum((v for d, v in alugueis.get(k, []) if d > corte), ZERO)
         taxa = r.tir(movs.get(k, []), provs.get(k, []) + alugueis.get(k, []), mercado, hoje) if mercado is not None else None
-        resultado[k] = MetricasPosicao(p12, p12 / custo if custo else None, taxa)
+        resultado[k] = MetricasPosicao(p12, a12, p12 / custo if custo else None, taxa)
     return resultado
 
 

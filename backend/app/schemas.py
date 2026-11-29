@@ -791,6 +791,7 @@ class PosicaoOut(BaseModel):
     proventos: Num
     aluguel: Num
     proventos_12m: Num | None = None
+    aluguel_12m: Num
     yoc_12m: Num | None = None
     tir_aa: float | None = None
     data_inicio: date | None

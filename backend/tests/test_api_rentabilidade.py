@@ -129,9 +129,22 @@ def test_matriz_e_agenda_filtradas_por_classe(cliente, carteira):
 
 
 def test_posicoes_trazem_yoc_e_tir(cliente, carteira):
+    hoje = date.today()
+    cliente.post("/api/proventos", json={
+        "investidor_id": carteira["investidor"], "ativo_id": carteira["ativo"],
+        "data_pagamento": (hoje - timedelta(days=10)).isoformat(),
+        "evento": "ALUGUEL", "valor": 15, "taxas": 3, "irrf": 2,
+    })
+    cliente.post("/api/proventos", json={
+        "investidor_id": carteira["investidor"], "ativo_id": carteira["ativo"],
+        "data_pagamento": (hoje - timedelta(days=366)).isoformat(),
+        "evento": "ALUGUEL", "valor": 25,
+    })
     (p,) = cliente.get("/api/posicoes").json()
     assert p["proventos_12m"] == 20
     assert p["yoc_12m"] == pytest.approx(0.02)
+    assert p["aluguel"] == 35
+    assert p["aluguel_12m"] == 10
     assert p["tir_aa"] is None  # sem cotação não há valor final
 
 
