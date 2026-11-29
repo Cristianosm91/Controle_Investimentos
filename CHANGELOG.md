@@ -14,6 +14,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Cards de retorno simples, TWR e TIR em sequência, com acesso às explicações e comparação das bases do retorno simples.
 - Portfólio: ordenação inicial por classe também ao trocar de visão.
 - O botão e a janela de importação passam a usar o nome **Importar extrato**, pois aceitam modelos personalizados além dos arquivos da B3.
+- Cripto: as variações de 24 horas, 7 dias e 30 dias passam a ocupar colunas separadas.
 
 ## [1.7.1] - 2026-11-28
 

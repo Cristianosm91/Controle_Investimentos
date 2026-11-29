@@ -171,14 +171,18 @@ export function Cripto() {
       {painel.isLoading && <p>Carregando cripto…</p>}
       {!painel.isLoading && !itens.length && <p>Nenhum ativo CRIPTO cadastrado. Busque uma moeda para começar.</p>}
       {!!itens.length && <div className="tabela-container"><table className="tabela">
-        <thead><tr><th>Ativo / fonte</th><th className="num"><CabecalhoAjuda titulo={`USD / ${moedaVisualizacao}`} texto={`Preço da moeda em USD e convertido para ${moedaVisualizacao} para exibição.`} /></th><th className="num"><CabecalhoAjuda titulo="24h / 7d / 30d (USD)" texto="Variação percentual do preço em dólares em cada intervalo." /></th>
+        <thead><tr><th>Ativo / fonte</th><th className="num"><CabecalhoAjuda titulo={`USD / ${moedaVisualizacao}`} texto={`Preço da moeda em USD e convertido para ${moedaVisualizacao} para exibição.`} /></th>
+          <th className="num"><CabecalhoAjuda titulo="24h (USD)" texto="Variação percentual do preço em dólares nas últimas 24 horas." /></th>
+          <th className="num"><CabecalhoAjuda titulo="7d (USD)" texto="Variação percentual do preço em dólares nos últimos 7 dias." /></th>
+          <th className="num"><CabecalhoAjuda titulo="30d (USD)" texto="Variação percentual do preço em dólares nos últimos 30 dias." /></th>
           <th className="num"><CabecalhoAjuda titulo="Market cap (USD)" texto="Capitalização de mercado em dólares informada pela fonte de dados." /></th><th className="num"><CabecalhoAjuda titulo={`Quantidade / PM (${moedaVisualizacao})`} texto={`Quantidade mantida e preço médio de aquisição convertido para ${moedaVisualizacao}.`} /></th><th className="num"><CabecalhoAjuda titulo={`Investido / mercado (${moedaVisualizacao})`} texto={`Custo histórico das posições e valor atual pela cotação, ambos em ${moedaVisualizacao}.`} /></th><th className="num"><CabecalhoAjuda titulo={`Lucro aberto (${moedaVisualizacao})`} texto="Diferença entre o valor de mercado atual e o custo histórico da posição." /></th></tr></thead>
         <tbody>{itens.map((i) => <tr key={i.ativo_id}>
           <td><strong>{i.ticker}</strong><div className="sutil">{i.nome}</div><div className="sutil">{i.fonte ?? "Sem fonte"} · {
             i.atualizado_em ? new Date(i.atualizado_em).toLocaleString("pt-BR") : "sem snapshot"}</div></td>
           <td className="num">{moeda(i.preco_usd, "USD")}<div>{moeda(i.preco_visualizacao, moedaVisualizacao)}</div></td>
-          <td className="num">{[i.variacao_24h, i.variacao_7d, i.variacao_30d].map((v, n) =>
-            <span key={n}>{n > 0 && " / "}<span className={classeSinal(v)}>{percentual(v)}</span></span>)}</td>
+          <td className={`num ${classeSinal(i.variacao_24h)}`}>{percentual(i.variacao_24h)}</td>
+          <td className={`num ${classeSinal(i.variacao_7d)}`}>{percentual(i.variacao_7d)}</td>
+          <td className={`num ${classeSinal(i.variacao_30d)}`}>{percentual(i.variacao_30d)}</td>
           <td className="num">{moeda(i.market_cap_usd, "USD")}</td>
           <td className="num">{numero(i.quantidade, 8)}<div>{moeda(i.preco_medio_visualizacao, moedaVisualizacao)}</div></td>
           <td className="num">{moeda(i.investido_visualizacao, moedaVisualizacao)}<div>{moeda(i.mercado_visualizacao, moedaVisualizacao)}</div></td>
