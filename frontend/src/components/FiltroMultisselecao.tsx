@@ -15,6 +15,7 @@ interface Props {
   selecionados: string[] | null;
   aoMudar: (valores: string[] | null) => void;
   pesquisar?: boolean;
+  selecaoVaziaExibeTodos?: boolean;
 }
 
 export function FiltroMultisselecao({
@@ -26,10 +27,11 @@ export function FiltroMultisselecao({
   selecionados,
   aoMudar,
   pesquisar,
+  selecaoVaziaExibeTodos = false,
 }: Props) {
   const detalhes = useRef<HTMLDetailsElement>(null);
   const [termo, setTermo] = useState("");
-  const exibirBusca = pesquisar ?? opcoes.length > 8;
+  const exibirBusca = (pesquisar ?? opcoes.length > 8) || termo.length > 0;
   const visiveis = useMemo(() => {
     const busca = termo.trim().toLocaleLowerCase();
     return busca
@@ -47,7 +49,7 @@ export function FiltroMultisselecao({
         : selecionadosValidos.length === 2
           ? selecionadosValidos
               .map((valor) => opcoes.find((opcao) => opcao.valor === valor)?.rotulo ?? valor)
-              .join(" + ")
+              .join(selecaoVaziaExibeTodos ? ", " : " + ")
           : resumoMultiplos(selecionadosValidos.length);
 
   useEffect(() => {
@@ -73,13 +75,18 @@ export function FiltroMultisselecao({
   useEffect(() => {
     if (selecionados !== null) {
       const validos = selecionados.filter((valor) => opcoes.some((opcao) => opcao.valor === valor));
-      if (validos.length !== selecionados.length) aoMudar(validos);
+      if (validos.length !== selecionados.length) {
+        aoMudar(selecaoVaziaExibeTodos && validos.length === 0 ? null : validos);
+      }
     }
-  }, [aoMudar, opcoes, selecionados]);
+  }, [aoMudar, opcoes, selecionados, selecaoVaziaExibeTodos]);
 
   const alternar = (valor: string, marcado: boolean) => {
-    const base = selecionados === null ? opcoes.map((opcao) => opcao.valor) : selecionados;
-    aoMudar(marcado ? [...new Set([...base, valor])] : base.filter((item) => item !== valor));
+    const base = selecionados === null
+      ? selecaoVaziaExibeTodos ? [] : opcoes.map((opcao) => opcao.valor)
+      : selecionados;
+    const proxima = marcado ? [...new Set([...base, valor])] : base.filter((item) => item !== valor);
+    aoMudar(selecaoVaziaExibeTodos && proxima.length === 0 ? null : proxima);
   };
 
   return (
@@ -89,12 +96,20 @@ export function FiltroMultisselecao({
         <summary aria-label={`${rotulo}: ${resumo}`}>{resumo}</summary>
         <div className="filtro-multi-opcoes" role="group" aria-label={rotulo}>
           <div className="filtro-multi-acoes">
-            <button type="button" className="link" onClick={() => aoMudar(null)}>
-              Todos
-            </button>
-            <button type="button" className="link" onClick={() => aoMudar([])}>
-              Limpar seleção
-            </button>
+            {selecaoVaziaExibeTodos ? (
+              <button type="button" className="link" onClick={() => aoMudar(null)}>
+                Limpar filtro
+              </button>
+            ) : (
+              <>
+                <button type="button" className="link" onClick={() => aoMudar(null)}>
+                  Todos
+                </button>
+                <button type="button" className="link" onClick={() => aoMudar([])}>
+                  Limpar seleção
+                </button>
+              </>
+            )}
           </div>
           {exibirBusca && (
             <input
@@ -110,13 +125,17 @@ export function FiltroMultisselecao({
               <label className="check" key={opcao.valor}>
                 <input
                   type="checkbox"
-                  checked={todosSelecionados || selecionadosValidos.includes(opcao.valor)}
+                  checked={(!selecaoVaziaExibeTodos && todosSelecionados) || selecionadosValidos.includes(opcao.valor)}
                   onChange={(evento) => alternar(opcao.valor, evento.target.checked)}
                 />
                 {opcao.rotulo}
               </label>
             ))}
-            {visiveis.length === 0 && <span className="sutil">Nenhuma opção encontrada.</span>}
+            {visiveis.length === 0 && (
+              <span className="sutil">
+                {termo.trim() ? "Nenhuma opção encontrada." : "Nenhuma opção disponível."}
+              </span>
+            )}
           </div>
         </div>
       </details>

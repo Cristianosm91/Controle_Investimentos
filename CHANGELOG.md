@@ -6,6 +6,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+- Filtro de classe de ativo no Resumo, Operações, Proventos e Rentabilidade: sem seleção exibe todas as classes; marcar opções restringe os resultados e **Limpar filtro** restaura todas.
+
 ## [1.8.1] - 2026-11-29
 
 ### Alterado

@@ -250,10 +250,10 @@ export function Rentabilidade() {
             aoMudar={setMercados}
           />
           <FiltroMultisselecao
-            rotulo="Classes"
-            resumoTodos="Todas as classes"
-            resumoNenhum="Nenhuma classe"
+            rotulo="Classe de ativo"
+            resumoTodos="Todas"
             resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
+            selecaoVaziaExibeTodos
             opcoes={opcoesDeClasse}
             selecionados={classes}
             aoMudar={setClasses}

@@ -92,10 +92,10 @@ export function Resumo() {
         <h1>Resumo</h1>
         <div className="acoes">
           <FiltroMultisselecao
-            rotulo="Classes"
-            resumoTodos="Todas as classes"
-            resumoNenhum="Nenhuma classe"
+            rotulo="Classe de ativo"
+            resumoTodos="Todas"
             resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
+            selecaoVaziaExibeTodos
             opcoes={opcoesClasses}
             selecionados={classesSelecionadas}
             aoMudar={setClassesSelecionadas}

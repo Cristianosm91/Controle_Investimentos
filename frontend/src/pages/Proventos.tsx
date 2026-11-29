@@ -83,10 +83,10 @@ export function Proventos() {
         aoMudar={setMercados}
       />
       <FiltroMultisselecao
-        rotulo="Classes"
-        resumoTodos="Todas as classes"
-        resumoNenhum="Nenhuma classe"
+        rotulo="Classe de ativo"
+        resumoTodos="Todas"
         resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
+        selecaoVaziaExibeTodos
         opcoes={opcoesDeClasse}
         selecionados={classesSelecionadas}
         aoMudar={setClassesSelecionadas}
