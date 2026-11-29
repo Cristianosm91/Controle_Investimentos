@@ -1,5 +1,6 @@
 """Composição das visões de rentabilidade (Resumo, Dashboard, matriz de proventos) para a API."""
 
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -23,7 +24,45 @@ class LinhaMensal:
     mes: r.Mes
     twr_acumulado: Decimal
     benchmark: r.Benchmark
+    retorno_simples: Decimal | None
+    tir_am: float | None
     acumulados: dict[str, Decimal | None]
+
+
+def _retornos_mensais(
+    dados: r.DadosRentabilidade, serie: list[r.Mes]
+) -> list[tuple[Decimal | None, float | None]]:
+    movimentos: dict[date, list[r.Movimento]] = defaultdict(list)
+    renda: dict[date, list[tuple[date, Decimal, bool]]] = defaultdict(list)
+    for movimento in dados.movimentos:
+        movimentos[r.fim_do_mes(movimento.data)].append(movimento)
+    for _, _, dia, valor in dados.proventos:
+        renda[r.fim_do_mes(dia)].append((dia, valor, False))
+    for _, _, dia, valor in dados.alugueis:
+        renda[r.fim_do_mes(dia)].append((dia, valor, True))
+
+    resultado = []
+    for i, mes in enumerate(serie):
+        inicio = r.fim_do_mes(mes.data.replace(day=1) - timedelta(days=1))
+        patrimonio_inicial = serie[i - 1].mercado if i else ZERO
+        movimentos_mes = movimentos.get(mes.data, [])
+        renda_mes = renda.get(mes.data, [])
+        conta = a.conta_periodo(
+            movimentos_mes,
+            renda_mes,
+            inicio,
+            mes.data,
+            patrimonio_inicial,
+            mes.mercado,
+        )
+        tir_aa = a.tir_periodo(
+            movimentos_mes,
+            [(dia, valor) for dia, valor, _ in renda_mes],
+            conta,
+            mes.data,
+        )
+        resultado.append((conta.retorno_simples, r.ao_mes(tir_aa)))
+    return resultado
 
 
 def _calcular(
@@ -45,16 +84,33 @@ def _calcular(
     return dados, serie, bench, ativo_ids
 
 
-def _janela(serie: list[r.Mes], bench: list[r.Benchmark], inicio: date | None, fim: date | None) -> list[LinhaMensal]:
+def _janela(
+    serie: list[r.Mes],
+    bench: list[r.Benchmark],
+    dados: r.DadosRentabilidade,
+    inicio: date | None,
+    fim: date | None,
+    calcular_metricas: bool = False,
+) -> list[LinhaMensal]:
     """Recorta a série e recalcula os acumulados a partir do início da janela."""
     pares = [
-        (m, b) for m, b in zip(serie, bench, strict=True) if (not inicio or m.data >= inicio) and (not fim or m.data <= fim)
+        (i, m, b)
+        for i, (m, b) in enumerate(zip(serie, bench, strict=True))
+        if (not inicio or m.data >= inicio) and (not fim or m.data <= fim)
     ]
-    twr_acc = r.acumular(m.twr for m, _ in pares)
-    acumulados = {nome: r.acumular(getattr(b, nome) for _, b in pares) for nome in _BENCHMARKS}
+    twr_acc = r.acumular(m.twr for _, m, _ in pares)
+    acumulados = {nome: r.acumular(getattr(b, nome) for _, _, b in pares) for nome in _BENCHMARKS}
+    retornos = _retornos_mensais(dados, serie) if calcular_metricas else []
     return [
-        LinhaMensal(m, twr_acc[i] or ZERO, b, {nome: acumulados[nome][i] for nome in _BENCHMARKS})
-        for i, (m, b) in enumerate(pares)
+        LinhaMensal(
+            m,
+            twr_acc[i] or ZERO,
+            b,
+            retornos[indice][0] if calcular_metricas else None,
+            retornos[indice][1] if calcular_metricas else None,
+            {nome: acumulados[nome][i] for nome in _BENCHMARKS},
+        )
+        for i, (indice, m, b) in enumerate(pares)
     ]
 
 
@@ -62,8 +118,8 @@ def mensal(
     sessao: Session, investidor_ids: Sequence[int] | None, inicio: date | None, fim: date | None,
     classe: str | None = None, mercados: str | None = None, classes: str | None = None, ativos: str | None = None,
 ) -> list[LinhaMensal]:
-    _, serie, bench, _ = _calcular(sessao, investidor_ids, date.today(), classe, mercados, classes, ativos)
-    return _janela(serie, bench, inicio, fim)
+    dados, serie, bench, _ = _calcular(sessao, investidor_ids, date.today(), classe, mercados, classes, ativos)
+    return _janela(serie, bench, dados, inicio, fim, calcular_metricas=True)
 
 
 @dataclass
@@ -107,7 +163,7 @@ def resumo(
     um_ano = r.fim_do_mes(fim_mes_atual.replace(day=1) - timedelta(days=330))
     janelas = []
     for nome, inicio in (("Mês", fim_mes_atual), ("Ano", inicio_ano), ("12 meses", um_ano), ("Desde o início", serie[0].data)):
-        linhas = _janela(serie, bench, inicio, None)
+        linhas = _janela(serie, bench, dados, inicio, None)
         if not linhas:
             continue
         ultimo = linhas[-1]

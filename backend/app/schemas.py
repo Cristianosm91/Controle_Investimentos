@@ -1391,6 +1391,8 @@ class MesRentabilidadeOut(BaseModel):
     lucro: Num
     twr: Num
     twr_acumulado: Num
+    retorno_simples: Num | None
+    tir_am: Num | None
     sem_cotacao: int
     ibov: Num | None
     ifix: Num | None
