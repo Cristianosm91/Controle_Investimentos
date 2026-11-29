@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api";
 import { Alertas } from "./Alertas";
@@ -37,6 +37,7 @@ export function Layout() {
 }
 
 const MOBILE = "(max-width: 720px)";
+type Tema = "claro" | "escuro";
 
 function tituloDaPagina(caminho: string): string {
   if (caminho === "/configuracoes") return "Configurações";
@@ -54,6 +55,9 @@ function Estrutura() {
     () => localStorage.getItem("investhub:menu-recolhido") === "true",
   );
   const [drawerAberto, setDrawerAberto] = useState(false);
+  const [tema, setTema] = useState<Tema>(() =>
+    document.documentElement.dataset.tema === "escuro" ? "escuro" : "claro",
+  );
   const { data: saude } = useQuery({
     queryKey: ["saude"],
     queryFn: () => api.get<{ versao: string }>("/saude"),
@@ -63,6 +67,11 @@ function Estrutura() {
   useEffect(() => {
     localStorage.setItem("investhub:menu-recolhido", String(menuRecolhido));
   }, [menuRecolhido]);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.tema = tema;
+    localStorage.setItem("investhub:tema", tema);
+  }, [tema]);
 
   // Título da aba por rota e foco no conteúdo após navegar (leitor de tela anuncia a nova página).
   useEffect(() => {
@@ -188,6 +197,17 @@ function Estrutura() {
           </button>
           <BotoesExportar alvo={conteudo} />
           <Alertas />
+          <button
+            className="tema-controle secundario"
+            type="button"
+            aria-label={`Ativar tema ${tema === "escuro" ? "claro" : "escuro"}`}
+            aria-pressed={tema === "escuro"}
+            title={`Ativar tema ${tema === "escuro" ? "claro" : "escuro"}`}
+            onClick={() => setTema((atual) => atual === "escuro" ? "claro" : "escuro")}
+          >
+            <Icone nome={tema === "escuro" ? "sun" : "moon"} size={17} aria-hidden="true" />
+            <span className="tema-controle-rotulo">Tema {tema === "escuro" ? "claro" : "escuro"}</span>
+          </button>
           <SeletorInvestidor />
         </header>
         <main className="conteudo" id="conteudo" tabIndex={-1} ref={conteudo}>

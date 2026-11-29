@@ -19,6 +19,22 @@ const PASTA_E2E = path.dirname(fileURLToPath(import.meta.url));
 const PYTHON = process.env.E2E_PYTHON ?? path.resolve(PASTA_E2E, "..", "..", ".venv", "Scripts", "python.exe");
 
 test.describe("Fluxos críticos", () => {
+  test("tema escuro alterna e mantém a preferência após recarregar", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
+    await expect(page.getByRole("button", { name: "Ativar tema claro" })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim()))
+      .toBe("#0b1120");
+    expect(await page.evaluate(() => localStorage.getItem("investhub:tema"))).toBe("escuro");
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
+    await page.getByRole("button", { name: "Ativar tema claro" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
+  });
+
   test("Metas alinha data-alvo e aporte mensal com rentabilidade real", async ({ page }) => {
     await page.goto("/metas");
     await page.getByRole("button", { name: "+ Nova meta" }).click();
