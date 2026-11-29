@@ -263,7 +263,7 @@ def consolidar(posicoes: Iterable[Posicao]) -> dict[int, Posicao]:
         c.custo += p.custo
         c.lucro_realizado += p.lucro_realizado
         c.lucro_daytrade += p.lucro_daytrade
-        if p.aberta and p.data_inicio and (c.data_inicio is None or p.data_inicio < c.data_inicio):
+        if p.data_inicio and (c.data_inicio is None or p.data_inicio < c.data_inicio):
             c.data_inicio = p.data_inicio
         if p.data_fim and (c.data_fim is None or p.data_fim > c.data_fim):
             c.data_fim = p.data_fim

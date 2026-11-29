@@ -46,6 +46,7 @@ test("portfólio mostra a conta do preço médio, a calculadora passo a passo e 
   await visoes.getByRole("button", { name: /^Encerradas/ }).click();
   await expect(page.getByRole("columnheader", { name: "Classe" })).toHaveAttribute("aria-sort", "ascending");
   const linhaEncerrada = page.getByRole("row").filter({ hasText: encerrado.ticker });
+  await expect(linhaEncerrada).toContainText("02/01/2025");
   await expect(linhaEncerrada).toContainText("03/03/2025");
   await expect(linhaEncerrada.getByRole("button", { name: "Resultado total R$ 50,00 (ver a conta)" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: aberto.ticker })).toHaveCount(0);
