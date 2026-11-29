@@ -302,10 +302,10 @@ export function ListaPaginada<T>({
           )}
           {classesSelecionadas !== undefined && aoMudarClasses && (
             <FiltroMultisselecao
-              rotulo="Classes"
-              resumoTodos="Todas as classes"
-              resumoNenhum="Nenhuma classe"
+              rotulo="Classe de ativo"
+              resumoTodos="Todas"
               resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
+              selecaoVaziaExibeTodos
               opcoes={opcoesClasses ?? []}
               selecionados={classesSelecionadas}
               aoMudar={aoMudarClasses}
