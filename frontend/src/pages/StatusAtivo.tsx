@@ -5,9 +5,10 @@ import { AjudaIndicador } from "../components/AjudaIndicador";
 import { CabecalhoAjuda } from "../components/AjudaTabela";
 import { classeSinal, data, moeda, numero, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
-import type { Ativo, Book, Carteira, StatusAtivo as StatusAtivoTipo } from "../tipos";
+import type { Ativo, Book, Carteira, Posicao, StatusAtivo as StatusAtivoTipo } from "../tipos";
 
 type Escopo = "ativo" | "carteira" | "book";
+type FiltroResultado = "todos" | "lucro" | "prejuizo";
 const LIMITE = 50;
 
 function Sinal({ valor, children }: { valor: number | null; children: React.ReactNode }) {
@@ -20,19 +21,54 @@ export function StatusAtivo() {
   const [escopo, setEscopo] = useState<Escopo>("ativo");
   const [escopoId, setEscopoId] = useState("");
   const [deslocamento, setDeslocamento] = useState(0);
+  const [filtroResultado, setFiltroResultado] = useState<FiltroResultado>("todos");
   const ativos = useQuery({ queryKey: ["ativos"], queryFn: () => api.get<Ativo[]>("/ativos") });
   const carteiras = useQuery({ queryKey: ["carteiras"], queryFn: () => api.get<Carteira[]>("/carteiras") });
   const books = useQuery({ queryKey: ["books"], queryFn: () => api.get<Book[]>("/books") });
+  const posicoes = useQuery({
+    queryKey: ["status-ativo-posicoes", filtro],
+    queryFn: () =>
+      api.get<Posicao[]>(
+        `/posicoes${query({ investidores: filtro, agrupar: "ativo", somente_abertas: false })}`,
+      ),
+    enabled: escopo === "ativo",
+  });
+  const resultadoPorAtivo = useMemo(
+    () =>
+      new Map(
+        (posicoes.data ?? []).map((posicao) => [
+          posicao.ativo_id,
+          posicao.lucro_aberto === null
+            ? null
+            : posicao.lucro_aberto + posicao.lucro_realizado + posicao.lucro_daytrade + posicao.proventos + posicao.aluguel,
+        ]),
+      ),
+    [posicoes.data],
+  );
 
   const opcoes = useMemo(() => {
-    if (escopo === "ativo") return (ativos.data ?? []).map((item) => ({ id: item.id, nome: item.ticker }));
+    if (escopo === "ativo")
+      return (ativos.data ?? [])
+        .filter((item) => {
+          if (filtroResultado === "todos") return true;
+          const resultado = resultadoPorAtivo.get(item.id);
+          return resultado !== undefined && resultado !== null && (filtroResultado === "lucro" ? resultado > 0 : resultado < 0);
+        })
+        .map((item) => ({ id: item.id, nome: item.ticker }));
     if (escopo === "carteira")
       return (carteiras.data ?? []).map((item) => ({ id: item.id, nome: item.nome }));
     return (books.data ?? []).map((item) => ({ id: item.id, nome: item.nome }));
-  }, [ativos.data, books.data, carteiras.data, escopo]);
+  }, [ativos.data, books.data, carteiras.data, escopo, filtroResultado, resultadoPorAtivo]);
 
   useEffect(() => {
-    if (opcoes.length && !opcoes.some((item) => String(item.id) === escopoId)) {
+    if (!opcoes.length) {
+      if (escopoId) {
+        setEscopoId("");
+        setDeslocamento(0);
+      }
+      return;
+    }
+    if (!opcoes.some((item) => String(item.id) === escopoId)) {
       setEscopoId(String(opcoes[0].id));
       setDeslocamento(0);
     }
@@ -52,7 +88,7 @@ export function StatusAtivo() {
       ),
     enabled: Boolean(escopoId),
   });
-  const erro = ativos.error ?? carteiras.error ?? books.error ?? status.error;
+  const erro = ativos.error ?? carteiras.error ?? books.error ?? (escopo === "ativo" ? posicoes.error : null) ?? status.error;
   const totalPaginas = Math.ceil((status.data?.total_eventos ?? 0) / LIMITE);
   const paginaAtual = Math.floor(deslocamento / LIMITE) + 1;
 
@@ -99,6 +135,22 @@ export function StatusAtivo() {
             ))}
           </select>
         </label>
+        {escopo === "ativo" && (
+          <div className="status-filtro-resultado">
+            <label>
+              Resultado
+              <select value={filtroResultado} onChange={(evento) => setFiltroResultado(evento.target.value as FiltroResultado)}>
+                <option value="todos">Todos</option>
+                <option value="lucro">No lucro</option>
+                <option value="prejuizo">No prejuízo</option>
+              </select>
+            </label>
+            <AjudaIndicador
+              titulo="Resultado total do ativo"
+              texto="Soma lucro aberto (valor de mercado menos capital investido), resultados de swing trade e day trade, proventos líquidos e aluguel recebido. Ativos com posição aberta sem cotação disponível só aparecem em Todos."
+            />
+          </div>
+        )}
         {status.data && <span className="sutil">{status.data.ativos} ativo(s) no escopo</span>}
       </div>
 

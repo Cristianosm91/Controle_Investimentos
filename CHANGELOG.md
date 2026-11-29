@@ -23,6 +23,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Proventos: mantém a matriz atual e acrescenta tabelas por classe/ano e mercado/ano, com colunas mensais e total para todos os anos disponíveis.
 - Metas: alinha verticalmente os campos de data-alvo, aporte mensal e rentabilidade real no formulário.
 - Radar: separa em linhas distintas a explicação das métricas de longo prazo e o link para Atualizações.
+- Status do ativo: permite filtrar ativos no lucro ou prejuízo pelo resultado total, incluindo resultado aberto, trades, proventos e aluguel.
 
 ## [1.7.1] - 2026-11-28
 

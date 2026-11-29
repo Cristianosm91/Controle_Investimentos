@@ -1530,6 +1530,18 @@ span.texto-limitado {
   font-size: 0.85rem;
 }
 
+.status-filtro-resultado {
+  display: flex;
+  flex: 0 1 270px;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.status-filtros .status-filtro-resultado label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .status-distribuicao {
   max-width: 480px;
 }
