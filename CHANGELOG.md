@@ -6,8 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.8.0] - 2026-11-29
+
 ### Adicionado
 - Resumo: opção de visualizar a evolução do patrimônio em linhas ou barras.
+- Aparência: permite alternar entre temas claro e escuro, salvando a preferência no navegador.
 
 ### Alterado
 - Qualidade das cotações movida para Configurações → Dados → Qualidade dos dados.
@@ -25,7 +28,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Radar: separa em linhas distintas a explicação das métricas de longo prazo e o link para Atualizações.
 - Status do ativo: permite filtrar ativos no lucro ou prejuízo pelo resultado total, incluindo resultado aberto, trades, proventos e aluguel.
 - Seletores de opções: permitem digitar para filtrar resultados e confirmar a escolha com teclado ou mouse.
-- Aparência: permite alternar entre temas claro e escuro, salvando a preferência no navegador.
 
 ## [1.7.1] - 2026-11-28
 
@@ -253,7 +255,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.1...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.6.0...v1.6.1
