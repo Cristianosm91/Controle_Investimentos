@@ -544,6 +544,71 @@ button.seletor-botao:not(:disabled):hover {
   flex-wrap: wrap;
 }
 
+.resumo-cotacoes {
+  color: var(--sutil);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.resumo-filtros {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.resumo-periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--sutil);
+  font-size: 0.85rem;
+}
+
+.resumo-periodo .seletor-pesquisavel-conteiner {
+  min-width: 13rem;
+}
+
+.resumo-primeiro-nivel {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.resumo-rentabilidade,
+.resumo-renda-passiva {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.resumo-renda-passiva {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.evolucao-grafico-toggle {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.evolucao-grafico-toggle button {
+  border-color: var(--borda);
+  background: var(--painel);
+  color: var(--texto);
+}
+
+.evolucao-grafico-toggle button.ativo {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria);
+}
+
+.evolucao-grafico-toggle button:not(:disabled):hover,
+.evolucao-grafico-toggle button.ativo:not(:disabled):hover {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria);
+}
+
 .check {
   display: flex;
   gap: 0.4rem;
@@ -895,6 +960,12 @@ button.aba.ativa:not(:disabled):hover {
 }
 
 @media (max-width: 720px) {
+  .resumo-primeiro-nivel,
+  .resumo-rentabilidade,
+  .resumo-renda-passiva {
+    grid-template-columns: 1fr;
+  }
+
   .abas-controles {
     align-items: stretch;
   }
