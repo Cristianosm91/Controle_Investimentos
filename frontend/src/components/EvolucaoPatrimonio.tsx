@@ -1,4 +1,3 @@
-import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useState } from "react";
 import { classeSinal, moeda, moedaCompacta, percentual } from "../formato";
 import type { MesRentabilidade } from "../tipos";
@@ -7,26 +6,23 @@ import { AjudaIndicador } from "./AjudaIndicador";
 import { useAnalise, type FiltrosAnalise } from "./EntenderRentabilidade";
 import { GraficoBarrasEmpilhadas, GraficoLinhas } from "./Graficos";
 
-const ano = (iso: string) => iso.slice(0, 4);
-
 /** Patrimônio mês a mês (ou ano a ano) em barras: valor investido + ganho de capital, com o resumo do período ao lado. */
 export function EvolucaoPatrimonio({
   meses,
   investidores,
   filtros,
+  periodo,
 }: {
   meses: MesRentabilidade[];
   investidores: string | undefined;
   filtros: FiltrosAnalise;
+  periodo: Periodo;
 }) {
-  const [periodo, setPeriodo] = useState<Periodo>("12m");
-  const [anual, setAnual] = useState(false);
   const [visualizacao, setVisualizacao] = useState<"barras" | "linhas">("barras");
   const { inicio } = intervaloPeriodo(periodo);
   const recorte = inicio ? meses.filter((mes) => mes.data >= `${inicio.slice(0, 7)}-01`) : meses;
   const { data: analise } = useAnalise(investidores, filtros, inicio, recorte.length > 0);
-  // No modo anual, cada barra é o último mês disponível de cada ano.
-  const barras = anual ? recorte.filter((m, i) => i === recorte.length - 1 || ano(recorte[i + 1].data) !== ano(m.data)) : recorte;
+  const barras = recorte;
   const rotuloPeriodo = periodo === "ano"
     ? "no ano"
     : periodo === "tudo"
@@ -46,29 +42,23 @@ export function EvolucaoPatrimonio({
           />
         </h3>
         <div className="acoes">
-          <label>
-            Visualização
-            <SeletorPesquisavel value={visualizacao} onChange={(e) => setVisualizacao(e.target.value as "barras" | "linhas")}>
-              <option value="barras">Barras</option>
-              <option value="linhas">Linhas</option>
-            </SeletorPesquisavel>
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={anual} onChange={(e) => setAnual(e.target.checked)} />
-            Agrupar por ano
-          </label>
-          <div className="abas sem-borda" role="group" aria-label="Período da evolução do patrimônio">
-            {PERIODOS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={p.id === periodo ? "aba ativa" : "aba"}
-                aria-pressed={p.id === periodo}
-                onClick={() => setPeriodo(p.id)}
-              >
-                {p.rotulo}
-              </button>
-            ))}
+          <div className="evolucao-grafico-toggle" role="group" aria-label="Tipo de gráfico">
+            <button
+              type="button"
+              className={visualizacao === "barras" ? "ativo" : ""}
+              aria-pressed={visualizacao === "barras"}
+              onClick={() => setVisualizacao("barras")}
+            >
+              Barras
+            </button>
+            <button
+              type="button"
+              className={visualizacao === "linhas" ? "ativo" : ""}
+              aria-pressed={visualizacao === "linhas"}
+              onClick={() => setVisualizacao("linhas")}
+            >
+              Linhas
+            </button>
           </div>
         </div>
       </div>
@@ -130,7 +120,7 @@ export function EvolucaoPatrimonio({
             investido={barras.map((m) => m.investido)}
             mercado={barras.map((m) => m.mercado)}
             formatar={moedaCompacta}
-            rotuloData={anual ? ano : undefined}
+            rotuloData={undefined}
           />
         ) : (
           <GraficoLinhas

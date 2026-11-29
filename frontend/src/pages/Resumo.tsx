@@ -15,6 +15,7 @@ import { valorFiltro } from "../filtrosAtivos";
 import { classeSinal, data, moeda, moedaCompacta, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
 import { BENCHMARKS, NOMES_BENCHMARK } from "../referencias";
+import { PERIODOS, type Periodo } from "../periodos";
 import type { MesRentabilidade, Posicao, Resumo as TResumo } from "../tipos";
 
 function Pct({ v }: { v: number | null | undefined }) {
@@ -36,6 +37,7 @@ export function Resumo() {
   const { filtro, investidores } = useInvestidor();
   const { data: ativos = [] } = useAtivos();
   const [classesSelecionadas, setClassesSelecionadas] = useState<string[] | null>(null);
+  const [periodo, setPeriodo] = useState<Periodo>("tudo");
   const [baseRetorno, setBaseRetorno] = useState<BaseRetorno>(lerBaseRetorno);
   const [entender, setEntender] = useState(false);
   const opcoesClasses = [...new Set(ativos.map((ativo) => ativo.classe))].sort()
@@ -90,18 +92,26 @@ export function Resumo() {
     <section>
       <div className="titulo-linha">
         <h1>Resumo</h1>
-        <div className="acoes">
-          <FiltroMultisselecao
-            rotulo="Classe de ativo"
-            resumoTodos="Todas"
-            resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
-            selecaoVaziaExibeTodos
-            opcoes={opcoesClasses}
-            selecionados={classesSelecionadas}
-            aoMudar={setClassesSelecionadas}
-          />
-          {r?.data_referencia && <span className="sutil">Cotações até {data(r.data_referencia)}</span>}
-        </div>
+        {r?.data_referencia && <span className="resumo-cotacoes">Cotações até {data(r.data_referencia)}</span>}
+      </div>
+      <div className="resumo-filtros">
+        <FiltroMultisselecao
+          rotulo="Classe de ativo"
+          resumoTodos="Todas"
+          resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
+          selecaoVaziaExibeTodos
+          opcoes={opcoesClasses}
+          selecionados={classesSelecionadas}
+          aoMudar={setClassesSelecionadas}
+        />
+        <label className="resumo-periodo">
+          <span>Período</span>
+          <SeletorPesquisavel value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
+            {PERIODOS.map((opcao) => (
+              <option key={opcao.id} value={opcao.id}>{opcao.rotulo}</option>
+            ))}
+          </SeletorPesquisavel>
+        </label>
       </div>
       {(resumo.error ?? mensal.error) && <div className="erro">{((resumo.error ?? mensal.error) as Error).message}</div>}
       {resumo.isLoading && <p>Carregando…</p>}
@@ -127,11 +137,11 @@ export function Resumo() {
 
       {r && (
         <>
-          <div className="cards">
+          <div className="cards resumo-primeiro-nivel">
             <div className="card">
               <span>Patrimônio <AjudaIndicador titulo="Patrimônio" texto="Valor de mercado da carteira no último mês da série. O investido abaixo corresponde ao capital calculado para os filtros selecionados." /></span>
               <strong>{moeda(r.patrimonio)}</strong>
-              <small className="sutil">Investido {moeda(r.investido)}</small>
+              <small className="sutil">Investido {moeda(r.investido)} · aberto</small>
             </div>
             <div className="card">
               <span>Lucro aberto <AjudaIndicador titulo="Lucro aberto" texto={`Patrimônio menos o valor investido: ${moeda(r.patrimonio)} − ${moeda(r.investido)} = ${moeda(r.lucro_aberto)}. O percentual divide o lucro aberto pelo investido: ${moeda(r.lucro_aberto)} ÷ ${moeda(r.investido)} = ${percentual(r.investido ? r.lucro_aberto / r.investido : null)}.`} /></span>
@@ -143,6 +153,20 @@ export function Resumo() {
               <strong className={classeSinal(lucroTotal)}>{moeda(lucroTotal)}</strong>
               <small className="sutil">aberto + realizado + proventos + aluguel BTC</small>
             </div>
+          </div>
+          {entender && (
+            <ModalEntender
+              titulo="Entender as rentabilidades (desde o início)"
+              investidores={filtro}
+              filtros={{ classes }}
+              aoFechar={() => setEntender(false)}
+            />
+          )}
+
+          {meses.length > 0 && <EvolucaoPatrimonio meses={meses} investidores={filtro} filtros={{ classes }} periodo={periodo} />}
+
+          <h2>Rentabilidade</h2>
+          <div className="cards resumo-rentabilidade">
             <div className="card">
               <span>
                 Retorno simples{" "}
@@ -189,25 +213,7 @@ export function Resumo() {
                 </button>
               </small>
             </div>
-            <div className="card">
-              <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
-              <strong className={classeSinal(r.aluguel_total)}>{moeda(r.aluguel_total)}</strong>
-              <small className="sutil">resultado líquido já incluído no lucro total</small>
-            </div>
-            <div className="card">
-              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
-              <strong>{moeda(r.proventos_12m)}</strong>
-              <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
-            </div>
           </div>
-          {entender && (
-            <ModalEntender
-              titulo="Entender as rentabilidades (desde o início)"
-              investidores={filtro}
-              filtros={{ classes }}
-              aoFechar={() => setEntender(false)}
-            />
-          )}
 
           <div className="paineis">
             <div className="painel">
@@ -270,10 +276,22 @@ export function Resumo() {
               />
             </div>
           </div>
+
+          <h2>Renda passiva</h2>
+          <div className="cards resumo-renda-passiva">
+            <div className="card">
+              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
+              <strong>{moeda(r.proventos_12m)}</strong>
+              <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
+            </div>
+            <div className="card">
+              <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
+              <strong className={classeSinal(r.aluguel_total)}>{moeda(r.aluguel_total)}</strong>
+              <small className="sutil">líquido; já incluído no lucro total</small>
+            </div>
+          </div>
         </>
       )}
-
-      {meses.length > 0 && <EvolucaoPatrimonio meses={meses} investidores={filtro} filtros={{ classes }} />}
 
       {destaques.length > 0 && (
         <div className="paineis">
