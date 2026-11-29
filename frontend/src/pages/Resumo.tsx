@@ -15,7 +15,7 @@ import { valorFiltro } from "../filtrosAtivos";
 import { classeSinal, data, moeda, moedaCompacta, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
 import { BENCHMARKS, NOMES_BENCHMARK } from "../referencias";
-import { PERIODOS, type Periodo } from "../periodos";
+import type { Periodo } from "../periodos";
 import type { MesRentabilidade, Posicao, Resumo as TResumo } from "../tipos";
 
 function Pct({ v }: { v: number | null | undefined }) {
@@ -104,19 +104,6 @@ export function Resumo() {
           selecionados={classesSelecionadas}
           aoMudar={setClassesSelecionadas}
         />
-        <div className="resumo-periodo abas sem-borda" role="group" aria-label="Período">
-          {PERIODOS.map((opcao) => (
-            <button
-              key={opcao.id}
-              type="button"
-              className={opcao.id === periodo ? "aba ativa" : "aba"}
-              aria-pressed={opcao.id === periodo}
-              onClick={() => setPeriodo(opcao.id)}
-            >
-              {opcao.rotulo}
-            </button>
-          ))}
-        </div>
       </div>
       {(resumo.error ?? mensal.error) && <div className="erro">{((resumo.error ?? mensal.error) as Error).message}</div>}
       {resumo.isLoading && <p>Carregando…</p>}
@@ -168,7 +155,15 @@ export function Resumo() {
             />
           )}
 
-          {meses.length > 0 && <EvolucaoPatrimonio meses={meses} investidores={filtro} filtros={{ classes }} periodo={periodo} />}
+          {meses.length > 0 && (
+            <EvolucaoPatrimonio
+              meses={meses}
+              investidores={filtro}
+              filtros={{ classes }}
+              periodo={periodo}
+              aoMudarPeriodo={setPeriodo}
+            />
+          )}
 
           <h2>Rentabilidade</h2>
           <div className="cards resumo-rentabilidade">
@@ -201,14 +196,6 @@ export function Resumo() {
               </small>
             </div>
             <div className="card">
-              <span>TWR desde o início <AjudaIndicador titulo="TWR desde o início" texto="Rentabilidade como a cota de um fundo: encadeia o retorno de cada mês e ignora o efeito de quando e quanto você aportou. É a medida para comparar com CDI e Ibovespa." /></span>
-              <strong className={classeSinal(desdeInicio?.twr)}>{percentual(desdeInicio?.twr)}</strong>
-              <small className="sutil">
-                {analise.data?.twr_aa != null ? `${percentual(analise.data.twr_aa)} a.a. · ` : ""}CDI {percentual(desdeInicio?.cdi)} ·{" "}
-                <button type="button" className="link" onClick={() => setEntender(true)}>Entender TWR</button>
-              </small>
-            </div>
-            <div className="card">
               <span>TIR <AjudaIndicador titulo="TIR" texto="Taxa interna de retorno anualizada calculada a partir das datas e valores das movimentações, rendimentos e patrimônio atual. A taxa mensal equivalente aparece abaixo." /></span>
               <strong className={classeSinal(r.tir_aa)}>{percentual(r.tir_aa)} a.a.</strong>
               <small className="sutil">
@@ -218,13 +205,20 @@ export function Resumo() {
                 </button>
               </small>
             </div>
+            <div className="card">
+              <span>TWR desde o início <AjudaIndicador titulo="TWR desde o início" texto="Rentabilidade como a cota de um fundo: encadeia o retorno de cada mês e ignora o efeito de quando e quanto você aportou. É a medida para comparar com CDI e Ibovespa." /></span>
+              <strong className={classeSinal(desdeInicio?.twr)}>{percentual(desdeInicio?.twr)}</strong>
+              <small className="sutil">
+                {analise.data?.twr_aa != null ? `${percentual(analise.data.twr_aa)} a.a. · ` : ""}CDI {percentual(desdeInicio?.cdi)} ·{" "}
+                <button type="button" className="link" onClick={() => setEntender(true)}>Entender TWR</button>
+              </small>
+            </div>
           </div>
 
-          <div className="paineis">
-            <div className="painel">
-              <h3>Rentabilidade (TWR) × referências <AjudaIndicador titulo="Rentabilidade (TWR) e referências" texto="A TWR acumula os retornos da carteira no período, separando o efeito de aportes e retiradas. A coluna real desconta o IPCA; as demais mostram as referências correspondentes." /></h3>
-              <div className="tabela-container">
-                <table className="tabela">
+          <div className="painel resumo-rentabilidade-painel">
+            <h3>Rentabilidade (TWR) × referências <AjudaIndicador titulo="Rentabilidade (TWR) e referências" texto="A TWR acumula os retornos da carteira no período, separando o efeito de aportes e retiradas. A coluna real desconta o IPCA; as demais mostram as referências correspondentes." /></h3>
+            <div className="tabela-container">
+              <table className="tabela">
                   <thead>
                     <tr>
                       <th>Período</th>
@@ -262,13 +256,27 @@ export function Resumo() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
-              <p className="sutil">
-                <Link to="/dashboard">Ver rentabilidade detalhada →</Link>
-              </p>
+              </table>
             </div>
+            <p className="sutil">
+              <Link to="/dashboard">Ver rentabilidade detalhada →</Link>
+            </p>
+          </div>
 
+          <h2>Renda passiva</h2>
+          <div className="resumo-renda-passiva-layout">
+            <div className="cards resumo-renda-passiva">
+              <div className="card">
+                <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
+                <strong>{moeda(r.proventos_12m)}</strong>
+                <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
+              </div>
+              <div className="card">
+                <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
+                <strong className={classeSinal(r.aluguel_total)}>{moeda(r.aluguel_total)}</strong>
+                <small className="sutil">líquido; já incluído no lucro total</small>
+              </div>
+            </div>
             <div className="painel">
               <h3>Proventos dos últimos 12 meses <AjudaIndicador titulo="Proventos dos últimos 12 meses" texto="Cada barra mostra os proventos líquidos registrados no respectivo mês da série, para os filtros selecionados." /></h3>
               <GraficoBarras
@@ -279,20 +287,6 @@ export function Resumo() {
                 titulo="Proventos dos últimos 12 meses"
                 rotuloValor="Proventos"
               />
-            </div>
-          </div>
-
-          <h2>Renda passiva</h2>
-          <div className="cards resumo-renda-passiva">
-            <div className="card">
-              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
-              <strong>{moeda(r.proventos_12m)}</strong>
-              <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
-            </div>
-            <div className="card">
-              <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
-              <strong className={classeSinal(r.aluguel_total)}>{moeda(r.aluguel_total)}</strong>
-              <small className="sutil">líquido; já incluído no lucro total</small>
             </div>
           </div>
         </>

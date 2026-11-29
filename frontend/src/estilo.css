@@ -579,6 +579,31 @@ button.seletor-botao:not(:disabled):hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.resumo-renda-passiva-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  gap: 0.8rem;
+  align-items: stretch;
+  margin-bottom: 1rem;
+}
+
+.resumo-renda-passiva-layout .resumo-renda-passiva {
+  grid-template-columns: 1fr;
+  margin-bottom: 0;
+}
+
+.resumo-renda-passiva-layout > .painel {
+  margin-bottom: 0;
+}
+
+.evolucao-periodo {
+  margin-right: 0.3rem;
+}
+
+.resumo-rentabilidade-painel {
+  margin-bottom: 1rem;
+}
+
 .evolucao-grafico-toggle {
   display: flex;
   gap: 0.3rem;
@@ -957,6 +982,10 @@ button.aba.ativa:not(:disabled):hover {
   .resumo-primeiro-nivel,
   .resumo-rentabilidade,
   .resumo-renda-passiva {
+    grid-template-columns: 1fr;
+  }
+
+  .resumo-renda-passiva-layout {
     grid-template-columns: 1fr;
   }
 
