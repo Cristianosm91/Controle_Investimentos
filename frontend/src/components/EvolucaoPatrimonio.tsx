@@ -1,18 +1,10 @@
 import { useState } from "react";
 import { classeSinal, moeda, moedaCompacta, percentual } from "../formato";
 import type { MesRentabilidade } from "../tipos";
+import { intervaloPeriodo, PERIODOS, type Periodo } from "../periodos";
 import { AjudaIndicador } from "./AjudaIndicador";
 import { useAnalise, type FiltrosAnalise } from "./EntenderRentabilidade";
 import { GraficoBarrasEmpilhadas, GraficoLinhas } from "./Graficos";
-
-const PERIODOS = [
-  { id: 6, rotulo: "6 meses" },
-  { id: 12, rotulo: "12 meses" },
-  { id: 24, rotulo: "2 anos" },
-  { id: 36, rotulo: "3 anos" },
-  { id: 60, rotulo: "5 anos" },
-  { id: 0, rotulo: "Desde o início" },
-] as const;
 
 const ano = (iso: string) => iso.slice(0, 4);
 
@@ -26,15 +18,19 @@ export function EvolucaoPatrimonio({
   investidores: string | undefined;
   filtros: FiltrosAnalise;
 }) {
-  const [periodo, setPeriodo] = useState<number>(12);
+  const [periodo, setPeriodo] = useState<Periodo>("12m");
   const [anual, setAnual] = useState(false);
   const [visualizacao, setVisualizacao] = useState<"barras" | "linhas">("barras");
-  const recorte = periodo && meses.length > periodo ? meses.slice(-periodo) : meses;
-  const inicio = recorte.length ? `${recorte[0].data.slice(0, 7)}-01` : undefined;
-  const { data: analise } = useAnalise(investidores, filtros, periodo ? inicio : undefined, recorte.length > 0);
+  const { inicio } = intervaloPeriodo(periodo);
+  const recorte = inicio ? meses.filter((mes) => mes.data >= `${inicio.slice(0, 7)}-01`) : meses;
+  const { data: analise } = useAnalise(investidores, filtros, inicio, recorte.length > 0);
   // No modo anual, cada barra é o último mês disponível de cada ano.
   const barras = anual ? recorte.filter((m, i) => i === recorte.length - 1 || ano(recorte[i + 1].data) !== ano(m.data)) : recorte;
-  const rotuloPeriodo = periodo ? `em ${PERIODOS.find((p) => p.id === periodo)?.rotulo ?? ""}` : "desde o início";
+  const rotuloPeriodo = periodo === "ano"
+    ? "no ano"
+    : periodo === "tudo"
+      ? "desde o início"
+      : `em ${PERIODOS.find((p) => p.id === periodo)?.rotulo ?? ""}`;
   const c = analise?.conta;
   const vendas = c ? c.vendas + c.amortizacoes : 0;
 
@@ -58,7 +54,7 @@ export function EvolucaoPatrimonio({
           </label>
           <label className="check">
             <input type="checkbox" checked={anual} onChange={(e) => setAnual(e.target.checked)} />
-            Anual
+            Agrupar por ano
           </label>
           <div className="abas sem-borda" role="group" aria-label="Período da evolução do patrimônio">
             {PERIODOS.map((p) => (

@@ -10,18 +10,11 @@ import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
 import { classeSinal, mesAno, MESES, moeda, moedaCompacta, percentual } from "../formato";
 import { filtrarAtivos, opcoesAtivos, opcoesClasses, OPCOES_MERCADO, valorFiltro } from "../filtrosAtivos";
 import { useInvestidor } from "../InvestidorContext";
+import { intervaloPeriodo, PERIODOS, type Periodo } from "../periodos";
 import { BENCHMARKS, CORES_BENCHMARK, NOMES_BENCHMARK } from "../referencias";
 import type { Benchmark, MesRentabilidade, Tarefa } from "../tipos";
 
 const CARGA_HISTORICA = ["cotahist_historico", "historico_complementar"];
-
-const PERIODOS = [
-  { id: "12m", rotulo: "12 meses" },
-  { id: "ano", rotulo: "Ano atual" },
-  { id: "36m", rotulo: "36 meses" },
-  { id: "tudo", rotulo: "Desde o início" },
-] as const;
-type Periodo = (typeof PERIODOS)[number]["id"];
 
 const METRICAS_GRAFICO = [
   { id: "twr", rotulo: "TWR acumulado" },
@@ -40,15 +33,6 @@ const ROTULOS_METRICA: Record<MetricaRentabilidade, string> = {
   retorno_simples: "Retorno simples",
   tir_am: "TIR mensal equivalente",
 };
-
-function inicioDoPeriodo(p: Periodo): string | undefined {
-  const hoje = new Date();
-  if (p === "tudo") return undefined;
-  if (p === "ano") return `${hoje.getFullYear()}-01-01`;
-  const meses = p === "12m" ? 11 : 35;
-  const d = new Date(hoje.getFullYear(), hoje.getMonth() - meses, 1);
-  return d.toLocaleDateString("sv-SE");
-}
 
 /** Acumula variações mensais (para o ano do mapa de calor). */
 const compor = (vs: (number | null)[]) =>
@@ -190,7 +174,7 @@ export function Rentabilidade() {
   const [verReal, setVerReal] = useState(false);
   const [metricaGrafico, setMetricaGrafico] = useState<MetricaRentabilidade>("twr");
   const [metricaMensal, setMetricaMensal] = useState<MetricaRentabilidade>("twr");
-  const inicio = inicioDoPeriodo(periodo);
+  const { inicio } = intervaloPeriodo(periodo);
   const ativosPorMercado = useMemo(() => filtrarAtivos(ativos, mercados, null), [ativos, mercados]);
   const opcoesDeClasse = useMemo(() => opcoesClasses(ativosPorMercado), [ativosPorMercado]);
   const ativosFiltrados = useMemo(() => filtrarAtivos(ativos, mercados, classes), [ativos, mercados, classes]);
