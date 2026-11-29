@@ -13,7 +13,7 @@ from ..models import Ativo, Provento
 from . import analise as a
 from . import rentabilidade as r
 from .caixa import calcular_valor_investido
-from .filtros_ativos import ids_filtrados
+from .filtros_ativos import classificar_mercado, ids_filtrados
 from .posicao import ZERO
 
 _BENCHMARKS = ("ibov", "ifix", "cdi", "ipca")
@@ -315,10 +315,49 @@ def matriz_proventos(
     mercados: str | None = None,
     classes: str | None = None,
     ativos: str | None = None,
+    agrupar: str | None = None,
 ) -> Matriz:
-    """Sem ano: linhas = anos. Com ano: linhas = ativos daquele ano. Colunas = meses; valores líquidos em BRL."""
+    """Colunas = meses; valores líquidos em BRL. Agrupamentos incluem classe/ano e mercado/ano."""
     liquido = func.sum((Provento.valor - Provento.irrf - Provento.taxas) * Provento.cambio)
     mes = extract("month", Provento.data_pagamento)
+    if agrupar:
+        ano_pagamento = extract("year", Provento.data_pagamento)
+        consulta = (
+            select(Provento.ativo_id, ano_pagamento, mes, liquido)
+            .join(Ativo, Ativo.id == Provento.ativo_id)
+            .where(Provento.evento != "ALUGUEL")
+        )
+        if ano:
+            consulta = consulta.where(ano_pagamento == ano)
+        ids_ativos = ids_filtrados(sessao, mercados, ",".join(filter(None, (classes, classe))), ativos)
+        if ids_ativos is not None:
+            consulta = consulta.where(Provento.ativo_id.in_(ids_ativos))
+        if investidor_ids:
+            consulta = consulta.where(Provento.investidor_id.in_(investidor_ids))
+
+        linhas_agrupadas = {}
+        dados = list(sessao.execute(consulta.group_by(Provento.ativo_id, ano_pagamento, mes)))
+        ativos_por_id = (
+            {ativo.id: ativo for ativo in sessao.scalars(select(Ativo).where(Ativo.id.in_({r.ativo_id for r in dados})))}
+            if dados
+            else {}
+        )
+        for ativo_id, ano_linha, mes_linha, valor in dados:
+            ativo = ativos_por_id[ativo_id]
+            if agrupar == "classe":
+                grupo = ativo.classe
+            else:
+                grupo = {"BRASIL": "Brasil", "EUA": "EUA", "CRIPTO": "Cripto"}.get(
+                    classificar_mercado(ativo) or "", "Não classificado"
+                )
+            chave = (grupo, int(ano_linha))
+            valores = linhas_agrupadas.setdefault(chave, [ZERO] * 12)
+            valores[int(mes_linha) - 1] += Decimal(str(valor or 0))
+        chaves = sorted(linhas_agrupadas, key=lambda chave: (chave[0].casefold(), chave[1]))
+        titulo = "Classe / Ano" if agrupar == "classe" else "Mercado / Ano"
+        linhas = [f"{grupo} · {ano_linha}" for grupo, ano_linha in chaves]
+        return Matriz(titulo, linhas, [linhas_agrupadas[chave] for chave in chaves])
+
     if ano:
         rotulo = Ativo.ticker
         consulta = (
