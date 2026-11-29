@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, query } from "../api";
-import { useAtivos } from "../cadastros";
+import { useAtivos, useAtivosDisponiveis } from "../cadastros";
 import { GraficoBarras } from "../components/Graficos";
 import { AjudaIndicador } from "../components/AjudaIndicador";
 import { ModalEntender, useAnalise } from "../components/EntenderRentabilidade";
@@ -11,7 +11,7 @@ import { EvolucaoPatrimonio } from "../components/EvolucaoPatrimonio";
 import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
 import { SeloCotacaoAntiga } from "../components/SeloCotacaoAntiga";
 import { cotacaoDesatualizada } from "../cotacao";
-import { valorFiltro } from "../filtrosAtivos";
+import { opcoesClasses, valorFiltro } from "../filtrosAtivos";
 import { classeSinal, data, moeda, moedaCompacta, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
 import { BENCHMARKS, NOMES_BENCHMARK } from "../referencias";
@@ -35,11 +35,11 @@ function lerBaseRetorno(): BaseRetorno {
 export function Resumo() {
   const { filtro, investidores } = useInvestidor();
   const { data: ativos = [] } = useAtivos();
+  const { data: ativosDisponiveis = [] } = useAtivosDisponiveis(filtro);
   const [classesSelecionadas, setClassesSelecionadas] = useState<string[] | null>(null);
   const [baseRetorno, setBaseRetorno] = useState<BaseRetorno>(lerBaseRetorno);
   const [entender, setEntender] = useState(false);
-  const opcoesClasses = [...new Set(ativos.map((ativo) => ativo.classe))].sort()
-    .map((classe) => ({ valor: classe, rotulo: classe }));
+  const opcoesDeClasse = opcoesClasses(ativosDisponiveis);
   const classes = valorFiltro(classesSelecionadas);
   const resumo = useQuery({
     queryKey: ["resumo", filtro, classes],
@@ -96,7 +96,7 @@ export function Resumo() {
             resumoTodos="Todas"
             resumoMultiplos={(quantidade) => `${quantidade} classes selecionadas`}
             selecaoVaziaExibeTodos
-            opcoes={opcoesClasses}
+            opcoes={opcoesDeClasse}
             selecionados={classesSelecionadas}
             aoMudar={setClassesSelecionadas}
           />
