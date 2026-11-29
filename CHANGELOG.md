@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.8.1] - 2026-11-29
+
 ### Alterado
 - O botão de tema exibe apenas o ícone de sol ou lua, mantendo o nome acessível.
 
@@ -258,7 +260,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.0...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.6.1...v1.7.0
