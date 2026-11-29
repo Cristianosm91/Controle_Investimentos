@@ -6,6 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.10.1] - 2026-11-29
+
+### Corrigido
+- A seleção de período no Resumo usa abas horizontais no mesmo padrão da evolução patrimonial, com a opção ativa sublinhada.
+
 ## [1.10.0] - 2026-11-29
 
 ### Alterado
@@ -273,7 +278,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.0...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.0...v1.8.1
