@@ -26,14 +26,19 @@ import type {
 const AGRUPAMENTOS: Dimensao[] = ["estrategia", "book", "carteira", "classe", "exposicao", "tipo_fii", "setor", "moeda"];
 const AJUDAS_COLUNAS: Record<string, string> = {
   peso: "Valor de mercado da posição dividido pelo valor de mercado total das posições consideradas.",
-  preco_medio:
-    "Preço médio contábil (usado no IR): custo da posição ÷ quantidade, com bonificações pelo custo atribuído. Abaixo: o PM real (só o dinheiro desembolsado ÷ quantidade) e o PM com renda (descontando proventos e aluguel recebidos). Passe o mouse no valor para ver a conta ou abra o cálculo passo a passo.",
-  custo: "Custo contábil atual da posição, calculado a partir das operações registradas e dos ajustes aplicáveis.",
+  pm_contabil: "PM contábil: custo da posição ÷ quantidade, com bonificações pelo custo atribuído; é usado no IR.",
+  pm_real: "PM real: capital efetivamente investido ÷ quantidade, considerando apenas o dinheiro desembolsado.",
+  pm_ajustado: "PM ajustado: PM contábil menos proventos líquidos e aluguel recebidos, divididos pela quantidade.",
+  custo_contabil: "Custo contábil atual da posição, calculado a partir das operações registradas e dos ajustes aplicáveis.",
+  custo_real: "Custo real é o capital investido ainda associado às cotas atuais; considera somente o dinheiro desembolsado.",
+  investido: "Capital efetivamente desembolsado que permanece associado às posições abertas.",
   valor_mercado: "Valor atual da posição pela cotação disponível. Se não houver cotação, o valor fica indisponível.",
   lucro_aberto: "Diferença entre o valor de mercado atual da posição e o capital investido nela; o percentual divide o lucro pelo capital investido.",
   lucro_dia: "Variação do valor de mercado no dia, estimada pela variação percentual da cotação. Fica indisponível sem cotação ou variação diária.",
-  proventos: "Proventos líquidos registrados para o ativo; o percentual abaixo compara esse valor ao capital investido.",
-  aluguel: "Soma dos rendimentos líquidos registrados como aluguel para este ativo. O percentual é dividido pelo capital investido.",
+  proventos: "Soma histórica dos proventos líquidos recebidos pelo ativo.",
+  proventos_12m: "Soma dos proventos líquidos recebidos nos últimos 365 dias.",
+  aluguel: "Soma histórica dos rendimentos líquidos registrados como aluguel para este ativo.",
+  aluguel_12m: "Soma dos rendimentos líquidos de aluguel recebidos nos últimos 365 dias.",
   yoc_12m: "Proventos líquidos pagos nos últimos 365 dias divididos pelo capital investido atual da posição.",
   tir_aa: "TIR anualizada calculada a partir das operações, dos proventos líquidos (incluindo aluguel) e do valor de mercado atual como valor final.",
   margem: "Diferença percentual entre o preço justo de referência selecionado e a cotação atual.",
@@ -52,6 +57,9 @@ type Coluna = {
 
 const lucroAbertoPct = (p: Posicao) =>
   p.lucro_aberto !== null && p.valor_investido ? p.lucro_aberto / p.valor_investido : null;
+const pmReal = (p: Posicao) => p.quantidade ? p.valor_investido / p.quantidade : null;
+const pmAjustado = (p: Posicao) =>
+  p.quantidade ? p.preco_medio - (p.proventos + p.aluguel) / p.quantidade : null;
 
 function Sinal({ valor, children }: { valor: number | null; children: React.ReactNode }) {
   return <span className={classeSinal(valor)}>{children}</span>;
@@ -103,15 +111,11 @@ function colunas(
     },
     { chave: "quantidade", titulo: "Qtd", numerica: true, valor: (p) => p.quantidade, render: (p) => numero(p.quantidade, 8) },
     {
-      chave: "preco_medio",
-      titulo: "PM (R$)",
+      chave: "pm_contabil",
+      titulo: "PM contábil",
       numerica: true,
       valor: (p) => p.preco_medio,
       render: (p) => {
-        const pmComRenda = p.quantidade
-          ? p.preco_medio - (p.proventos + p.aluguel) / p.quantidade
-          : null;
-        const pmReal = p.quantidade ? p.valor_investido / p.quantidade : null;
         return (
           <>
             <ValorComConta
@@ -122,28 +126,40 @@ function colunas(
             >
               <strong>{moeda(p.preco_medio)}</strong>
             </ValorComConta>
-            <div className="sutil">
-              <ValorComConta
-                rotulo={`Preço médio real ${moeda(pmReal)}`}
-                formula="PM real = capital investido ÷ quantidade (só dinheiro desembolsado)"
-                conta={`${moeda(p.valor_investido)} ÷ ${numero(p.quantidade, 8)} = ${moeda(pmReal)}`}
-              >
-                real {moeda(pmReal)}
-              </ValorComConta>
-            </div>
-            <div className="sutil">
-              <ValorComConta
-                rotulo={`Preço médio com renda ${moeda(pmComRenda)}`}
-                formula="PM com renda = PM contábil − (proventos + aluguel recebidos) ÷ quantidade"
-                conta={`${moeda(p.preco_medio)} − (${moeda(p.proventos)} + ${moeda(p.aluguel)}) ÷ ${numero(p.quantidade, 8)} = ${moeda(pmComRenda)}`}
-              >
-                c/ renda {moeda(pmComRenda)}
-              </ValorComConta>
-            </div>
             {botaoCalculo(p)}
           </>
         );
       },
+    },
+    {
+      chave: "pm_real",
+      titulo: "PM real",
+      numerica: true,
+      valor: pmReal,
+      render: (p) => pmReal(p) === null ? moeda(null) : (
+        <ValorComConta
+          rotulo={`Preço médio real ${moeda(pmReal(p))}`}
+          formula="PM real = capital investido ÷ quantidade (só dinheiro desembolsado)"
+          conta={`${moeda(p.valor_investido)} ÷ ${numero(p.quantidade, 8)} = ${moeda(pmReal(p))}`}
+        >
+          {moeda(pmReal(p))}
+        </ValorComConta>
+      ),
+    },
+    {
+      chave: "pm_ajustado",
+      titulo: "PM ajustado",
+      numerica: true,
+      valor: pmAjustado,
+      render: (p) => pmAjustado(p) === null ? moeda(null) : (
+        <ValorComConta
+          rotulo={`Preço médio ajustado ${moeda(pmAjustado(p))}`}
+          formula="PM ajustado = PM contábil − (proventos + aluguel recebidos) ÷ quantidade"
+          conta={`${moeda(p.preco_medio)} − (${moeda(p.proventos)} + ${moeda(p.aluguel)}) ÷ ${numero(p.quantidade, 8)} = ${moeda(pmAjustado(p))}`}
+        >
+          {moeda(pmAjustado(p))}
+        </ValorComConta>
+      ),
     },
     {
       chave: "cotacao",
@@ -164,25 +180,42 @@ function colunas(
       ),
     },
     {
-      chave: "custo",
-      titulo: "Custo ajustado",
+      chave: "custo_contabil",
+      titulo: "Custo contábil",
       numerica: true,
       valor: (p) => p.custo,
       render: (p) => (
-        <>
+        <ValorComConta
+          rotulo={`Custo contábil ${moeda(p.custo)}`}
+          formula="Custo contábil = PM contábil × quantidade"
+          conta={`${moeda(p.preco_medio)} × ${numero(p.quantidade, 8)} = ${moeda(p.custo)}`}
+        >
           <strong>{moeda(p.custo)}</strong>
-          <div className="sutil">
-            <ValorComConta
-              rotulo={`Capital investido ${moeda(p.valor_investido)}`}
-              formula="Capital investido = desembolso ainda associado às cotas atuais (quantidade × PM real)"
-              conta={`${numero(p.quantidade, 8)} × ${p.quantidade ? numero(p.valor_investido / p.quantidade, 6) : "—"} = ${moeda(p.valor_investido)}`}
-              nota="Calculado com o preço médio com todas as casas decimais."
-            >
-              Capital investido {moeda(p.valor_investido)}
-            </ValorComConta>
-          </div>
-        </>
+        </ValorComConta>
       ),
+    },
+    {
+      chave: "custo_real",
+      titulo: "Custo real",
+      numerica: true,
+      valor: (p) => p.valor_investido,
+      render: (p) => (
+        <ValorComConta
+          rotulo={`Custo real (capital investido) ${moeda(p.valor_investido)}`}
+          formula="Custo real = desembolso ainda associado às cotas atuais (quantidade × PM real)"
+          conta={`${numero(p.quantidade, 8)} × ${p.quantidade ? numero(pmReal(p), 6) : "—"} = ${moeda(p.valor_investido)}`}
+          nota="Calculado com o preço médio com todas as casas decimais."
+        >
+          {moeda(p.valor_investido)}
+        </ValorComConta>
+      ),
+    },
+    {
+      chave: "investido",
+      titulo: "Investido",
+      numerica: true,
+      valor: (p) => p.valor_investido,
+      render: (p) => moeda(p.valor_investido),
     },
     {
       chave: "valor_mercado",
@@ -238,7 +271,7 @@ function colunas(
     },
     {
       chave: "proventos",
-      titulo: "Proventos",
+      titulo: "Proventos total",
       numerica: true,
       valor: (p) => p.proventos,
       render: (p) => (
@@ -249,16 +282,25 @@ function colunas(
       ),
     },
     {
+      chave: "proventos_12m",
+      titulo: "Proventos 12m",
+      numerica: true,
+      valor: (p) => p.proventos_12m,
+      render: (p) => moeda(p.proventos_12m),
+    },
+    {
       chave: "aluguel",
-      titulo: "Aluguel",
+      titulo: "Aluguel total",
       numerica: true,
       valor: (p) => p.aluguel,
-      render: (p) => (
-        <>
-          {moeda(p.aluguel)}
-          <div className="sutil">{percentual(p.valor_investido ? p.aluguel / p.valor_investido : null)}</div>
-        </>
-      ),
+      render: (p) => moeda(p.aluguel),
+    },
+    {
+      chave: "aluguel_12m",
+      titulo: "Aluguel 12m",
+      numerica: true,
+      valor: (p) => p.aluguel_12m,
+      render: (p) => moeda(p.aluguel_12m),
     },
     {
       chave: "yoc_12m",
@@ -339,9 +381,9 @@ function colunas(
 
 type AbaPortfolio = "Resumo" | "Rentabilidade" | "Proventos" | "Valuation" | "Encerradas";
 const COLUNAS_ABAS: Record<Exclude<AbaPortfolio, "Valuation">, string[]> = {
-  Resumo: ["ticker", "investidor", "classe", "setor", "peso", "quantidade", "cotacao", "valor_mercado"],
-  Rentabilidade: ["ticker", "investidor", "classe", "quantidade", "preco_medio", "custo", "valor_mercado", "lucro_dia", "lucro_aberto", "tir_aa"],
-  Proventos: ["ticker", "investidor", "classe", "quantidade", "preco_medio", "proventos", "aluguel", "yoc_12m"],
+  Resumo: ["ticker", "investidor", "classe", "setor", "peso", "quantidade", "cotacao", "investido", "valor_mercado", "lucro_aberto"],
+  Rentabilidade: ["ticker", "investidor", "classe", "quantidade", "pm_contabil", "pm_real", "pm_ajustado", "custo_contabil", "custo_real", "valor_mercado", "lucro_dia", "lucro_aberto", "tir_aa"],
+  Proventos: ["ticker", "investidor", "classe", "quantidade", "proventos", "proventos_12m", "aluguel", "aluguel_12m", "yoc_12m"],
   Encerradas: ["ticker", "investidor", "classe", "data_inicio", "data_encerramento", "lucro_realizado", "lucro_daytrade", "proventos", "aluguel", "resultado_total"],
 };
 

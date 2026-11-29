@@ -244,18 +244,23 @@ test("tabela do portfólio mantém os dados e oferece ações e ajuda acessívei
   await expect(linha.getByText("AÇÃO", { exact: true })).toBeVisible();
   await expect(tabela.getByRole("columnheader", { name: "Ações" })).toHaveCount(0);
   await expect(linha.getByRole("button", { name: `Ações de ${ativo.ticker}` })).toHaveCount(0);
-  for (const titulo of ["PM (R$)", "Custo ajustado", "Mercado", "Lucro dia", "Lucro aberto", "TIR a.a."]) {
+  for (const titulo of [
+    "PM contábil", "PM real", "PM ajustado", "Custo contábil", "Custo real", "Mercado", "Lucro dia", "Lucro aberto", "TIR a.a.",
+  ]) {
     await expect(tabela.getByRole("columnheader", { name: titulo })).toBeVisible();
   }
   await expect(tabela.getByRole("columnheader", { name: "Proventos" })).toHaveCount(0);
-  await expect(linha.getByText(/c\/ renda/)).toBeVisible();
+  const ajudaPm = tabela.getByRole("button", { name: "Ajuda sobre PM ajustado" });
+  await ajudaPm.focus();
+  await expect(page.getByRole("tooltip")).toContainText("PM ajustado");
+  await page.keyboard.press("Escape");
 
   await visoes.getByRole("button", { name: "Proventos" }).click();
   await expect(tabela.getByRole("columnheader", { name: "Classe", exact: true })).toBeVisible();
   await expect(linha.getByText("AÇÃO", { exact: true })).toBeVisible();
   await expect(tabela.getByRole("columnheader", { name: "Ações" })).toHaveCount(0);
   await expect(linha.getByRole("button", { name: `Ações de ${ativo.ticker}` })).toHaveCount(0);
-  for (const titulo of ["Proventos", "Aluguel", "YoC 12m"]) {
+  for (const titulo of ["Proventos total", "Proventos 12m", "Aluguel total", "Aluguel 12m", "YoC 12m"]) {
     await expect(tabela.getByRole("columnheader", { name: titulo })).toBeVisible();
   }
   const ajuda = tabela.getByRole("button", { name: "Ajuda sobre YoC 12m" });
@@ -300,6 +305,73 @@ test("tabela do portfólio mantém os dados e oferece ações e ajuda acessívei
   }));
   expect(dimensoes.rolagem).toBeGreaterThan(dimensoes.largura);
   expect(dimensoes.pagina).toBeLessThanOrEqual(360);
+});
+
+test("tabelas do portfólio separam custos, PMs e recebimentos por total e últimos 12 meses", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const ativo = await semear.ativo(request);
+  const data = (diasAtras: number) => new Date(Date.now() - diasAtras * 86_400_000).toISOString().slice(0, 10);
+  await semear.operacao(request, {
+    investidor_id: investidor.id, ativo_id: ativo.id, data: data(500), evento: "C", quantidade: 10, preco: 25,
+  });
+  for (const [dias, evento, valor, taxas, irrf] of [
+    [10, "DIVIDENDO", 20, 0, 0],
+    [400, "DIVIDENDO", 30, 0, 0],
+    [10, "ALUGUEL", 15, 2, 1],
+    [400, "ALUGUEL", 25, 0, 0],
+  ] as const) {
+    const resposta = await request.post("/api/proventos", {
+      data: {
+        investidor_id: investidor.id, ativo_id: ativo.id, data_pagamento: data(dias), evento, valor, taxas, irrf,
+      },
+    });
+    expect(resposta.ok()).toBe(true);
+  }
+
+  await page.goto("/portfolio");
+  await selecionarInvestidorNoTopo(page, investidor.nome);
+  const tabela = page.getByRole("table", { name: "Posições do portfólio" });
+  const visoes = page.getByRole("group", { name: "Visões do portfólio" });
+  const linha = tabela.getByRole("row", { name: new RegExp(ativo.ticker) });
+  const coluna = async (titulo: string) => {
+    const cabecalho = tabela.getByRole("columnheader").filter({ hasText: titulo }).first();
+    const indice = await cabecalho.evaluate((elemento) => Array.from(elemento.parentElement!.children).indexOf(elemento));
+    return linha.getByRole("cell").nth(indice);
+  };
+  await expect(tabela.getByRole("columnheader", { name: "Investido" })).toBeVisible();
+  await expect(tabela.getByRole("columnheader", { name: "Lucro aberto" })).toBeVisible();
+
+  await visoes.getByRole("button", { name: "Rentabilidade" }).click();
+  for (const titulo of ["PM contábil", "PM real", "PM ajustado", "Custo contábil", "Custo real"]) {
+    await expect(tabela.getByRole("columnheader", { name: titulo })).toBeVisible();
+  }
+  for (const [titulo, explicacao] of [
+    ["PM contábil", "é usado no IR"],
+    ["PM real", "dinheiro desembolsado"],
+    ["PM ajustado", "proventos líquidos e aluguel"],
+    ["Custo contábil", "calculado a partir das operações"],
+    ["Custo real", "capital investido"],
+  ]) {
+    const ajuda = tabela.getByRole("button", { name: `Ajuda sobre ${titulo}` });
+    await ajuda.focus();
+    await expect(page.getByRole("tooltip")).toContainText(explicacao);
+    await page.keyboard.press("Escape");
+  }
+  await expect(await coluna("PM contábil")).toContainText("25,00");
+  await expect(await coluna("PM real")).toContainText("25,00");
+  await expect(await coluna("PM ajustado")).toContainText("16,30");
+  await expect(await coluna("Custo contábil")).toContainText("250,00");
+  await expect(await coluna("Custo real")).toContainText("250,00");
+
+  await visoes.getByRole("button", { name: "Proventos" }).click();
+  await expect(tabela.getByRole("columnheader", { name: /PM/ })).toHaveCount(0);
+  for (const titulo of ["Proventos total", "Proventos 12m", "Aluguel total", "Aluguel 12m"]) {
+    await expect(tabela.getByRole("columnheader", { name: titulo })).toBeVisible();
+  }
+  await expect(await coluna("Proventos total")).toContainText("50,00");
+  await expect(await coluna("Proventos 12m")).toContainText("20,00");
+  await expect(await coluna("Aluguel total")).toContainText("37,00");
+  await expect(await coluna("Aluguel 12m")).toContainText("12,00");
 });
 
 test("classificação setorial é editável e alimenta a exposição e o tipo automático de FII", async ({ page, request }) => {

@@ -19,6 +19,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Configurações → Classes dos ativos: setor e subsetor podem ser mantidos manualmente; o tipo de FII também aproveita o segmento dos fundamentos do Fundamentus quando disponível e pode ser sobrescrito.
 - Rentabilidade: exibe retorno simples e TIR anualizada, permite escolher a métrica comparada às referências e alterna o mapa mensal entre TWR, retorno simples e TIR mensal equivalente.
 - Períodos: filtros de Rentabilidade, evolução patrimonial, listas e relatórios oferecem atalhos anual, 6/12 meses, 2/3/5 anos e desde o início. Cripto mantém seus períodos próprios de 7/30/90 dias, limitados ao histórico disponível de 90 dias.
+- Portfólio: adiciona investido e lucro aberto ao Resumo; separa PM contábil, real e ajustado e custo contábil e real em Rentabilidade; mostra proventos e aluguel totais e dos últimos 12 meses, sem PM, na aba Proventos.
 
 ## [1.7.1] - 2026-11-28
 

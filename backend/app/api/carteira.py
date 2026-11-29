@@ -91,6 +91,7 @@ def listar_posicoes(
             proventos=l.proventos,
             aluguel=l.aluguel,
             proventos_12m=m.proventos_12m,
+            aluguel_12m=m.aluguel_12m,
             yoc_12m=m.yoc_12m,
             tir_aa=m.tir_aa,
             data_inicio=l.posicao.data_inicio,

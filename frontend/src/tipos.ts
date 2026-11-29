@@ -37,6 +37,7 @@ export interface Posicao {
   proventos: number;
   aluguel: number;
   proventos_12m: number | null;
+  aluguel_12m: number;
   yoc_12m: number | null;
   tir_aa: number | null;
   data_inicio: string | null;
