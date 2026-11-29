@@ -6,6 +6,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.10.0] - 2026-11-29
+
+### Alterado
+- O Resumo posiciona os filtros de classe de ativo e período no cabeçalho e exibe cotações até a data de referência.
+- Patrimônio, lucro aberto e lucro total aparecem no primeiro bloco; evolução patrimonial, rentabilidade e renda passiva ficam em seções consecutivas.
+- A evolução patrimonial mantém o resumo do período e permite alternar entre barras e linhas, sem agrupamento por ano.
+- As maiores altas e maiores baixas permanecem como estão, assim como a tabela de referências, o gráfico de proventos e os detalhes das rentabilidades.
+
 ## [1.9.0] - 2026-11-29
 
 ### Alterado
@@ -265,7 +273,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.9.0...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.7.1...v1.8.0
