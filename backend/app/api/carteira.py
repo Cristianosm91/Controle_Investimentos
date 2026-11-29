@@ -24,7 +24,7 @@ from ..schemas import (
 )
 from ..services import caixa, configuracao, jobs, memoria_pm, painel
 from ..services.carteira import LinhaCarteira, carregar_movimentos, montar_carteira
-from ..services.exposicao_real import tipo_fii
+from ..services.exposicao_real import segmentos_fii, tipo_fii
 from .deps import InvestidoresDep, SessaoDep, obter_ou_404
 
 router = APIRouter(tags=["carteira"])
@@ -48,6 +48,7 @@ def listar_posicoes(
         )
 
     classificacao = configuracao.carregar(sessao)
+    segmentos = segmentos_fii(sessao, {linha.ativo.id for linha in linhas})
     metricas = painel.metricas_posicoes(
         sessao,
         investidores,
@@ -105,7 +106,7 @@ def listar_posicoes(
         for m in [metricas[(l.investidor_id, l.ativo.id)]]
         for book in [classificacao.book_principal(l.ativo)]
         for vinculo in [classificacao.carteira(l.ativo.id)]
-        for fii in [tipo_fii(l.ativo)]
+        for fii in [tipo_fii(l.ativo, segmentos.get(l.ativo.id))]
     ]
 
 

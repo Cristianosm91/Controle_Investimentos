@@ -1,10 +1,16 @@
 """Exposição real: classe considerada na alocação e tipo de FII (papel, tijolo...)."""
 
-import pytest
+from datetime import date
 
-from app.models import Ativo
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from app.db import Base
+from app.models import Ativo, Fundamento
 from app.services.alocacao import calcular_metodologias
-from app.services.exposicao_real import inferir_tipo_fii, tipo_fii
+from app.services.exposicao_real import inferir_tipo_fii, segmentos_fii, tipo_fii
 
 
 @pytest.mark.parametrize(
@@ -32,6 +38,25 @@ def test_tipo_manual_prevalece_e_so_vale_para_fii():
     assert tipo_fii(Ativo(classe="FII", subsetor="Lajes Corporativas", tipo_fii="PAPEL")) == ("PAPEL", False)
     assert tipo_fii(Ativo(classe="FII", subsetor="Lajes Corporativas")) == ("TIJOLO", True)
     assert tipo_fii(Ativo(classe="AÇÃO", subsetor="Lajes Corporativas")) == (None, False)
+
+
+def test_segmento_fundamentus_informa_tipo_fii_automatico():
+    engine = create_engine("sqlite://", poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as sessao:
+        ativo = Ativo(ticker="FII11", classe="FII")
+        sessao.add(ativo)
+        sessao.flush()
+        sessao.add_all([
+            Fundamento(ativo_id=ativo.id, data_ref=date(2025, 1, 1), fonte="Fundamentus", segmento_fii="Papel"),
+            Fundamento(ativo_id=ativo.id, data_ref=date(2025, 2, 1), fonte="Fundamentus", segmento_fii="Logística"),
+        ])
+        sessao.flush()
+
+        segmento = segmentos_fii(sessao, {ativo.id})[ativo.id]
+
+        assert segmento == "Logística"
+        assert tipo_fii(ativo, segmento) == ("TIJOLO", True)
 
 
 def test_classe_de_exposicao_muda_a_categoria_da_metodologia():
@@ -65,14 +90,30 @@ def test_api_exposicao_real_no_book_e_na_posicao(cliente):
     assert cliente.patch(f"/api/ativos/{ativo}/classe", json={"tipo_fii": "CASA"}).status_code == 422
 
 
-def test_api_tipo_de_fii_inferido_na_posicao(cliente):
+def test_api_tipo_de_fii_inferido_na_posicao(cliente, monkeypatch):
+    from app.api import carteira as api_carteira
+
     inv = cliente.post("/api/investidores", json={"nome": "Ana"}).json()["id"]
-    fii = cliente.post("/api/ativos", json={"ticker": "HGLG11", "classe": "FII", "subsetor": "Logística"}).json()["id"]
+    fii = cliente.post("/api/ativos", json={"ticker": "HGLG11", "classe": "FII"}).json()["id"]
     cliente.post("/api/operacoes", json={
         "investidor_id": inv, "ativo_id": fii, "data": "2025-01-02", "evento": "C", "quantidade": 1, "preco": 100,
     })
+    monkeypatch.setattr(api_carteira, "segmentos_fii", lambda _sessao, _ids: {fii: "Logística"})
     (posicao,) = cliente.get("/api/posicoes").json()
     assert (posicao["tipo_fii"], posicao["tipo_fii_inferido"]) == ("TIJOLO", True)
     cliente.patch(f"/api/ativos/{fii}/classe", json={"tipo_fii": "hibrido"})
     (posicao,) = cliente.get("/api/posicoes").json()
     assert (posicao["tipo_fii"], posicao["tipo_fii_inferido"]) == ("HIBRIDO", False)
+
+
+def test_api_setor_e_subsetor_editaveis_sem_apagar_outro_campo(cliente):
+    ativo = cliente.post("/api/ativos", json={"ticker": "SET3", "classe": "AÇÃO"}).json()["id"]
+
+    resposta = cliente.patch(f"/api/ativos/{ativo}/classe", json={"setor": "Energia", "subsetor": "Petróleo"})
+    assert resposta.status_code == 200
+    assert resposta.json()["setor"] == "Energia"
+    assert resposta.json()["subsetor"] == "Petróleo"
+
+    resposta = cliente.patch(f"/api/ativos/{ativo}/classe", json={"setor": "Tecnologia"})
+    assert resposta.json()["setor"] == "Tecnologia"
+    assert resposta.json()["subsetor"] == "Petróleo"

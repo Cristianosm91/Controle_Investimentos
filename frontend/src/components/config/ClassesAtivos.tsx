@@ -37,6 +37,8 @@ export function ClassesAtivos() {
       confirmar_correcao_moeda?: boolean;
       classe_exposicao?: string | null;
       tipo_fii?: string | null;
+      setor?: string | null;
+      subsetor?: string | null;
     }) =>
       api.patch(`/ativos/${id}/classe`, campos),
     onSuccess: () => {
@@ -65,6 +67,8 @@ export function ClassesAtivos() {
           classe_exposicao: ativo.classe_exposicao ?? null,
           tipo_fii: ativo.tipo_fii ?? null,
           tipo_fii_inferido: null as string | null,
+          setor: ativo.setor ?? null,
+          subsetor: ativo.subsetor ?? null,
         }))
     : ativos.map((ativo) => ({
         id: ativo.ativo_id,
@@ -76,6 +80,8 @@ export function ClassesAtivos() {
         classe_exposicao: cadastro(ativo.ativo_id)?.classe_exposicao ?? null,
         tipo_fii: cadastro(ativo.ativo_id)?.tipo_fii ?? null,
         tipo_fii_inferido: ativo.tipo_fii_inferido ? ativo.tipo_fii ?? null : null,
+        setor: ativo.setor ?? null,
+        subsetor: ativo.subsetor ?? null,
       }));
 
   const selecionarClasse = (ativo: { id: number; ticker: string; classe: string }, classe: string) => {
@@ -112,6 +118,10 @@ export function ClassesAtivos() {
           />
         )}
       </div>
+      <p className="sutil">
+        Setor e subsetor não são obtidos automaticamente pelas fontes atuais. Preencha-os para habilitar a exposição setorial;
+        o tipo de FII pode ser inferido por esses campos ou pelo segmento disponível nos fundamentos.
+      </p>
       {isLoading || (mostrarTodos && cadastros.isLoading) ? (
         <p>Carregando…</p>
       ) : (
@@ -123,6 +133,8 @@ export function ClassesAtivos() {
                 <th>Classe</th>
                 <th>Bolsa</th>
                 <th>Moeda</th>
+                <th>Setor</th>
+                <th>Subsetor</th>
                 <th title="Classe que o ativo representa na alocação (books, ARCA/KRAKEN e exposição real). Não muda IR nem filtros.">
                   Exposição real
                 </th>
@@ -199,6 +211,32 @@ export function ClassesAtivos() {
                         <option key={moeda} value={moeda}>{moeda}</option>
                       ))}
                     </select>
+                  </td>
+                  <td>
+                    <input
+                      key={`${ativo.id}-setor-${ativo.setor ?? ""}`}
+                      aria-label={`Setor de ${ativo.ticker}`}
+                      defaultValue={ativo.setor ?? ""}
+                      maxLength={80}
+                      disabled={alterarClasse.isPending}
+                      onBlur={(e) => {
+                        const setor = e.target.value.trim() || null;
+                        if (setor !== ativo.setor) alterarClasse.mutate({ id: ativo.id, setor });
+                      }}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      key={`${ativo.id}-subsetor-${ativo.subsetor ?? ""}`}
+                      aria-label={`Subsetor de ${ativo.ticker}`}
+                      defaultValue={ativo.subsetor ?? ""}
+                      maxLength={80}
+                      disabled={alterarClasse.isPending}
+                      onBlur={(e) => {
+                        const subsetor = e.target.value.trim() || null;
+                        if (subsetor !== ativo.subsetor) alterarClasse.mutate({ id: ativo.id, subsetor });
+                      }}
+                    />
                   </td>
                   <td>
                     <select

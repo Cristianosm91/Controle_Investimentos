@@ -168,7 +168,7 @@ export function Exposicao({ posicoes, corretoras, metodologias }: {
           titulo="FIIs por tipo"
           itens={somarPor(fiis, "tipo_fii")}
           total={totalFiis}
-          ajuda="Participação de cada tipo de FII (papel, tijolo, híbrido...) no total investido em FIIs. O tipo vem de Configurações → Classes dos ativos ou é inferido do setor/subsetor."
+          ajuda="Participação de cada tipo de FII (papel, tijolo, híbrido...) no total investido em FIIs. O tipo vem de Configurações → Classes dos ativos ou é inferido do setor/subsetor e do segmento informado nos fundamentos."
         />
       )}
       {corretoras && corretoras.length > 0 && (
