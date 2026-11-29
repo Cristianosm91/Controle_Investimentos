@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, selecionarInvestidorNoTopo, semear, test } from "./apoio";
+import { expect, selecionarInvestidorNoTopo, selecionarOpcaoPesquisavel, semear, test } from "./apoio";
 
 test("metas individuais são configuradas e comparadas com a posição em Portfólio e Alocação", async ({ page, request }) => {
   const investidor = await semear.investidor(request);
@@ -69,7 +69,7 @@ test("metas individuais são configuradas e comparadas com a posição em Portf�
   await page.setViewportSize({ width: 360, height: 900 });
   await expect(linha("KRAKEN", "Negócios")).toBeVisible();
   await page.goto("/configuracoes?secao=metas-metodologias");
-  await page.getByRole("combobox", { name: "Investidor", exact: true }).selectOption(String(investidor.id));
+  await selecionarOpcaoPesquisavel(page, page.getByRole("combobox", { name: "Investidor", exact: true }), String(investidor.id));
   await expect(arca.getByLabel("Ações BR (%)")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -183,7 +183,7 @@ test("meus valuations inclui ativos fora da carteira e o portfólio respeita o i
     await page.getByRole("group", { name: "Visões do portfólio" }).getByRole("button", { name: "Valuation" }).click();
     const tabela = page.getByRole("table", { name: "Posições do portfólio" });
     await expect(tabela.getByRole("row", { name: new RegExp(primeiro.ticker) })).toContainText("46,67%");
-    await page.getByLabel("Referência da margem").selectOption("graham");
+    await selecionarOpcaoPesquisavel(page, page.getByLabel("Referência da margem"), "graham");
     await expect(tabela.getByRole("row", { name: new RegExp(primeiro.ticker) })).toContainText("20,00%");
 
     await expect(tabela.getByRole("row", { name: new RegExp(semCalculo.ticker) })).toBeVisible();
@@ -290,7 +290,7 @@ test("tabela do portfólio mantém os dados e oferece ações e ajuda acessívei
   await expect(linha.getByRole("link", { name: "Abrir valuation" })).toBeVisible();
   await expect(linha.getByRole("button", { name: "Ver modelos" })).toHaveCount(0);
 
-  await page.getByLabel("Agrupar").selectOption("classe");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Agrupar"), "classe");
   const subtotal = tabela.locator("tr.linha-grupo td").first();
   await expect(subtotal).toHaveAttribute("colspan", String(await tabela.getByRole("columnheader").count()));
   await visoes.getByRole("button", { name: "Resumo" }).click();

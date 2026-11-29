@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -669,14 +670,14 @@ export function Portfolio() {
           )}
           <label className="check">
             Agrupar
-            <select value={agrupar} onChange={(e) => setAgrupar(e.target.value as typeof agrupar)}>
+            <SeletorPesquisavel value={agrupar} onChange={(e) => setAgrupar(e.target.value as typeof agrupar)}>
               <option value="">—</option>
               {AGRUPAMENTOS.map((d) => (
                 <option key={d} value={d}>
                   {ROTULO_DIMENSAO[d]}
                 </option>
               ))}
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label className="check">
             <input type="checkbox" checked={verExposicao} onChange={(e) => setVerExposicao(e.target.checked)} />

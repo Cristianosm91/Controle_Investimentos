@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -105,9 +106,9 @@ export function Cripto() {
         Posições respeitam o filtro global de investidores.</p>
       <label className="cripto-moeda-visualizacao">
         Exibir criptomoedas em
-        <select value={moedaVisualizacao} onChange={(e) => setMoedaVisualizacao(e.target.value)}>
+        <SeletorPesquisavel value={moedaVisualizacao} onChange={(e) => setMoedaVisualizacao(e.target.value)}>
           {MOEDAS_VISUALIZACAO.map((codigo) => <option key={codigo}>{codigo}</option>)}
-        </select>
+        </SeletorPesquisavel>
       </label>
       {moedaVisualizacao !== "USD" && painel.data?.cambio_usd_visualizacao !== null
         && painel.data?.cambio_usd_visualizacao !== undefined && (
@@ -134,7 +135,7 @@ export function Cripto() {
         {catalogo.data && !catalogo.data.length && <p>Nenhuma moeda encontrada.</p>}
         {catalogo.data && catalogo.data.length > 0 && (
           <label className="cripto-catalogo">Resultado (ID identifica a moeda, não apenas o símbolo)
-            <select value={selecionada?.id ?? ""} onChange={(e) => {
+            <SeletorPesquisavel value={selecionada?.id ?? ""} onChange={(e) => {
               const moedaSelecionada = catalogo.data.find((m) => m.id === e.target.value) ?? null;
               setSelecionada(moedaSelecionada);
               setTicker(moedaSelecionada?.ticker.slice(0, 20) ?? "");
@@ -142,18 +143,18 @@ export function Cripto() {
             }}>
               <option value="">Selecione uma moeda</option>
               {catalogo.data.map((m) => <option key={m.id} value={m.id}>{m.ticker} — {m.nome} ({m.id})</option>)}
-            </select>
+            </SeletorPesquisavel>
           </label>
         )}
         {selecionada && <form className="cripto-controles" onSubmit={(e) => {
           e.preventDefault();
           adicionar.mutate({ coingecko_id: selecionada.id, ticker, ...(vinculo ? { ativo_id: Number(vinculo) } : {}) });
         }}>
-          <label>Cadastro<select value={vinculo} onChange={(e) => setVinculo(e.target.value)}>
+          <label>Cadastro<SeletorPesquisavel value={vinculo} onChange={(e) => setVinculo(e.target.value)}>
             <option value="">Criar novo ativo (moeda USD)</option>
             {ativos.data?.filter((a) => a.classe === "CRIPTO" && !a.coingecko_id).map((a) =>
               <option key={a.id} value={a.id}>Vincular {a.ticker} — {a.nome ?? a.moeda}</option>)}
-          </select></label>
+          </SeletorPesquisavel></label>
           {!vinculo && <label>Ticker local (único)<input value={ticker} onChange={(e) => setTicker(e.target.value.toUpperCase())}
             maxLength={20} pattern="[A-Za-z0-9_-]+" required /></label>}
           <button disabled={adicionar.isPending}>{vinculo ? "Vincular identidade" : "Adicionar ativo"}</button>
@@ -193,12 +194,12 @@ export function Cripto() {
       {comId.length > 0 && <div className="painel">
         <div className="cripto-controles">
           <h3>Histórico de preço · USD</h3>
-          <label>Ativo<select value={ativoId} onChange={(e) => setAtivoId(e.target.value)}>
+          <label>Ativo<SeletorPesquisavel value={ativoId} onChange={(e) => setAtivoId(e.target.value)}>
             {comId.map((i) => <option key={i.ativo_id} value={i.ativo_id}>{i.ticker}</option>)}
-          </select></label>
-          <label>Período<select value={dias} onChange={(e) => setDias(Number(e.target.value))}>
+          </SeletorPesquisavel></label>
+          <label>Período<SeletorPesquisavel value={dias} onChange={(e) => setDias(Number(e.target.value))}>
             {[7, 30, 90].map((d) => <option key={d} value={d}>{d} dias</option>)}
-          </select></label>
+          </SeletorPesquisavel></label>
         </div>
         <p className="sutil">Histórico CoinGecko em UTC; cache de 15 minutos. Não há gráfico substituto quando a fonte falha. <AjudaIndicador titulo="Histórico de preço em USD" texto="A linha apresenta os preços em dólares retornados pelo CoinGecko para a moeda e o intervalo selecionados." /></p>
         {historico.isLoading && <p>Carregando histórico…</p>}

@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { useAtivos } from "../cadastros";
@@ -65,25 +66,25 @@ export function Conciliacao() {
       <form className="formulario simulador" onSubmit={enviar}>
         <label>
           Investidor
-          <select required value={investidorId} onChange={(e) => setInvestidorId(e.target.value)}>
+          <SeletorPesquisavel required value={investidorId} onChange={(e) => setInvestidorId(e.target.value)}>
             <option value="">Selecione</option>
             {investidoresAtivos.map((investidor) => (
               <option key={investidor.id} value={investidor.id}>
                 {investidor.nome}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Ativo
-          <select required value={ativoId} onChange={(e) => setAtivoId(e.target.value)}>
+          <SeletorPesquisavel required value={ativoId} onChange={(e) => setAtivoId(e.target.value)}>
             <option value="">Selecione</option>
             {ativos.map((ativo) => (
               <option key={ativo.id} value={ativo.id}>
                 {ativo.ticker} · {ativo.classe}
               </option>
             ))}
-          </select>
+          </SeletorPesquisavel>
         </label>
         <label>
           Data de referência

@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { MODELOS_VALUATION } from "../referencias";
 import type { CalculoValuation, ModeloValuation } from "../tipos";
 
@@ -28,12 +29,12 @@ export function SeletorReferenciaValuation({
   return (
     <label className="check valuation-referencia">
       Referência da margem
-      <select value={valor} onChange={(evento) => onChange(evento.target.value as ReferenciaValuation)}>
+      <SeletorPesquisavel value={valor} onChange={(evento) => onChange(evento.target.value as ReferenciaValuation)}>
         <option value="media">Média dos modelos disponíveis</option>
         {MODELOS_VALUATION.map((modelo) => (
           <option key={modelo.id} value={modelo.id}>{modelo.rotulo}</option>
         ))}
-      </select>
+      </SeletorPesquisavel>
     </label>
   );
 }

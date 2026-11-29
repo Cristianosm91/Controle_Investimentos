@@ -13,6 +13,7 @@
 }
 
 .valuation-selecao select,
+.valuation-selecao .seletor-pesquisavel-conteiner,
 .valuation-selecao input,
 .valuation-campos input {
   min-height: 2.4rem;
@@ -137,6 +138,7 @@
 
 .valuation input:focus-visible,
 .valuation select:focus-visible,
+.valuation .seletor-pesquisavel:focus-visible,
 .valuation button:focus-visible {
   outline: 2px solid #237cb8;
   outline-offset: 2px;

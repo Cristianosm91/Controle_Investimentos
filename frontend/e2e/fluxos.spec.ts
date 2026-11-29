@@ -8,6 +8,7 @@ import {
   listarBackups,
   nomeFicticio,
   responderConfirmacao,
+  selecionarOpcaoPesquisavel,
   selecionarInvestidorNoTopo,
   semear,
   test,
@@ -50,15 +51,15 @@ test.describe("Fluxos críticos", () => {
     // Compra, com cadastro rápido do ativo fictício pelo próprio formulário.
     await page.getByRole("button", { name: "+ Nova operação" }).click();
     let dialogo = page.getByRole("dialog", { name: "Nova operação" });
-    await dialogo.getByRole("combobox", { name: "Investidor", exact: true }).selectOption({ label: nome });
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor", exact: true }), { label: nome });
     await dialogo.getByRole("textbox", { name: /^Data Abrir calendário$/ }).fill("10/03/2026");
     await dialogo.getByRole("combobox", { name: "Ativo", exact: true }).fill(ticker);
     await dialogo.getByRole("button", { name: "Cadastrar ativo…" }).click();
-    await dialogo.getByRole("combobox", { name: "Classe", exact: true }).selectOption("AÇÃO");
-    await dialogo.getByRole("combobox", { name: "Mercado", exact: true }).selectOption("BVMF");
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Classe", exact: true }), "AÇÃO");
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Mercado", exact: true }), "BVMF");
     await dialogo.getByRole("button", { name: `Cadastrar ${ticker}` }).click();
     await expect(dialogo.getByText("Ativo não cadastrado.")).toBeHidden();
-    await expect(dialogo.getByRole("combobox", { name: "Evento", exact: true })).toHaveValue("C");
+    await expect(dialogo.getByRole("combobox", { name: "Evento", exact: true })).toHaveValue("Compra");
     await dialogo.getByRole("spinbutton", { name: "Quantidade", exact: true }).fill("100");
     await dialogo.getByRole("spinbutton", { name: "Preço unitário", exact: true }).fill("50");
     await dialogo.getByRole("button", { name: "Salvar" }).click();
@@ -67,11 +68,11 @@ test.describe("Fluxos críticos", () => {
     // Venda parcial.
     await page.getByRole("button", { name: "+ Nova operação" }).click();
     dialogo = page.getByRole("dialog", { name: "Nova operação" });
-    await dialogo.getByRole("combobox", { name: "Investidor", exact: true }).selectOption({ label: nome });
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor", exact: true }), { label: nome });
     await dialogo.getByRole("textbox", { name: /^Data Abrir calendário$/ }).fill("15/04/2026");
     await dialogo.getByRole("combobox", { name: "Ativo", exact: true }).fill(ticker);
     await expect(dialogo.getByText("Ativo não cadastrado.")).toBeHidden();
-    await dialogo.getByRole("combobox", { name: "Evento", exact: true }).selectOption("V");
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Evento", exact: true }), "V");
     await dialogo.getByRole("spinbutton", { name: "Quantidade", exact: true }).fill("40");
     await dialogo.getByRole("spinbutton", { name: "Preço unitário", exact: true }).fill("60");
     await dialogo.getByRole("button", { name: "Salvar" }).click();
@@ -97,7 +98,7 @@ test.describe("Fluxos críticos", () => {
     await esperarPaginaSemErro(page, "Operações");
     await page.getByRole("button", { name: "+ Nova operação" }).click();
     const dialogo = page.getByRole("dialog", { name: "Nova operação" });
-    await dialogo.getByRole("combobox", { name: "Investidor", exact: true }).selectOption("");
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor", exact: true }), "");
     await dialogo.getByRole("button", { name: "Salvar" }).click();
     await expect(dialogo).toBeVisible();
     for (const campo of [
@@ -161,7 +162,7 @@ test.describe("Fluxos críticos", () => {
     await esperarPaginaSemErro(page, "Proventos");
     await page.getByRole("button", { name: "+ Novo provento" }).click();
     const dialogo = page.getByRole("dialog", { name: "Novo provento" });
-    await dialogo.getByRole("combobox", { name: "Investidor", exact: true }).selectOption({ label: investidor.nome });
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor", exact: true }), { label: investidor.nome });
     await dialogo.getByRole("combobox", { name: "Ativo", exact: true }).fill(ativo.ticker);
     await expect(dialogo.getByText("Ativo não cadastrado.")).toBeHidden();
     await dialogo.getByRole("textbox", { name: /^Pagamento Abrir calendário$/ }).fill("20/05/2026");
@@ -338,14 +339,24 @@ test.describe("Fluxos críticos", () => {
     await selecionarInvestidorNoTopo(page, investidor.nome);
     const ativo = page.getByRole("combobox", { name: "Ativo", exact: true });
     const resultado = page.getByRole("combobox", { name: "Resultado", exact: true });
-    await resultado.selectOption("lucro");
-    await expect(ativo.locator("option")).toHaveCount(1);
-    await expect(ativo).toHaveValue(String(noLucro.id));
-    await resultado.selectOption("prejuizo");
-    await expect(ativo.locator("option")).toHaveCount(1);
-    await expect(ativo).toHaveValue(String(noPrejuizo.id));
-    await resultado.selectOption("todos");
-    await expect(ativo.locator("option")).toHaveCount(2);
+    const listaAtivo = page.locator(`[id="${await ativo.getAttribute("aria-controls")}"]`);
+    await selecionarOpcaoPesquisavel(page, resultado, "lucro");
+    await expect(ativo).toHaveValue(noLucro.ticker);
+    await ativo.fill("");
+    await expect(listaAtivo.locator(`[data-value="${noLucro.id}"]`)).toBeVisible();
+    await expect(listaAtivo.locator(`[data-value="${noPrejuizo.id}"]`)).toHaveCount(0);
+    await page.getByRole("heading", { name: "Status do ativo" }).click();
+    await resultado.fill("prej");
+    const listaResultado = page.locator(`[id="${await resultado.getAttribute("aria-controls")}"]`);
+    await expect(listaResultado.getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(ativo).toHaveValue(noPrejuizo.ticker);
+    await selecionarOpcaoPesquisavel(page, resultado, "todos");
+    await ativo.fill("");
+    await expect(listaAtivo.locator(`[data-value="${noLucro.id}"]`)).toBeVisible();
+    await expect(listaAtivo.locator(`[data-value="${noPrejuizo.id}"]`)).toBeVisible();
+    await page.getByRole("heading", { name: "Status do ativo" }).click();
   });
 
   test("E2E-T-014 importar extrato B3 fictício: prévia, importar e desfazer", { tag: "@smoke" }, async ({ page, request }, testInfo) => {
@@ -358,7 +369,7 @@ test.describe("Fluxos críticos", () => {
     await esperarPaginaSemErro(page, "Operações");
     await page.getByRole("button", { name: "Importar extrato" }).click();
     const dialogo = page.getByRole("dialog", { name: "Importar extrato" });
-    await dialogo.getByRole("combobox", { name: "Investidor (CPF do extrato)", exact: true }).selectOption({ label: investidor.nome });
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor (CPF do extrato)", exact: true }), { label: investidor.nome });
     await dialogo.getByLabel("Arquivo (.xlsx)").setInputFiles(arquivo);
 
     await expect(dialogo.getByText("Relatório: Negociação")).toBeVisible();
@@ -393,8 +404,7 @@ test.describe("Fluxos críticos", () => {
     await esperarPaginaSemErro(page, "Proventos");
     await page.getByRole("button", { name: "Importar extrato" }).click();
     const dialogo = page.getByRole("dialog", { name: "Importar extrato" });
-    await dialogo.getByRole("combobox", { name: "Investidor (CPF do extrato)", exact: true })
-      .selectOption({ label: investidor.nome });
+    await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor (CPF do extrato)", exact: true }), { label: investidor.nome });
     await dialogo.getByRole("button", { name: "Colar dados da planilha" }).click();
     await dialogo.getByLabel("Cole as células copiadas, incluindo os cabeçalhos do modelo").fill(
       [

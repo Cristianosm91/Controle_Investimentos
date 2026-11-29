@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -370,7 +371,7 @@ export function Rentabilidade() {
               <div className="acoes">
                 <label>
                   Indicador
-                  <select
+                  <SeletorPesquisavel
                     aria-label="Indicador do gráfico de rentabilidade"
                     value={metricaGrafico}
                     onChange={(e) => {
@@ -381,7 +382,7 @@ export function Rentabilidade() {
                     {METRICAS_GRAFICO.map((item) => (
                       <option key={item.id} value={item.id}>{item.rotulo}</option>
                     ))}
-                  </select>
+                  </SeletorPesquisavel>
                 </label>
                 {BENCHMARKS.map((b) => (
                   <label key={b} className="check">
@@ -445,7 +446,7 @@ export function Rentabilidade() {
               : "Cada célula mostra o retorno do mês; o total anual compõe os retornos mensais. CDI e IBOV mostram as referências anuais compostas."} /></h3>
             <label>
               Indicador mensal
-              <select
+              <SeletorPesquisavel
                 aria-label="Indicador mensal de rentabilidade"
                 value={metricaMensal}
                 onChange={(e) => {
@@ -456,7 +457,7 @@ export function Rentabilidade() {
                 {METRICAS_MENSAIS.map((item) => (
                   <option key={item.id} value={item.id}>{item.rotulo}</option>
                 ))}
-              </select>
+              </SeletorPesquisavel>
             </label>
           </div>
           <MapaDeCalor meses={todosQ.data} metrica={metricaMensal} />

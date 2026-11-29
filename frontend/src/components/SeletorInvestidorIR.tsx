@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useEffect, useState } from "react";
 import { useInvestidor } from "../InvestidorContext";
 
@@ -25,13 +26,13 @@ export function SeletorInvestidorIR({ valor, aoMudar }: { valor: number | undefi
   return (
     <label className="check">
       Investidor (CPF)
-      <select value={valor ?? ""} onChange={(e) => aoMudar(Number(e.target.value))}>
+      <SeletorPesquisavel value={valor ?? ""} onChange={(e) => aoMudar(Number(e.target.value))}>
         {investidores.map((i) => (
           <option key={i.id} value={i.id}>
             {i.nome}
           </option>
         ))}
-      </select>
+      </SeletorPesquisavel>
     </label>
   );
 }

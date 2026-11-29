@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, query } from "../../api";
@@ -104,10 +105,10 @@ export function ClassesAtivos() {
       <div className="acoes">
         <label>
           Exibir
-          <select value={mostrarTodos ? "todos" : "abertos"} onChange={(e) => setMostrarTodos(e.target.value === "todos")}>
+          <SeletorPesquisavel value={mostrarTodos ? "todos" : "abertos"} onChange={(e) => setMostrarTodos(e.target.value === "todos")}>
             <option value="abertos">Posições abertas</option>
             <option value="todos">Todos os ativos</option>
-          </select>
+          </SeletorPesquisavel>
         </label>
         {mostrarTodos && (
           <input
@@ -156,7 +157,7 @@ export function ClassesAtivos() {
                     {ativo.aberta === null && <span className="etiqueta">Situação indisponível</span>}
                   </td>
                   <td>
-                    <select
+                    <SeletorPesquisavel
                       aria-label={`Classe de ${ativo.ticker}`}
                       value={ativo.classe}
                       disabled={alterarClasse.isPending}
@@ -168,10 +169,10 @@ export function ClassesAtivos() {
                           {classe}
                         </option>
                       ))}
-                    </select>
+                    </SeletorPesquisavel>
                   </td>
                   <td>
-                    <select
+                    <SeletorPesquisavel
                       aria-label={`Bolsa de ${ativo.ticker}`}
                       value={bolsa}
                       disabled={alterarClasse.isPending}
@@ -190,10 +191,10 @@ export function ClassesAtivos() {
                       {BOLSAS.map((mercado) => (
                         <option key={mercado} value={mercado}>{mercado}</option>
                       ))}
-                    </select>
+                    </SeletorPesquisavel>
                   </td>
                   <td>
-                    <select
+                    <SeletorPesquisavel
                       aria-label={`Moeda de ${ativo.ticker}`}
                       value={ativo.moeda}
                       disabled={alterarClasse.isPending}
@@ -210,7 +211,7 @@ export function ClassesAtivos() {
                       {["BRL", "USD", "EUR"].map((moeda) => (
                         <option key={moeda} value={moeda}>{moeda}</option>
                       ))}
-                    </select>
+                    </SeletorPesquisavel>
                   </td>
                   <td>
                     <input
@@ -239,7 +240,7 @@ export function ClassesAtivos() {
                     />
                   </td>
                   <td>
-                    <select
+                    <SeletorPesquisavel
                       aria-label={`Exposição real de ${ativo.ticker}`}
                       value={ativo.classe_exposicao ?? ""}
                       disabled={alterarClasse.isPending}
@@ -252,11 +253,11 @@ export function ClassesAtivos() {
                       {classes.map((classe) => (
                         <option key={classe} value={classe}>{classe}</option>
                       ))}
-                    </select>
+                    </SeletorPesquisavel>
                   </td>
                   <td>
                     {(ativo.classe_exposicao ?? ativo.classe) === "FII" ? (
-                      <select
+                      <SeletorPesquisavel
                         aria-label={`Tipo de FII de ${ativo.ticker}`}
                         value={ativo.tipo_fii ?? ""}
                         disabled={alterarClasse.isPending}
@@ -268,7 +269,7 @@ export function ClassesAtivos() {
                         {Object.entries(TIPOS_FII).map(([valor, rotulo]) => (
                           <option key={valor} value={valor}>{rotulo}</option>
                         ))}
-                      </select>
+                      </SeletorPesquisavel>
                     ) : (
                       <span className="sutil">—</span>
                     )}

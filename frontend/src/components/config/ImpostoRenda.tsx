@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, query } from "../../api";
@@ -280,13 +281,13 @@ function RegrasFiscais() {
           <h3>{form.id ? "Editar regra" : "Nova regra"}</h3>
           <label>
             Categoria
-            <select value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value })}>
+            <SeletorPesquisavel value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value })}>
               {Object.entries(dominio?.categorias_ir ?? {}).map(([c, rotulo]) => (
                 <option key={c} value={c}>
                   {rotulo}
                 </option>
               ))}
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label>
             Início da vigência
@@ -306,10 +307,10 @@ function RegrasFiscais() {
           </label>
           <label>
             Apuração
-            <select value={form.apuracao} onChange={(e) => setForm({ ...form, apuracao: e.target.value as FormRegra["apuracao"] })}>
+            <SeletorPesquisavel value={form.apuracao} onChange={(e) => setForm({ ...form, apuracao: e.target.value as FormRegra["apuracao"] })}>
               <option value="MENSAL">Mensal</option>
               <option value="ANUAL">Anual (exterior)</option>
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label className="largura-total">
             Observação

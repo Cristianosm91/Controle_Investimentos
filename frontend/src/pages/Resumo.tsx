@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -157,7 +158,7 @@ export function Resumo() {
               <strong className={classeSinal(retornoSimples)}>{percentual(retornoSimples)}</strong>
               <small className="sutil">
                 <label className="visualmente-oculto" htmlFor="base-retorno-simples">Base do retorno simples</label>
-                <select
+                <SeletorPesquisavel
                   id="base-retorno-simples"
                   className="seletor-discreto"
                   value={baseRetorno}
@@ -165,7 +166,7 @@ export function Resumo() {
                 >
                   <option value="aportado">sobre o aportado</option>
                   <option value="investido">sobre o investido</option>
-                </select>{" "}
+                </SeletorPesquisavel>{" "}
                 · {moeda(conta?.resultado)} ·{" "}
                 <button type="button" className="link" onClick={() => setEntender(true)}>Entender retorno simples</button>
               </small>

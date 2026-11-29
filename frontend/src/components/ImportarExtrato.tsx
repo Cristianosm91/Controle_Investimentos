@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "./SeletorPesquisavel";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useMemo, useState } from "react";
 import { api, query } from "../api";
@@ -124,7 +125,7 @@ export function ImportarExtrato({ aoFechar }: { aoFechar: () => void }) {
         <div className="formulario em-linha">
           <label>
             Investidor (CPF do extrato)
-            <select
+            <SeletorPesquisavel
               value={investidor}
               onChange={(e) => {
                 setInvestidor(e.target.value);
@@ -142,7 +143,7 @@ export function ImportarExtrato({ aoFechar }: { aoFechar: () => void }) {
                   {i.nome}
                 </option>
               ))}
-            </select>
+            </SeletorPesquisavel>
           </label>
           <label>
             Arquivo (.xlsx)
@@ -397,11 +398,11 @@ export function ImportarExtrato({ aoFechar }: { aoFechar: () => void }) {
                               </label>
                               <label>
                                 Moeda
-                                <select value={correcoes[l.numero]?.moeda ?? l.campos.moeda ?? "BRL"} onChange={(e) => editarCampo(l.numero, "moeda", e.target.value)}>
+                                <SeletorPesquisavel value={correcoes[l.numero]?.moeda ?? l.campos.moeda ?? "BRL"} onChange={(e) => editarCampo(l.numero, "moeda", e.target.value)}>
                                   <option>BRL</option>
                                   <option>USD</option>
                                   <option>EUR</option>
-                                </select>
+                                </SeletorPesquisavel>
                               </label>
                               <div className="acoes">
                                 <button disabled={previa.isPending} onClick={() => revalidar(l)}>

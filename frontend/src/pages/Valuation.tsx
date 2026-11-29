@@ -1,3 +1,4 @@
+import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -201,11 +202,11 @@ export function Valuation() {
         </label>
         <label className="valuation-classe">
           Classe (se novo)
-          <select value={classeNova} onChange={(evento) => setClasseNova(evento.target.value as typeof classeNova)}>
+          <SeletorPesquisavel value={classeNova} onChange={(evento) => setClasseNova(evento.target.value as typeof classeNova)}>
             <option value="AÇÃO">Ação</option>
             <option value="FII">FII</option>
             <option value="FIAGRO">Fiagro</option>
-          </select>
+          </SeletorPesquisavel>
         </label>
         <button className="valuation-salvar" disabled={preparar.isPending}>
           {preparar.isPending ? "BUSCANDO…" : "CALCULAR"}

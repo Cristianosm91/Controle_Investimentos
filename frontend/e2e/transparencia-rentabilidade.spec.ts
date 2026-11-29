@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, selecionarInvestidorNoTopo, semear, test } from "./apoio";
+import { expect, selecionarInvestidorNoTopo, selecionarOpcaoPesquisavel, semear, test } from "./apoio";
 
 const violacoesGraves = async (page: Page, seletor: string) =>
   (await new AxeBuilder({ page }).include(seletor).analyze()).violations.filter(
@@ -77,11 +77,11 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   }
   await page.getByRole("button", { name: "Desde o início", exact: true }).click();
   await expect(page.locator(".evolucao-resumo")).toContainText("Patrimônio atual");
-  await page.getByLabel("Visualização").selectOption("linhas");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Visualização"), "linhas");
   const evolucao = page.locator(".painel").filter({ has: page.getByRole("heading", { name: /Evolução do patrimônio/ }) });
   await evolucao.getByText("Ver dados do gráfico").click();
   await expect(evolucao.getByRole("columnheader", { name: "Patrimônio" })).toBeVisible();
-  await page.getByLabel("Visualização").selectOption("barras");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Visualização"), "barras");
 
   await page.getByRole("button", { name: "Entender as rentabilidades" }).click();
   const dialogo = page.getByRole("dialog", { name: /Entender as rentabilidades/ });
@@ -101,13 +101,13 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   await expect(page.locator(".card").filter({ hasText: "Retorno simples no período" })).toBeVisible();
   await expect(page.locator(".card").filter({ hasText: "TWR no período" })).toBeVisible();
   await expect(page.locator(".card").filter({ hasText: "TIR a.a. no período" })).toBeVisible();
-  await page.getByLabel("Indicador do gráfico de rentabilidade").selectOption("retorno_simples");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Indicador do gráfico de rentabilidade"), "retorno_simples");
   await expect(page.getByRole("heading", { name: /Retorno simples acumulado × referências/ })).toBeVisible();
-  await page.getByLabel("Indicador do gráfico de rentabilidade").selectOption("tir_am");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Indicador do gráfico de rentabilidade"), "tir_am");
   await expect(page.getByRole("heading", { name: /TIR anualizada × referências/ })).toBeVisible();
-  await page.getByLabel("Indicador mensal de rentabilidade").selectOption("retorno_simples");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Indicador mensal de rentabilidade"), "retorno_simples");
   await expect(page.getByRole("heading", { name: "Retorno simples mensal" })).toBeVisible();
-  await page.getByLabel("Indicador mensal de rentabilidade").selectOption("tir_am");
+  await selecionarOpcaoPesquisavel(page, page.getByLabel("Indicador mensal de rentabilidade"), "tir_am");
   await expect(page.getByRole("heading", { name: "TIR mensal equivalente" })).toBeVisible();
   await page.getByRole("button", { name: "Desde o início" }).click();
   await expect(page.getByRole("heading", { name: "Risco no período" })).toBeVisible();
@@ -121,14 +121,14 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
 test("filtros de datas oferecem períodos padrão em listas e relatórios", async ({ page }) => {
   await page.goto("/operacoes");
   const filtroOperacoes = page.getByLabel("Período rápido");
-  await expect(filtroOperacoes).toHaveValue("tudo");
-  await filtroOperacoes.selectOption("6m");
+  await expect(filtroOperacoes).toHaveValue("Desde o início");
+  await selecionarOpcaoPesquisavel(page, filtroOperacoes, "6m");
   await expect(page.getByLabel("Data inicial")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
   await expect(page.getByLabel("Data final")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
 
   await page.goto("/relatorios");
   const filtroRelatorios = page.getByLabel("Período rápido");
-  await filtroRelatorios.selectOption("5a");
+  await selecionarOpcaoPesquisavel(page, filtroRelatorios, "5a");
   await expect(page.getByLabel("Data inicial")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
   await expect(page.getByLabel("Data final")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
 });
