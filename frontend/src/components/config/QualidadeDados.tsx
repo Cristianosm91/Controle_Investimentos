@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { api, query } from "../../api";
 import { useInvestidor } from "../../InvestidorContext";
 import type { Verificacao } from "../../tipos";
+import { QualidadeCotacoes } from "./QualidadeCotacoes";
 
 const ROTULO: Record<Verificacao["severidade"], string> = { erro: "Erro", aviso: "Atenção", info: "Informativo" };
 
@@ -58,6 +59,7 @@ export function QualidadeDados() {
         Pendências que distorcem posição, preço médio, rentabilidade ou IR, para os investidores selecionados no topo. Erros devem ser
         corrigidos; os demais itens melhoram a precisão das telas. Duplicidades de corretoras são verificadas globalmente.
       </p>
+      <QualidadeCotacoes />
       {error && <div className="erro">{(error as Error).message}</div>}
       {tratamento.error && <div className="erro">{(tratamento.error as Error).message}</div>}
       {isLoading && <p>Verificando…</p>}

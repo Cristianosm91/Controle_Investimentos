@@ -6,6 +6,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+- Resumo: opção de visualizar a evolução do patrimônio em linhas ou barras.
+
+### Alterado
+- Qualidade das cotações movida para Configurações → Dados → Qualidade dos dados.
+- Cards de retorno simples, TWR e TIR em sequência, com acesso às explicações e comparação das bases do retorno simples.
+- Portfólio: ordenação inicial por classe também ao trocar de visão.
+
 ## [1.7.1] - 2026-11-28
 
 ### Alterado

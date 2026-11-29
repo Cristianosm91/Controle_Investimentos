@@ -108,7 +108,13 @@ export function PainelEntender({ analise }: { analise: AnaliseRentabilidade }) {
           <strong className={classeSinal(c.retorno_simples)}>{percentual(c.retorno_simples)}</strong>
           <p className="sutil">
             Quanto você ganhou ({moeda(c.resultado)}) sobre o capital aplicado ({moeda(c.capital_aplicado)}: patrimônio inicial +
-            aportes líquidos). Aportes grandes e recentes “amassam” esse número.
+            aportes líquidos). No Resumo, também é possível dividir o mesmo resultado pelo capital investido atual.
+            A primeira base considera os fluxos de dinheiro; a segunda considera o investimento atual. Aportes grandes e recentes
+            “amassam” esse número.
+          </p>
+          <p className="sutil">
+            Exemplo: resultado de R$ 2.000 sobre R$ 10.000 aportados corresponde a 20%; sobre R$ 11.000 investidos,
+            corresponde a 18,18%. O lucro é o mesmo: muda apenas a base usada para compará-lo.
           </p>
         </div>
         <div>

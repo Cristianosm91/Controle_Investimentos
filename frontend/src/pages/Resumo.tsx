@@ -20,13 +20,6 @@ function Pct({ v }: { v: number | null | undefined }) {
   return <span className={classeSinal(v)}>{percentual(v)}</span>;
 }
 
-function idadeCotacaoDias(cotacao: string): number {
-  const [ano, mes, dia] = cotacao.slice(0, 10).split("-").map(Number);
-  const hoje = new Date();
-  const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  return Math.trunc((hojeUtc - Date.UTC(ano, mes - 1, dia)) / 86_400_000);
-}
-
 type BaseRetorno = "aportado" | "investido";
 const CHAVE_BASE_RETORNO = "investhub:resumo:base-retorno";
 
@@ -67,25 +60,6 @@ export function Resumo() {
   const posicoesAbertas = (posicoes.data ?? []).filter(
     (p) => p.quantidade > 0 && (classesSelecionadas === null || classesSelecionadas.includes(p.classe)),
   );
-  const cotacoesMonitoradas = posicoesAbertas.filter((p) => automaticos.has(p.ativo_id));
-  const cotacoesAusentes = cotacoesMonitoradas.filter((p) => !p.cotacao_data);
-  const cotacoesDefasadas = cotacoesMonitoradas.filter(
-    (p) => p.cotacao_data && cotacaoDesatualizada(p.cotacao_data, p.classe),
-  );
-  const cotacaoMaisRecente = [...cotacoesMonitoradas]
-    .filter((p) => p.cotacao_data)
-    .sort((a, b) => (b.cotacao_data ?? "").localeCompare(a.cotacao_data ?? ""))[0];
-  const idadeCotacaoMaisRecente = cotacaoMaisRecente?.cotacao_data
-    ? idadeCotacaoDias(cotacaoMaisRecente.cotacao_data)
-    : null;
-  const textoIdadeCotacao =
-    idadeCotacaoMaisRecente === null
-      ? ""
-      : idadeCotacaoMaisRecente === 0
-        ? "hoje"
-        : idadeCotacaoMaisRecente > 0
-          ? `há ${idadeCotacaoMaisRecente} dia(s)`
-          : `data futura (${Math.abs(idadeCotacaoMaisRecente)} dia(s))`;
   const primeiroAcessoSemInvestidor = posicoes.isSuccess && investidores.filter((i) => i.ativo).length === 0;
   const carteiraSemPosicoes =
     posicoes.isSuccess && investidores.some((i) => i.ativo) && (posicoes.data ?? []).length === 0;
@@ -175,8 +149,8 @@ export function Resumo() {
                   titulo="Retorno simples"
                   texto={
                     conta
-                      ? `Pelo fluxo de caixa desde o início: patrimônio ${moeda(conta.patrimonio_final)} + vendas e amortizações ${moeda(conta.vendas + conta.amortizacoes)} + proventos e aluguel ${moeda(conta.proventos + conta.aluguel)} − compras ${moeda(conta.compras)} = ${moeda(conta.resultado)}. Dividido pelo ${baseRetorno === "aportado" ? `valor aportado (dinheiro novo: ${moeda(conta.aporte_liquido)})` : `valor investido (${moeda(r.investido)})`}. Pode diferir do lucro total quando há bonificação com custo atribuído.`
-                      : "Resultado em reais pelo fluxo de caixa, dividido pelo valor aportado ou pelo investido."
+                      ? `O resultado pelo fluxo de caixa é ${moeda(conta.resultado)}. Sobre o aportado, ele é dividido pelo aporte líquido histórico (${moeda(conta.aporte_liquido)}): compras menos vendas, amortizações, transferências e rendimentos. Sobre o investido, é dividido pelo capital investido atual (${moeda(r.investido)}). O resultado é o mesmo; muda apenas a base. Pode diferir do lucro total quando há bonificação com custo atribuído.`
+                      : "As duas opções dividem o mesmo resultado pelo aporte líquido histórico ou pelo capital investido atual. Muda apenas a base da comparação."
                   }
                 />
               </span>
@@ -192,24 +166,16 @@ export function Resumo() {
                   <option value="aportado">sobre o aportado</option>
                   <option value="investido">sobre o investido</option>
                 </select>{" "}
-                · {moeda(conta?.resultado)}
+                · {moeda(conta?.resultado)} ·{" "}
+                <button type="button" className="link" onClick={() => setEntender(true)}>Entender retorno simples</button>
               </small>
-            </div>
-            <div className="card">
-              <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
-              <strong className={classeSinal(r.aluguel_total)}>{moeda(r.aluguel_total)}</strong>
-              <small className="sutil">resultado líquido já incluído no lucro total</small>
-            </div>
-            <div className="card">
-              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
-              <strong>{moeda(r.proventos_12m)}</strong>
-              <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
             </div>
             <div className="card">
               <span>TWR desde o início <AjudaIndicador titulo="TWR desde o início" texto="Rentabilidade como a cota de um fundo: encadeia o retorno de cada mês e ignora o efeito de quando e quanto você aportou. É a medida para comparar com CDI e Ibovespa." /></span>
               <strong className={classeSinal(desdeInicio?.twr)}>{percentual(desdeInicio?.twr)}</strong>
               <small className="sutil">
-                {analise.data?.twr_aa != null ? `${percentual(analise.data.twr_aa)} a.a. · ` : ""}CDI {percentual(desdeInicio?.cdi)}
+                {analise.data?.twr_aa != null ? `${percentual(analise.data.twr_aa)} a.a. · ` : ""}CDI {percentual(desdeInicio?.cdi)} ·{" "}
+                <button type="button" className="link" onClick={() => setEntender(true)}>Entender TWR</button>
               </small>
             </div>
             <div className="card">
@@ -222,6 +188,16 @@ export function Resumo() {
                 </button>
               </small>
             </div>
+            <div className="card">
+              <span>Aluguel BTC <AjudaIndicador titulo="Aluguel BTC" texto="Soma dos rendimentos líquidos de aluguel de ações registrados; já está incluída no lucro total." /></span>
+              <strong className={classeSinal(r.aluguel_total)}>{moeda(r.aluguel_total)}</strong>
+              <small className="sutil">resultado líquido já incluído no lucro total</small>
+            </div>
+            <div className="card">
+              <span>Proventos (12 meses) <AjudaIndicador titulo="Proventos (12 meses)" texto={`Soma dos proventos líquidos nos últimos 365 dias. YoC = proventos 12 meses ÷ investido: ${moeda(r.proventos_12m)} ÷ ${moeda(r.investido)} = ${percentual(r.yoc_12m)}. O total abaixo considera o histórico.`} /></span>
+              <strong>{moeda(r.proventos_12m)}</strong>
+              <small className="sutil">YoC {percentual(r.yoc_12m)} · total {moeda(r.proventos_total)}</small>
+            </div>
           </div>
           {entender && (
             <ModalEntender
@@ -230,39 +206,6 @@ export function Resumo() {
               filtros={{ classes }}
               aoFechar={() => setEntender(false)}
             />
-          )}
-
-          {posicoes.isSuccess && posicoesAbertas.length > 0 && (
-            <div className="painel" aria-labelledby="qualidade-cotacoes">
-              <h2 id="qualidade-cotacoes">Qualidade das cotações</h2>
-              <p className="sutil">
-                Status baseado na origem e data disponíveis. A indicação de defasagem reutiliza a regra já usada no Portfólio;
-                não representa uma validação de feriados nem uma garantia de atualização intradiária.
-              </p>
-              {cotacoesMonitoradas.length > 0 ? (
-                <>
-                  <dl className="lista-resumo">
-                    <div><dt>Sem cotação registrada</dt><dd>{cotacoesAusentes.length}</dd></div>
-                    <div><dt>Anterior ao limite atual</dt><dd>{cotacoesDefasadas.length}</dd></div>
-                    <div>
-                      <dt>Última data disponível</dt>
-                      <dd>
-                        {cotacaoMaisRecente?.cotacao_data
-                          ? `${data(cotacaoMaisRecente.cotacao_data)} · ${cotacaoMaisRecente.cotacao_fonte ?? "fonte não informada"} · ${textoIdadeCotacao}`
-                          : "—"}
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="sutil">
-                    Ativos sem preço registrado ou com cotação defasada podem afetar a leitura do patrimônio e da rentabilidade.
-                    Em meses sem cotação histórica, a série existente usa o custo. Confira os tickers no{" "}
-                    <Link to="/portfolio">Portfólio</Link>.
-                  </p>
-                </>
-              ) : (
-                <p>Não há posições com cotação automática para monitorar.</p>
-              )}
-            </div>
           )}
 
           <div className="paineis">

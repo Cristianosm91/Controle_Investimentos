@@ -23,6 +23,7 @@ test("portfólio mostra a conta do preço médio, a calculadora passo a passo e 
   await page.goto("/portfolio");
   const visoes = page.getByRole("group", { name: "Visões do portfólio" });
   await visoes.getByRole("button", { name: "Rentabilidade" }).click();
+  await expect(page.getByRole("columnheader", { name: "Classe" })).toHaveAttribute("aria-sort", "ascending");
   const linha = page.getByRole("row").filter({ hasText: aberto.ticker });
 
   const pm = linha.getByRole("button", { name: "Preço médio contábil R$ 15,00 (ver a conta)" });
@@ -43,6 +44,7 @@ test("portfólio mostra a conta do preço médio, a calculadora passo a passo e 
   await expect(dialogo).toHaveCount(0);
 
   await visoes.getByRole("button", { name: /^Encerradas/ }).click();
+  await expect(page.getByRole("columnheader", { name: "Classe" })).toHaveAttribute("aria-sort", "ascending");
   const linhaEncerrada = page.getByRole("row").filter({ hasText: encerrado.ticker });
   await expect(linhaEncerrada).toContainText("03/03/2025");
   await expect(linhaEncerrada.getByRole("button", { name: "Resultado total R$ 50,00 (ver a conta)" })).toBeVisible();
@@ -57,9 +59,25 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
 
   await page.goto("/");
   await expect(page.locator(".card").filter({ hasText: "Retorno simples" })).toBeVisible();
+  const cards = page.locator(".cards > .card");
+  const titulos = await cards.allTextContents();
+  const simples = titulos.findIndex((texto) => texto.includes("Retorno simples"));
+  expect(titulos[simples + 1]).toContain("TWR desde o início");
+  expect(titulos[simples + 2]).toContain("TIR");
+  for (const nome of ["Entender retorno simples", "Entender TWR"]) {
+    await page.getByRole("button", { name: nome, exact: true }).click();
+    await expect(page.getByRole("dialog", { name: /Entender as rentabilidades/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+  await expect(page.getByRole("heading", { name: "Qualidade das cotações" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Evolução do patrimônio/ })).toBeVisible();
   await page.getByRole("button", { name: "Desde o início", exact: true }).click();
   await expect(page.locator(".evolucao-resumo")).toContainText("Patrimônio atual");
+  await page.getByLabel("Visualização").selectOption("linhas");
+  const evolucao = page.locator(".painel").filter({ has: page.getByRole("heading", { name: /Evolução do patrimônio/ }) });
+  await evolucao.getByText("Ver dados do gráfico").click();
+  await expect(evolucao.getByRole("columnheader", { name: "Patrimônio" })).toBeVisible();
+  await page.getByLabel("Visualização").selectOption("barras");
 
   await page.getByRole("button", { name: "Entender as rentabilidades" }).click();
   const dialogo = page.getByRole("dialog", { name: /Entender as rentabilidades/ });
@@ -68,6 +86,9 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   await expect(dialogo.locator(".entender-explicacao li").first()).toBeVisible();
   expect(await violacoesGraves(page, ".modal")).toEqual([]);
   await page.keyboard.press("Escape");
+
+  await page.goto("/configuracoes?secao=qualidade");
+  await expect(page.getByRole("heading", { name: "Qualidade das cotações" })).toBeVisible();
 
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Desde o início" }).click();

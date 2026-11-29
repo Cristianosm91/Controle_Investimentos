@@ -3,7 +3,7 @@ import { classeSinal, moeda, moedaCompacta, percentual } from "../formato";
 import type { MesRentabilidade } from "../tipos";
 import { AjudaIndicador } from "./AjudaIndicador";
 import { useAnalise, type FiltrosAnalise } from "./EntenderRentabilidade";
-import { GraficoBarrasEmpilhadas } from "./Graficos";
+import { GraficoBarrasEmpilhadas, GraficoLinhas } from "./Graficos";
 
 const PERIODOS = [
   { id: 6, rotulo: "6 meses" },
@@ -28,6 +28,7 @@ export function EvolucaoPatrimonio({
 }) {
   const [periodo, setPeriodo] = useState<number>(12);
   const [anual, setAnual] = useState(false);
+  const [visualizacao, setVisualizacao] = useState<"barras" | "linhas">("barras");
   const recorte = periodo && meses.length > periodo ? meses.slice(-periodo) : meses;
   const inicio = recorte.length ? `${recorte[0].data.slice(0, 7)}-01` : undefined;
   const { data: analise } = useAnalise(investidores, filtros, periodo ? inicio : undefined, recorte.length > 0);
@@ -44,10 +45,17 @@ export function EvolucaoPatrimonio({
           Evolução do patrimônio{" "}
           <AjudaIndicador
             titulo="Evolução do patrimônio"
-            texto="Cada barra é o patrimônio no fim do mês (ou do ano): a parte de baixo é o valor investido (custo das posições abertas) e a de cima, o ganho de capital (ou a perda, em vermelho). Sem cotação histórica, o mês usa o custo."
+            texto="Mostra o patrimônio e o valor investido no fim do mês (ou do ano). Nas barras, a parte superior representa o ganho ou a perda de capital; em linhas, cada valor tem sua própria série. Sem cotação histórica, o mês usa o custo."
           />
         </h3>
         <div className="acoes">
+          <label>
+            Visualização
+            <select value={visualizacao} onChange={(e) => setVisualizacao(e.target.value as "barras" | "linhas")}>
+              <option value="barras">Barras</option>
+              <option value="linhas">Linhas</option>
+            </select>
+          </label>
           <label className="check">
             <input type="checkbox" checked={anual} onChange={(e) => setAnual(e.target.checked)} />
             Anual
@@ -118,14 +126,26 @@ export function EvolucaoPatrimonio({
             </div>
           </dl>
         )}
-        <GraficoBarrasEmpilhadas
-          titulo="Evolução do patrimônio"
-          datas={barras.map((m) => m.data)}
-          investido={barras.map((m) => m.investido)}
-          mercado={barras.map((m) => m.mercado)}
-          formatar={moedaCompacta}
-          rotuloData={anual ? ano : undefined}
-        />
+        {visualizacao === "barras" ? (
+          <GraficoBarrasEmpilhadas
+            titulo="Evolução do patrimônio"
+            datas={barras.map((m) => m.data)}
+            investido={barras.map((m) => m.investido)}
+            mercado={barras.map((m) => m.mercado)}
+            formatar={moedaCompacta}
+            rotuloData={anual ? ano : undefined}
+          />
+        ) : (
+          <GraficoLinhas
+            titulo="Evolução do patrimônio"
+            datas={barras.map((m) => m.data)}
+            series={[
+              { nome: "Valor investido", cor: "var(--primaria)", valores: barras.map((m) => m.investido) },
+              { nome: "Patrimônio", cor: "var(--positivo)", valores: barras.map((m) => m.mercado) },
+            ]}
+            formatar={moedaCompacta}
+          />
+        )}
       </div>
     </div>
   );

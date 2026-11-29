@@ -762,7 +762,7 @@ export function Portfolio() {
         <div className="abas" role="group" aria-label="Visões do portfólio">
           {(["Resumo", "Rentabilidade", "Proventos", "Valuation", "Encerradas"] as const).map((visao) => (
             <button key={visao} type="button" className={`aba${aba === visao ? " ativa" : ""}`}
-              aria-pressed={aba === visao} onClick={() => { setAba(visao); setOrdem({ chave: visao === "Encerradas" ? "data_encerramento" : "ticker", desc: visao === "Encerradas" }); }}>
+              aria-pressed={aba === visao} onClick={() => { setAba(visao); setOrdem({ chave: "classe", desc: false }); }}>
               {visao}
               {visao === "Encerradas" && encerradas.length > 0 && <span className="sutil"> ({encerradas.length})</span>}
             </button>
