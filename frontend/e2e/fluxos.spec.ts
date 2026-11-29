@@ -18,6 +18,21 @@ const PASTA_E2E = path.dirname(fileURLToPath(import.meta.url));
 const PYTHON = process.env.E2E_PYTHON ?? path.resolve(PASTA_E2E, "..", "..", ".venv", "Scripts", "python.exe");
 
 test.describe("Fluxos críticos", () => {
+  test("Metas alinha data-alvo e aporte mensal com rentabilidade real", async ({ page }) => {
+    await page.goto("/metas");
+    await page.getByRole("button", { name: "+ Nova meta" }).click();
+    const dialogo = page.getByRole("dialog", { name: "Nova meta" });
+    const campo = (rotulo: string) => dialogo.locator("label").filter({ hasText: rotulo }).locator("input").first();
+    const campos = [
+      dialogo.locator("label").filter({ hasText: "Data-alvo" }).locator(".campo-data input[type='text']"),
+      campo("Aporte mensal (R$)"),
+      campo("Rentabilidade real a.a. (%)"),
+    ];
+    const posicoes = await Promise.all(campos.map((campo) => campo.evaluate((el) => el.getBoundingClientRect().top)));
+    expect(posicoes[0]).toBe(posicoes[1]);
+    expect(posicoes[1]).toBe(posicoes[2]);
+  });
+
   test("E2E-T-027/008 cadastrar investidor, lançar compra e venda e ver a posição no Portfólio", { tag: "@smoke" }, async ({ page }) => {
     const nome = nomeFicticio();
     const ticker = tickerFicticio();
