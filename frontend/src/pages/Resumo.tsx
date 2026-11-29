@@ -37,7 +37,7 @@ export function Resumo() {
   const { filtro, investidores } = useInvestidor();
   const { data: ativos = [] } = useAtivos();
   const [classesSelecionadas, setClassesSelecionadas] = useState<string[] | null>(null);
-  const [periodo, setPeriodo] = useState<Periodo>("tudo");
+  const [periodo, setPeriodo] = useState<Periodo>("12m");
   const [baseRetorno, setBaseRetorno] = useState<BaseRetorno>(lerBaseRetorno);
   const [entender, setEntender] = useState(false);
   const opcoesClasses = [...new Set(ativos.map((ativo) => ativo.classe))].sort()
@@ -104,14 +104,19 @@ export function Resumo() {
           selecionados={classesSelecionadas}
           aoMudar={setClassesSelecionadas}
         />
-        <label className="resumo-periodo">
-          <span>Período</span>
-          <SeletorPesquisavel value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
-            {PERIODOS.map((opcao) => (
-              <option key={opcao.id} value={opcao.id}>{opcao.rotulo}</option>
-            ))}
-          </SeletorPesquisavel>
-        </label>
+        <div className="resumo-periodo abas sem-borda" role="group" aria-label="Período">
+          {PERIODOS.map((opcao) => (
+            <button
+              key={opcao.id}
+              type="button"
+              className={opcao.id === periodo ? "aba ativa" : "aba"}
+              aria-pressed={opcao.id === periodo}
+              onClick={() => setPeriodo(opcao.id)}
+            >
+              {opcao.rotulo}
+            </button>
+          ))}
+        </div>
       </div>
       {(resumo.error ?? mensal.error) && <div className="erro">{((resumo.error ?? mensal.error) as Error).message}</div>}
       {resumo.isLoading && <p>Carregando…</p>}
