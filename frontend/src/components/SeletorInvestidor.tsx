@@ -46,6 +46,7 @@ export function SeletorInvestidor() {
         type="button"
         ref={botaoRef}
         className="seletor-botao"
+        title={rotulo}
         onClick={() => setAberto(!aberto)}
         aria-expanded={aberto}
         aria-controls={menuId}

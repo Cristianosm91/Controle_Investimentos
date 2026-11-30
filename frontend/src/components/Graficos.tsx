@@ -75,12 +75,23 @@ function escala(minDados: number, maxDados: number, alvoMarcas = 5) {
   return { min: inicio, max: fim, marcas };
 }
 
-/** Índices dos rótulos do eixo X, no máximo ~8 para não sobrepor. */
-function rotulosX(total: number): number[] {
-  const passo = Math.max(1, Math.ceil(total / 8));
+/** Espaço horizontal reservado a cada rótulo do eixo X ("dez./2025" mede ~42px em 9px). */
+const LARGURA_ROTULO_X = 52;
+
+/** Índices dos rótulos do eixo X: no máximo ~8 e só quantos cabem na largura útil, para não sobrepor. */
+function rotulosX(total: number, larguraUtil: number): number[] {
+  if (total <= 0) return [];
+  const cabem = Math.max(2, Math.min(8, Math.floor(larguraUtil / LARGURA_ROTULO_X)));
+  const passo = Math.max(1, Math.ceil(total / cabem));
   const lista = [];
   for (let i = 0; i < total; i += passo) lista.push(i);
-  if (lista[lista.length - 1] !== total - 1) lista.push(total - 1);
+  const ultimo = total - 1;
+  if (lista[lista.length - 1] !== ultimo) {
+    // O último ponto sempre aparece; o rótulo anterior sai se ficaria colado a ele.
+    const pixelsPorPonto = larguraUtil / total;
+    if (lista.length > 1 && (ultimo - lista[lista.length - 1]) * pixelsPorPonto < LARGURA_ROTULO_X) lista.pop();
+    lista.push(ultimo);
+  }
   return lista;
 }
 
@@ -218,7 +229,7 @@ export function GraficoLinhas({ datas, series, formatar, altura = 210, zero = fa
         {zero && min < 0 && max > 0 && (
           <line x1={MARGEM.esquerda} x2={largura - MARGEM.direita} y1={y(0)} y2={y(0)} className="linha-zero" />
         )}
-        {rotulosX(datas.length).map((i) => (
+        {rotulosX(datas.length, w).map((i) => (
           <text key={i} x={x(i)} y={altura - 6} textAnchor="middle" className="eixo">
             {mesAno(datas[i])}
           </text>
@@ -347,7 +358,7 @@ export function GraficoBarras({
             opacity={foco === null || foco === i ? 1 : 0.5}
           />
         ))}
-        {rotulosX(datas.length).map((i) => (
+        {rotulosX(datas.length, w).map((i) => (
           <text key={i} x={MARGEM.esquerda + (i + 0.5) * largura} y={altura - 6} textAnchor="middle" className="eixo">
             {mesAno(datas[i])}
           </text>
@@ -455,7 +466,7 @@ export function GraficoBarrasEmpilhadas({
             </g>
           );
         })}
-        {rotulosX(datas.length).map((i) => (
+        {rotulosX(datas.length, w).map((i) => (
           <text key={i} x={MARGEM.esquerda + (i + 0.5) * largura} y={altura - 6} textAnchor="middle" className="eixo">
             {rotuloData(datas[i])}
           </text>

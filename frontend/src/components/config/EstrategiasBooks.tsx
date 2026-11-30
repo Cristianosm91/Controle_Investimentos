@@ -67,6 +67,7 @@ function Estrategias() {
       <p className="sutil">Divisão de primeiro nível do portfólio (ex.: renda variável × renda fixa). Os pesos devem somar 100%.</p>
       {erro && <div className="erro">{(erro as Error).message}</div>}
       {selecao.acoes}
+      <div className="tabela-rolagem">
       <table className="tabela compacta">
         <thead>
           <tr>
@@ -100,6 +101,7 @@ function Estrategias() {
           </tr>
         </tbody>
       </table>
+      </div>
       <form className="formulario" onSubmit={enviar}>
         <h3>{form.id ? "Editar estratégia" : "Nova estratégia"}</h3>
         <label>
@@ -420,6 +422,7 @@ function Excecoes() {
       <p className="sutil">Distribui um ativo entre books (ex.: um ETF 50% Ações e 50% Invest Exterior). Substitui o book da classe.</p>
       {salvar.error && <div className="erro">{(salvar.error as Error).message}</div>}
       {excecoes.length > 0 && (
+        <div className="tabela-rolagem">
         <table className="tabela compacta">
           <tbody>
             {excecoes.map((e) => (
@@ -440,6 +443,7 @@ function Excecoes() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
       <form
         className="formulario"
