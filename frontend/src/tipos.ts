@@ -203,6 +203,8 @@ export interface Ativo {
   isento_ir: boolean;
   classe_exposicao?: string | null;
   tipo_fii?: string | null;
+  tesouro_tipo?: string | null;
+  liquidez_diaria?: boolean | null;
 }
 
 export interface AtivoFiltro {
@@ -698,6 +700,7 @@ export interface Dominio {
   categorias_ir: Record<string, string>;
   grupos_prejuizo: Record<string, string>;
   tipos_fii?: Record<string, string>;
+  tipos_tesouro?: string[];
 }
 
 // ---------- Configurações ----------
@@ -978,6 +981,9 @@ export interface ItemRendaFixa {
   aliquota_ir: number | null;
   bruto_vencimento: number | null;
   liquido_vencimento: number | null;
+  preco_unitario?: number | null;
+  tesouro_tipo?: string | null;
+  liquidez_diaria?: boolean | null;
 }
 
 export interface RendaFixa {
@@ -987,6 +993,92 @@ export interface RendaFixa {
   impostos: number;
   liquido: number;
   liquido_vencimento: number | null;
+}
+
+export interface PrecoTesouro {
+  tipo: string;
+  vencimento: string;
+  data: string;
+  pu_compra: number | null;
+  pu_venda: number | null;
+  taxa_compra: number | null;
+  taxa_venda: number | null;
+}
+
+export interface TituloTesouro extends PrecoTesouro {
+  nome: string;
+  codigo: string;
+  com_juros: boolean;
+  ativo_id: number | null;
+}
+
+export interface CatalogoTesouro {
+  data_base: string;
+  atualizado_em: string | null;
+  titulos: TituloTesouro[];
+}
+
+export interface LoteResgate {
+  data: string;
+  quantidade: number;
+  custo: number;
+  bruto: number;
+  dias: number;
+  aliquota_iof: number;
+  aliquota_ir: number;
+  iof: number;
+  ir: number;
+}
+
+export interface PreviaResgate {
+  ativo_id: number;
+  ticker: string;
+  data: string;
+  preco: number;
+  preco_data: string | null;
+  preco_fonte: string;
+  quantidade: number;
+  quantidade_disponivel: number;
+  bruto: number;
+  custo: number;
+  rendimento: number;
+  iof: number;
+  ir: number;
+  liquido: number;
+  isento_ir: boolean;
+  lotes: LoteResgate[];
+  avisos: string[];
+}
+
+export interface PendenciaRendaFixa {
+  tipo: "VENCIMENTO" | "CUPOM";
+  investidor_id: number;
+  ativo_id: number;
+  ticker: string;
+  nome: string | null;
+  data: string;
+  quantidade: number;
+  preco_sugerido: number | null;
+  valor_sugerido: number | null;
+  ir_sugerido: number | null;
+  descricao: string;
+}
+
+export interface AplicacaoCriada {
+  ativo: Ativo;
+  operacao: Operacao;
+}
+
+export interface SaldoRendaFixa {
+  ativo_id: number;
+  ticker: string;
+  nome: string | null;
+  descricao: string;
+  calculado: boolean;
+  quantidade: number;
+  cota: number | null;
+  saldo: number | null;
+  ultima_atualizacao: string | null;
 }
 
 export interface ProventoAgenda {

@@ -1,11 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import { api, query } from "../api";
 import { AjudaIndicador } from "../components/AjudaIndicador";
 import { CabecalhoAjuda } from "../components/AjudaTabela";
+import { AtualizarSaldos } from "../components/rendaFixa/AtualizarSaldos";
+import { ConferirPosicao } from "../components/rendaFixa/ConferirPosicao";
+import { NovaAplicacao, type AbaAplicacao } from "../components/rendaFixa/NovaAplicacao";
+import { PendenciasRendaFixa } from "../components/rendaFixa/PendenciasRendaFixa";
+import { ResgateRendaFixa, type AlvoRendaFixa } from "../components/rendaFixa/ResgateRendaFixa";
 import { classeSinal, data, moeda, numero, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
 import type { AgendaProventos, ItemRendaFixa, RendaFixa as TRendaFixa } from "../tipos";
+
+type Janela =
+  | { tipo: "aplicacao"; aba?: AbaAplicacao; ativo?: number; investidor?: number }
+  | { tipo: "resgate"; alvo: AlvoRendaFixa; inicial?: { data?: string; preco?: number | null } }
+  | { tipo: "conferir"; alvo: AlvoRendaFixa }
+  | { tipo: "saldos" };
 
 function Vencimento({ item }: { item: ItemRendaFixa }) {
   if (!item.data_vencimento) return <span className="sutil">—</span>;
@@ -30,6 +41,11 @@ export function RendaFixa() {
     queryFn: () => api.get<AgendaProventos>(`/proventos/agenda${query({ investidores: filtro })}`),
   });
   const nome = (id: number) => investidores.find((i) => i.id === id)?.nome ?? id;
+  const [janela, setJanela] = useState<Janela | null>(null);
+  const fechar = () => setJanela(null);
+  const alvo = (i: ItemRendaFixa): AlvoRendaFixa => ({
+    investidor_id: i.investidor_id, ativo_id: i.ativo_id, ticker: i.ticker, tesouro_tipo: i.tesouro_tipo,
+  });
   const itens = r?.itens ?? [];
   const proximos = itens
     .filter((i) => i.dias_para_vencer !== null && i.dias_para_vencer >= 0)
@@ -63,9 +79,31 @@ export function RendaFixa() {
       <div className="titulo-linha">
         <h1>Renda fixa</h1>
         <span className="sutil">Valor líquido de IR regressivo e IOF, por aplicação · estimativa</span>
+        <div className="acoes empurra">
+          <button type="button" onClick={() => setJanela({ tipo: "aplicacao" })}>
+            Nova aplicação
+          </button>
+          <button type="button" className="secundario" onClick={() => setJanela({ tipo: "saldos" })}>
+            Atualizar saldos
+          </button>
+        </div>
       </div>
       {error && <div className="erro">{(error as Error).message}</div>}
       {isLoading && <p>Carregando…</p>}
+      <PendenciasRendaFixa
+        filtro={filtro}
+        nomeInvestidor={nome}
+        aoResgatar={(p) =>
+          setJanela({
+            tipo: "resgate",
+            alvo: {
+              investidor_id: p.investidor_id, ativo_id: p.ativo_id, ticker: p.ticker,
+              tesouro_tipo: itens.find((i) => i.ativo_id === p.ativo_id)?.tesouro_tipo,
+            },
+            inicial: { data: p.data, preco: p.preco_sugerido },
+          })
+        }
+      />
       {agenda.error && <div className="erro">{(agenda.error as Error).message}</div>}
       <div className="painel">
         <h2>Eventos futuros cadastrados</h2>
@@ -109,8 +147,8 @@ export function RendaFixa() {
       </div>
       {r && itens.length === 0 && (
         <div className="aviso">
-          Nenhuma posição em ativos personalizados. Cadastre CDB, LCI, Tesouro etc. em{" "}
-          <Link to="/configuracoes">Configurações → Ativos personalizados</Link> e lance as aplicações em Operações.
+          Nenhuma posição em renda fixa. Use <strong>Nova aplicação</strong> para cadastrar Tesouro Direto (com o preço oficial),
+          CDB, LCI, LCA, poupança ou previdência em um só passo. Extratos de Movimentação da B3 também trazem o Tesouro.
         </div>
       )}
 
@@ -175,6 +213,9 @@ export function RendaFixa() {
                   <th className="num"><CabecalhoAjuda titulo="IR" texto="Imposto de Renda estimado e descontado do valor bruto conforme o prazo e o tipo de aplicação." /></th>
                   <th className="num"><CabecalhoAjuda titulo="Líquido hoje" texto="Valor líquido estimado na data atual, após os tributos aplicáveis." /></th>
                   <th className="num"><CabecalhoAjuda titulo="Líquido no vencimento" texto="Estimativa do valor líquido na data de vencimento cadastrada. Não é um valor garantido." /></th>
+                  <th scope="col">
+                    <span className="visualmente-oculto">Ações</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -183,11 +224,18 @@ export function RendaFixa() {
                     <td>
                       <strong>{i.ticker}</strong>
                       <div className="sutil">{i.nome ?? i.classe}</div>
+                      <div className="sutil">
+                        {numero(i.quantidade, i.tesouro_tipo ? 2 : 8)} {i.tesouro_tipo ? "título(s)" : "cota(s)"}
+                        {i.preco_unitario !== null && i.preco_unitario !== undefined && (
+                          <> · {i.tesouro_tipo ? "PU" : "cota"} {numero(i.preco_unitario, i.tesouro_tipo ? 2 : 6)}</>
+                        )}
+                      </div>
                     </td>
                     <td>{nome(i.investidor_id)}</td>
                     <td>
                       {i.descricao}
                       {i.isento_ir && <span className="etiqueta">isento de IR</span>}
+                      {i.liquidez_diaria && <span className="etiqueta">liquidez diária</span>}
                     </td>
                     <td>
                       <Vencimento item={i} />
@@ -206,6 +254,21 @@ export function RendaFixa() {
                       <strong>{moeda(i.liquido)}</strong>
                     </td>
                     <td className="num">{moeda(i.liquido_vencimento)}</td>
+                    <td className="acoes-linha">
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => setJanela({ tipo: "aplicacao", aba: "existente", ativo: i.ativo_id, investidor: i.investidor_id })}
+                      >
+                        Aplicar
+                      </button>
+                      <button type="button" className="link" onClick={() => setJanela({ tipo: "resgate", alvo: alvo(i) })}>
+                        Resgatar
+                      </button>
+                      <button type="button" className="link" onClick={() => setJanela({ tipo: "conferir", alvo: alvo(i) })}>
+                        Conferir
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -215,11 +278,20 @@ export function RendaFixa() {
       )}
 
       <p className="sutil">
-        IR regressivo sobre o rendimento de cada aplicação: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima. IOF regressivo
-        nos primeiros 29 dias. Resgates consomem as aplicações mais antigas. A projeção no vencimento repete o último índice publicado
-        (CDI, IPCA…) até a data e vale para ativos com rendimento automático. Marque LCI, LCA, CRI, CRA e poupança como isentos em
-        Configurações → Ativos personalizados.
+        Tesouro Direto: quantidade em títulos (frações de 0,01) avaliada pelo PU oficial de venda publicado pelo Tesouro Transparente
+        (atualizado nos dias úteis em Atualizações); a taxa de custódia da B3 não é descontada. IR regressivo sobre o rendimento de cada
+        aplicação: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima. IOF regressivo nos primeiros 29 dias. Resgates consomem
+        as aplicações mais antigas. Antes de confirmar um resgate você confere e pode editar quantidade, preço, IR e IOF; em Conferir
+        dá para corrigir as quantidades se divergirem do extrato. A projeção no vencimento repete o último índice publicado (CDI,
+        IPCA…) e vale para títulos com rendimento automático e para o Tesouro Prefixado (R$ 1.000 por título).
       </p>
+
+      {janela?.tipo === "aplicacao" && (
+        <NovaAplicacao aoFechar={fechar} abaInicial={janela.aba} ativoInicial={janela.ativo} investidorInicial={janela.investidor} />
+      )}
+      {janela?.tipo === "resgate" && <ResgateRendaFixa alvo={janela.alvo} inicial={janela.inicial} aoFechar={fechar} />}
+      {janela?.tipo === "conferir" && <ConferirPosicao alvo={janela.alvo} aoFechar={fechar} />}
+      {janela?.tipo === "saldos" && <AtualizarSaldos aoFechar={fechar} />}
     </section>
   );
 }

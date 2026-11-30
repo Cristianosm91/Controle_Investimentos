@@ -19,7 +19,7 @@ export function invalidarDerivados(cliente: QueryClient) {
   for (const chave of [
     "ativos-disponiveis", "posicoes", "resumo", "rentabilidade", "proventos-matriz", "alocacao", "caixa-saldos", "ir-apuracao", "ir-dirpf", "cripto",
     "cripto-monitor", "aluguel", "renda-fixa", "proventos-agenda", "exposicao-corretoras", "alertas", "qualidade-dados", "metas",
-    "lotes", "radar", "cota",
+    "lotes", "radar", "cota", "renda-fixa-pendencias", "renda-fixa-saldos",
   ]) {
     cliente.invalidateQueries({ queryKey: [chave] });
   }

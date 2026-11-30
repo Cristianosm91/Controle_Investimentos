@@ -1,6 +1,7 @@
 import { SeletorPesquisavel } from "../SeletorPesquisavel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { api, query } from "../../api";
 import { confirmarCorrecaoMoeda, invalidarDerivados, paraFracao, paraPercentual, useDominio } from "../../cadastros";
 import { data as fmtData, numero, percentual } from "../../formato";
@@ -22,17 +23,19 @@ interface FormAtivo {
   data_base: string;
   data_vencimento: string;
   isento_ir: boolean;
+  liquidez: boolean;
   original?: Ativo;
 }
 
 const VAZIO: FormAtivo = {
   ticker: "", nome: "", classe: "R.FIXA", moeda: "BRL", automatico: true, indexador: "CDI", indexador_pct: "100",
-  taxa_aa: "", data_base: hoje(), data_vencimento: "", isento_ir: false,
+  taxa_aa: "", data_base: hoje(), data_vencimento: "", isento_ir: false, liquidez: false,
 };
 
 const NOME_INDICE: Record<string, string> = { CDI: "CDI", SELIC: "SELIC", IPCA: "IPCA", IGPM: "IGP-M" };
 
 function descricao(a: Ativo): string {
+  if (a.tesouro_tipo) return "Tesouro Direto · PU oficial";
   if (!a.indexador) return "Saldo manual";
   const taxa = a.taxa_aa ? `${percentual(a.taxa_aa)} a.a.` : "";
   if (a.indexador === "PRE") return `Prefixado ${taxa}`;
@@ -121,6 +124,8 @@ export function AtivosPersonalizados() {
         data_base: f.automatico ? f.data_base : null,
         data_vencimento: f.data_vencimento || null,
         isento_ir: f.isento_ir,
+        tesouro_tipo: f.original?.tesouro_tipo ?? null,
+        liquidez_diaria: f.liquidez,
       };
       return f.id ? api.put(`/ativos/${f.id}`, corpo) : api.post("/ativos", corpo);
     },
@@ -144,6 +149,7 @@ export function AtivosPersonalizados() {
       data_base: a.data_base ?? hoje(),
       data_vencimento: a.data_vencimento ?? "",
       isento_ir: a.isento_ir,
+      liquidez: a.liquidez_diaria ?? false,
       original: a,
     });
 
@@ -158,8 +164,10 @@ export function AtivosPersonalizados() {
     <>
       <h2>Ativos personalizados</h2>
       <p className="sutil">
-        Ativos sem cotação de mercado (CDB, Tesouro, poupança, previdência…). Funcionam como cotas: lance cada aplicação como compra de{" "}
-        <em>valor aplicado ÷ cota da data</em> ao preço da cota (o formulário de operação preenche a cota automaticamente).
+        Ativos sem cotação de mercado (CDB, Tesouro, poupança, previdência…). Para cadastrar e aplicar em um passo, use{" "}
+        <Link to="/renda-fixa">Renda fixa → Nova aplicação</Link>; aqui você edita os dados dos títulos. Eles funcionam como cotas:
+        cada aplicação é uma compra de <em>valor aplicado ÷ cota da data</em> ao preço da cota. Títulos do Tesouro Direto usam a
+        quantidade de títulos e o PU oficial publicado pelo Tesouro.
       </p>
       <ul className="sutil">
         <li>
@@ -200,7 +208,8 @@ export function AtivosPersonalizados() {
                   <td>
                     {descricao(a)}
                     {a.isento_ir && <span className="etiqueta">isento de IR</span>}
-                    <SaldoManual ativo={a} aoSalvar={recarregar} />
+                    {a.liquidez_diaria && <span className="etiqueta">liquidez diária</span>}
+                    {!a.tesouro_tipo && <SaldoManual ativo={a} aoSalvar={recarregar} />}
                   </td>
                   <td>{fmtData(a.data_base)}</td>
                   <td>{fmtData(a.data_vencimento)}</td>
@@ -246,14 +255,21 @@ export function AtivosPersonalizados() {
             ))}
           </SeletorPesquisavel>
         </label>
-        <label>
-          Tipo
-          <SeletorPesquisavel value={form.automatico ? "auto" : "manual"} onChange={(e) => setForm({ ...form, automatico: e.target.value === "auto" })}>
-            <option value="auto">Rendimento automático</option>
-            <option value="manual">Saldo manual</option>
-          </SeletorPesquisavel>
-        </label>
-        {form.automatico && (
+        {form.original?.tesouro_tipo ? (
+          <p className="largura-total sutil">
+            {form.original.tesouro_tipo} com vencimento em {fmtData(form.original.data_vencimento)}: valor pelo PU oficial do Tesouro,
+            sem indexador nem saldo manual.
+          </p>
+        ) : (
+          <label>
+            Tipo
+            <SeletorPesquisavel value={form.automatico ? "auto" : "manual"} onChange={(e) => setForm({ ...form, automatico: e.target.value === "auto" })}>
+              <option value="auto">Rendimento automático</option>
+              <option value="manual">Saldo manual</option>
+            </SeletorPesquisavel>
+          </label>
+        )}
+        {form.automatico && !form.original?.tesouro_tipo && (
           <>
             <label>
               Indexador
@@ -287,9 +303,15 @@ export function AtivosPersonalizados() {
             </label>
           </>
         )}
-        <label>
-          Vencimento <small className="sutil">opcional</small>
-          <CampoData valor={form.data_vencimento} aoMudar={(v) => setForm({ ...form, data_vencimento: v })} />
+        {!form.original?.tesouro_tipo && (
+          <label>
+            Vencimento <small className="sutil">opcional</small>
+            <CampoData valor={form.data_vencimento} aoMudar={(v) => setForm({ ...form, data_vencimento: v })} />
+          </label>
+        )}
+        <label className="check">
+          <input type="checkbox" checked={form.liquidez} onChange={(e) => setForm({ ...form, liquidez: e.target.checked })} />
+          Liquidez diária
         </label>
         <label className="check">
           <input type="checkbox" checked={form.isento_ir} onChange={(e) => setForm({ ...form, isento_ir: e.target.checked })} />
