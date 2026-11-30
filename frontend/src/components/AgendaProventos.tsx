@@ -67,7 +67,7 @@ export function AgendaProventos({
             datas={a.meses.map((m) => m.mes)}
             valores={a.meses.map((m) => m.confirmado + m.estimado)}
             formatar={moedaCompacta}
-            cor="var(--primaria)"
+            cor="var(--chart-bar)"
             titulo="Projeção mensal de proventos"
             rotuloValor="Confirmado + estimado"
           />

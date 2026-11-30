@@ -286,7 +286,7 @@ export function GraficoBarras({
   datas,
   valores,
   formatar,
-  cor = "var(--primaria)",
+  cor = "var(--chart-bar)",
   altura = 170,
   titulo,
   rotuloValor = "Valor",
@@ -375,9 +375,9 @@ interface PropsEmpilhadas {
   rotuloData?: (iso: string) => string;
 }
 
-const COR_INVESTIDO = "var(--primaria)";
-const COR_GANHO = "#7dd3fc";
-const COR_PERDA = "#fca5a5";
+const COR_INVESTIDO = "var(--chart-bar)";
+const COR_GANHO = "var(--chart-gain)";
+const COR_PERDA = "var(--chart-loss)";
 
 /** Barras de patrimônio: base = valor investido; topo = ganho de capital (ou a perda, em vermelho, até o investido). */
 export function GraficoBarrasEmpilhadas({

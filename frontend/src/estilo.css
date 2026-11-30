@@ -2,6 +2,7 @@
   --fundo: #f8fafc;
   --painel: #ffffff;
   --superficie-secundaria: #f1f5f9;
+  --bg-table-subtle: #f9fafb;
   --borda: #e2e8f0;
   --texto: #1e293b;
   --sutil: #64748b;
@@ -15,6 +16,19 @@
   --menu-texto: #cbd5e1;
   --positivo: #15803d;
   --negativo: #b91c1c;
+  --cor-grafico-patrimonio: #7c3aed;
+  --text-on-accent: #fff;
+  --btn-primary-bg: #2563eb;
+  --chart-bar: #2563eb;
+  --chart-gain: #7dd3fc;
+  --chart-loss: #fca5a5;
+  --chart-series-1: #2563eb;
+  --chart-series-2: #7c3aed;
+  --chart-series-3: #c026d3;
+  --chart-series-4: #d97706;
+  --chart-series-5: #db2777;
+  --chart-series-6: #ea580c;
+  --chart-series-7: #475569;
   --raio-controle: 6px;
   font-family: "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
@@ -50,9 +64,9 @@ h3 {
 
 button {
   font: inherit;
-  border: 1px solid var(--primaria);
-  background: var(--primaria);
-  color: #fff;
+  border: 1px solid var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--text-on-accent);
   border-radius: var(--raio-controle);
   padding: 0.4rem 0.9rem;
   cursor: pointer;
@@ -98,7 +112,7 @@ button.perigo {
 button:not(:disabled):hover {
   background-color: var(--primaria-hover);
   border-color: var(--primaria-hover);
-  color: #fff;
+  color: var(--text-on-accent);
 }
 
 button.secundario:not(:disabled):hover {
@@ -117,7 +131,7 @@ button.link:not(:disabled):hover {
 button.perigo:not(.link) {
   border-color: var(--negativo);
   background: var(--negativo);
-  color: #fff;
+  color: var(--text-on-accent);
 }
 
 button.perigo:not(.link):not(:disabled):hover {
@@ -141,7 +155,7 @@ select {
   padding: 0.35rem 0.5rem;
   border: 1px solid var(--borda);
   border-radius: var(--raio-controle);
-  background: #fff;
+  background: var(--painel);
 }
 
 .seletor-pesquisavel-conteiner {
@@ -214,7 +228,7 @@ select {
 .marca {
   font-weight: 700;
   font-size: 1.15rem;
-  color: #fff;
+  color: var(--text-on-accent);
   padding: 1.1rem 1rem;
   display: flex;
   align-items: center;
@@ -243,7 +257,7 @@ select {
 
 .menu-controle:hover {
   background: #1f2937;
-  color: #fff;
+  color: var(--text-on-accent);
 }
 
 .menu-controle:focus-visible,
@@ -273,7 +287,7 @@ select {
 
 .menu-item.active {
   background: var(--menu-selecionado);
-  color: #fff;
+  color: var(--text-on-accent);
 }
 
 .menu-icone {
@@ -455,7 +469,7 @@ select {
 }
 
 .seletor-botao {
-  background: #fff;
+  background: var(--painel);
   color: var(--texto);
   border-color: var(--borda);
 }
@@ -471,7 +485,7 @@ button.seletor-botao:not(:disabled):hover {
   right: 0;
   top: calc(100% + 4px);
   min-width: 240px;
-  background: #fff;
+  background: var(--painel);
   border: 1px solid var(--borda);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
@@ -725,7 +739,7 @@ button.ajuda-info svg {
   padding: 0.65rem;
   border: 1px solid #cbd5e1;
   border-radius: 0.4rem;
-  background: #fff;
+  background: var(--painel);
   color: #1e293b;
   box-shadow: 0 4px 12px #0002;
   font-size: 0.85rem;
@@ -775,7 +789,7 @@ button.ajuda-info svg {
 }
 
 .tabela th {
-  background: #f9fafb;
+  background: var(--bg-table-subtle);
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
@@ -795,7 +809,7 @@ button.ajuda-info svg {
 }
 
 .tabela tbody tr:hover {
-  background: #f9fafb;
+  background: var(--bg-table-subtle);
 }
 
 .tabela tbody tr.qualidade-relacionada > td {
@@ -1332,7 +1346,7 @@ span.texto-limitado {
 }
 
 .linha-detalhe > td {
-  background: #f8fafc;
+  background: var(--fundo);
 }
 
 .valuation-detalhe {
@@ -1344,13 +1358,79 @@ span.texto-limitado {
 
 .exposicoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
   margin-bottom: 1.2rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.exposicoes.com-metodologias {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.exposicao-metodologias {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: stretch;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .exposicao {
   gap: 0.35rem;
+}
+
+.exposicao-abas {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.exposicao-subtitulo {
+  color: var(--sutil);
+  font-size: 0.75rem;
+}
+
+.exposicao-segmentos {
+  display: flex;
+  height: 0.65rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.exposicao-segmentos > span {
+  min-width: 1px;
+}
+
+.exposicao-lista {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.exposicao-linha {
+  display: grid;
+  grid-template-columns: 0.55rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.exposicao-cor {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+}
+
+.exposicao-outros {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .barra-linha {
@@ -1383,7 +1463,7 @@ span.texto-limitado {
 }
 
 .barra {
-  background: var(--primaria);
+  background: var(--btn-primary-bg);
   border-radius: 4px;
   height: 100%;
 }
@@ -1409,11 +1489,23 @@ span.texto-limitado {
   font-size: 0.8rem;
 }
 
+@media (max-width: 900px) {
+  .exposicoes.com-metodologias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .exposicao-metodologias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .dica-flutuante {
   position: fixed;
   z-index: 1000;
   pointer-events: none;
-  background: var(--painel, #fff);
+  background: var(--painel);
   color: var(--texto);
   border: 1px solid var(--borda);
   border-radius: 6px;
@@ -1554,7 +1646,7 @@ span.texto-limitado {
 }
 
 .tabela.matriz tfoot td {
-  background: #f9fafb;
+  background: var(--bg-table-subtle);
   border-top: 2px solid var(--borda);
 }
 
@@ -1590,14 +1682,14 @@ span.texto-limitado {
 .radar .radar-adicionar {
   border-color: var(--primaria);
   background: var(--primaria);
-  color: #fff;
+  color: var(--text-on-accent);
   font-weight: 600;
   min-height: 2.4rem;
 }
 
 .radar .radar-remover {
   border-color: #2d2d2d;
-  background: #fff;
+  background: var(--painel);
   color: #2d2d2d;
 }
 
@@ -1705,7 +1797,7 @@ span.texto-limitado {
 
 button.campo-data-calendario {
   padding: 0 0.45rem;
-  background: #fff;
+  background: var(--painel);
   border: 1px solid var(--borda);
   border-left: none;
   border-radius: 0 var(--raio-controle) var(--raio-controle) 0;
@@ -1770,7 +1862,7 @@ a.botao.secundario {
   line-height: 18px;
   text-align: center;
   background: var(--sutil);
-  color: #fff;
+  color: var(--text-on-accent);
 }
 
 .alertas-contador.importante {
@@ -1921,7 +2013,7 @@ a.alerta:hover {
   padding: 0.5rem 0.9rem;
   border-radius: 6px;
   background: var(--primaria);
-  color: #fff;
+  color: var(--text-on-accent);
   font-weight: 600;
   text-decoration: none;
 }
@@ -2067,12 +2159,12 @@ body {
 
 .menu-item:hover {
   background: var(--menu-hover);
-  color: #fff;
+  color: var(--text-on-accent);
 }
 
 .menu-item.active {
   background: var(--menu-selecionado);
-  color: #fff;
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
@@ -2219,7 +2311,7 @@ button.exportar-opcao:hover:not(:disabled) {
 }
 
 .tabela tbody tr:hover {
-  background: #f8fafc;
+  background: var(--fundo);
 }
 
 .tabela.matriz tfoot td {
@@ -2352,7 +2444,7 @@ button.configuracoes-item.ativo {
 a.botao.botao-primario {
   border-color: var(--primaria);
   background: var(--primaria);
-  color: #fff;
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
@@ -2564,7 +2656,7 @@ a.botao.botao-primario:hover {
 }
 
 .tabela-posicoes th {
-  background: #f8fafc;
+  background: var(--fundo);
   color: #475569;
 }
 
@@ -2597,7 +2689,7 @@ a.botao.botao-primario:hover {
 }
 
 .tabela-posicoes tbody tr:hover > td {
-  background: #f8fafc;
+  background: var(--fundo);
 }
 
 .portfolio-ajuda-gatilho {
@@ -2645,7 +2737,7 @@ a.botao.botao-primario:hover {
   padding: 0.55rem 0.65rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  background: #fff;
+  background: var(--painel);
   color: #1e293b;
   font-size: 0.82rem;
   font-weight: 400;
@@ -2706,7 +2798,7 @@ a.botao.botao-primario:hover {
   padding: 0.25rem;
   border: 1px solid #e2e8f0;
   border-radius: 6px;
-  background: #fff;
+  background: var(--painel);
 }
 
 .portfolio-acoes-menu a,
@@ -2934,34 +3026,70 @@ details.entender-periodo > summary {
 
 :root[data-tema="escuro"] {
   color-scheme: dark;
-  --fundo: #0b1120;
-  --painel: #111827;
-  --superficie-secundaria: #1e293b;
-  --borda: #334155;
-  --texto: #e2e8f0;
-  --sutil: #a3b2c7;
-  --texto-muted: #94a3b8;
-  --primaria: #1d4ed8;
-  --primaria-hover: #1e40af;
-  --primaria-suave: #1e3a5f;
-  --menu: #080f1c;
-  --menu-hover: #172033;
-  --menu-selecionado: #1e293b;
-  --menu-texto: #cbd5e1;
-  --positivo: #4ade80;
-  --negativo: #f87171;
+  --bg-page: #0d1220;
+  --bg-sidebar: #0a0e19;
+  --bg-card: #151b2b;
+  --bg-row-hover: #1c2438;
+  --row-hover: var(--bg-row-hover);
+  --bg-hover-subtle: #151b2b;
+  --bg-table-subtle: var(--bg-hover-subtle);
+  --bg-active: #1c2438;
+  --border: #232c42;
+  --border-strong: #323d58;
+  --border-sidebar: #1a2236;
+  --text-primary: #e6e9f2;
+  --text-secondary: #9aa3b8;
+  --text-muted: #6f7a93;
+  --accent: #5b8def;
+  --accent-hover: #4a74c9;
+  --accent-text: #7aa2f0;
+  --btn-primary-bg: #3b6fd8;
+  --positive: #4cc38a;
+  --negative: #d65a62;
+  --warning: #e5b455;
+  --positive-bg: #4cc38a20;
+  --negative-bg: #d65a6220;
+  --warning-bg: #e5b45520;
+  --chart-bar: #4a74c9;
+  --chart-gain: #70b6cc;
+  --chart-loss: #d65a62;
+  --chart-series-1: #7e9fd5;
+  --chart-series-2: #8b7fd6;
+  --chart-series-3: #70b6cc;
+  --chart-series-4: #d9a441;
+  --chart-series-5: #e5b455;
+  --chart-series-6: #b88c69;
+  --chart-series-7: #7b8699;
+  --menu-icon: #7d869c;
+  --fundo: var(--bg-page);
+  --painel: var(--bg-card);
+  --superficie-secundaria: var(--bg-hover-subtle);
+  --borda: var(--border);
+  --texto: var(--text-primary);
+  --sutil: var(--text-secondary);
+  --texto-muted: var(--text-muted);
+  --primaria: var(--accent);
+  --primaria-hover: var(--accent-hover);
+  --primaria-suave: var(--bg-row-hover);
+  --menu: var(--bg-sidebar);
+  --menu-hover: var(--bg-hover-subtle);
+  --menu-selecionado: var(--bg-active);
+  --menu-texto: var(--text-secondary);
+  --positivo: var(--positive);
+  --negativo: var(--negative);
+  --cor-grafico-patrimonio: var(--chart-series-2);
 }
 
 :root[data-tema="escuro"] a:not(.botao),
 :root[data-tema="escuro"] a.botao.secundario,
 :root[data-tema="escuro"] button.link {
-  color: #93c5fd;
+  color: var(--accent-text);
 }
 
 :root[data-tema="escuro"] a:not(.botao):hover,
 :root[data-tema="escuro"] a.botao.secundario:hover,
 :root[data-tema="escuro"] button.link:not(:disabled):hover {
-  color: #bfdbfe;
+  color: var(--text-primary);
 }
 
 :root[data-tema="escuro"] button:focus-visible,
@@ -2971,32 +3099,49 @@ details.entender-periodo > summary {
 :root[data-tema="escuro"] select:focus-visible,
 :root[data-tema="escuro"] textarea:focus-visible,
 :root[data-tema="escuro"] .portfolio-ajuda-gatilho:focus-visible {
-  outline-color: #93c5fd;
+  outline-color: var(--accent);
 }
 
 :root[data-tema="escuro"] .aba.ativa {
-  color: #93c5fd;
+  color: var(--accent-text);
 }
 
 :root[data-tema="escuro"] button.perigo:not(.link),
 :root[data-tema="escuro"] button.botao-perigo {
-  background: #b91c1c;
-  border-color: #b91c1c;
-  color: #fff;
+  background: var(--negative-bg);
+  border-color: var(--negative);
+  color: var(--negative);
 }
 
 :root[data-tema="escuro"] button.perigo:not(.link):not(:disabled):hover,
 :root[data-tema="escuro"] button.botao-perigo:not(:disabled):hover {
-  background: #991b1b;
-  border-color: #991b1b;
+  background: var(--negative-bg);
+  border-color: var(--negative);
+}
+
+:root[data-tema="escuro"] a.botao.botao-primario,
+:root[data-tema="escuro"] .radar .radar-adicionar {
+  border-color: var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--text-on-accent);
 }
 
 :root[data-tema="escuro"] input,
 :root[data-tema="escuro"] select,
 :root[data-tema="escuro"] textarea {
   background: var(--painel);
-  border-color: var(--borda);
+  border-color: var(--border);
   color: var(--texto);
+}
+
+:root[data-tema="escuro"] input[type="checkbox"],
+:root[data-tema="escuro"] input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+:root[data-tema="escuro"] button:disabled {
+  opacity: 1;
+  color: var(--text-secondary);
 }
 
 :root[data-tema="escuro"] button.secundario,
@@ -3004,10 +3149,13 @@ details.entender-periodo > summary {
 :root[data-tema="escuro"] .seletor-menu,
 :root[data-tema="escuro"] .ajuda-indicador-texto,
 :root[data-tema="escuro"] .portfolio-ajuda-tooltip,
-:root[data-tema="escuro"] .portfolio-acoes-menu {
+:root[data-tema="escuro"] .portfolio-acoes-menu,
+:root[data-tema="escuro"] .exportar-opcoes,
+:root[data-tema="escuro"] .filtro-multi-opcoes,
+:root[data-tema="escuro"] .alertas-menu {
   background: var(--painel);
-  border-color: var(--borda);
-  color: var(--texto);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 :root[data-tema="escuro"] button.secundario:not(:disabled):hover,
@@ -3016,39 +3164,172 @@ details.entender-periodo > summary {
 :root[data-tema="escuro"] .portfolio-acoes > summary:hover,
 :root[data-tema="escuro"] .portfolio-acoes-menu a:hover,
 :root[data-tema="escuro"] .portfolio-acoes-menu button:hover:not(:disabled) {
-  background: var(--superficie-secundaria);
-  border-color: var(--borda);
-  color: var(--texto);
+  background: var(--bg-hover-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .menu {
+  border-right: 1px solid var(--border-sidebar);
+}
+
+:root[data-tema="escuro"] .marca {
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .marca .versao {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+:root[data-tema="escuro"] .menu-item {
+  color: var(--text-secondary);
+}
+
+:root[data-tema="escuro"] .menu-item .menu-icone {
+  color: var(--menu-icon);
+}
+
+:root[data-tema="escuro"] .menu-item:hover {
+  background: var(--bg-hover-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .menu-item:hover .menu-icone {
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .menu-item.active {
+  background: var(--bg-active);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .menu-item.active::before {
+  background: var(--accent);
+}
+
+:root[data-tema="escuro"] .menu-item.active .menu-icone {
+  color: var(--accent-text);
+}
+
+:root[data-tema="escuro"] .menu-controle,
+:root[data-tema="escuro"] .menu-mobile-controle {
+  color: var(--text-secondary);
+}
+
+:root[data-tema="escuro"] .menu-controle:hover,
+:root[data-tema="escuro"] .menu-mobile-controle:hover {
+  background: var(--bg-hover-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .menu-config {
+  border-top-color: var(--border-sidebar);
+}
+
+:root[data-tema="escuro"] .portfolio-tabela-container {
+  border-color: var(--border);
+}
+
+:root[data-tema="escuro"] .exportar-resumo,
+:root[data-tema="escuro"] button.campo-data-calendario {
+  border-color: var(--border-strong);
+}
+
+:root[data-tema="escuro"] a.botao:not(.botao-primario) {
+  border-color: var(--border-strong);
+  color: var(--accent-text);
 }
 
 :root[data-tema="escuro"] .tabela th,
 :root[data-tema="escuro"] .tabela.matriz tfoot td {
-  background: var(--superficie-secundaria);
-  color: var(--texto);
+  background: var(--bg-hover-subtle);
+  color: var(--text-secondary);
 }
 
 :root[data-tema="escuro"] .tabela th,
 :root[data-tema="escuro"] .tabela td {
-  border-bottom-color: var(--borda);
+  border-bottom-color: var(--border);
 }
 
 :root[data-tema="escuro"] .tabela tbody tr:hover,
-:root[data-tema="escuro"] .linha-detalhe > td {
-  background: #182337;
+:root[data-tema="escuro"] .tabela-posicoes tbody tr:hover {
+  background: var(--row-hover);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .tabela tbody tr:hover > td,
+:root[data-tema="escuro"] .tabela-posicoes tbody tr:hover > td {
+  background: var(--row-hover);
+}
+
+:root[data-tema="escuro"] .linha-detalhe > td,
+:root[data-tema="escuro"] .linha-grupo td {
+  background: var(--bg-hover-subtle);
 }
 
 :root[data-tema="escuro"] .tabela tbody tr.qualidade-relacionada > td {
-  background: #202b3d;
+  background: var(--bg-hover-subtle);
 }
 
 :root[data-tema="escuro"] .tabela tbody tr.qualidade-relacionada > td:first-child {
-  box-shadow: inset 3px 0 #64748b;
+  box-shadow: inset 3px 0 var(--border-strong);
+}
+
+:root[data-tema="escuro"] .tabela-posicoes th,
+:root[data-tema="escuro"] .tabela-posicoes td {
+  border-bottom-color: var(--border);
+}
+
+:root[data-tema="escuro"] .tabela-posicoes th {
+  background: var(--bg-hover-subtle);
+  color: var(--text-secondary);
+}
+
+:root[data-tema="escuro"] .tabela-posicoes td.indisponivel,
+:root[data-tema="escuro"] .tabela-posicoes td.indisponivel .sutil,
+:root[data-tema="escuro"] .portfolio-ajuda-valor {
+  color: var(--text-secondary);
+}
+
+:root[data-tema="escuro"] .portfolio-ajuda-gatilho,
+:root[data-tema="escuro"] .ajuda-info {
+  color: var(--text-muted);
+}
+
+:root[data-tema="escuro"] .portfolio-acoes > summary {
+  color: var(--text-secondary);
+}
+
+:root[data-tema="escuro"] .portfolio-acoes > summary:hover {
+  background: var(--bg-hover-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .portfolio-acoes-menu {
+  border-color: var(--border);
+}
+
+:root[data-tema="escuro"] .portfolio-acoes-menu a,
+:root[data-tema="escuro"] .portfolio-acoes-menu button {
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .portfolio-acoes-menu a:hover,
+:root[data-tema="escuro"] .portfolio-acoes-menu button:hover:not(:disabled) {
+  background: var(--bg-hover-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .ajuda-info:hover,
+:root[data-tema="escuro"] .portfolio-ajuda-gatilho:hover:not(:disabled) {
+  color: var(--accent-text);
 }
 
 :root[data-tema="escuro"] .aviso {
-  background: #172b45;
-  border-color: #1e40af;
-  color: #bfdbfe;
+  background: var(--bg-row-hover);
+  border-color: var(--border);
+  color: var(--accent-text);
 }
 
 :root[data-tema="escuro"] .aviso.atencao,
@@ -3057,23 +3338,28 @@ details.entender-periodo > summary {
 :root[data-tema="escuro"] .etiqueta.severidade-aviso,
 :root[data-tema="escuro"] .etiqueta.cotacao-antiga,
 :root[data-tema="escuro"] .etiqueta.banda-abaixo {
-  background: #422006;
-  border-color: #854d0e;
-  color: #fde68a;
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+:root[data-tema="escuro"] .alerta-media,
+:root[data-tema="escuro"] .verificacao.severidade-aviso {
+  border-left-color: var(--warning);
 }
 
 :root[data-tema="escuro"] .erro,
 :root[data-tema="escuro"] .etiqueta.severidade-erro,
 :root[data-tema="escuro"] .etiqueta.banda-acima {
-  background: #450a0a;
-  border-color: #7f1d1d;
-  color: #fca5a5;
+  background: var(--negative-bg);
+  border-color: var(--negative);
+  color: var(--negative);
 }
 
 :root[data-tema="escuro"] .etiqueta.status-novo,
 :root[data-tema="escuro"] .etiqueta.banda-dentro {
-  background: #14532d;
-  color: #bbf7d0;
+  background: var(--positive-bg);
+  color: var(--positive);
 }
 
 :root[data-tema="escuro"] .etiqueta,
@@ -3086,34 +3372,56 @@ details.entender-periodo > summary {
 
 :root[data-tema="escuro"] .importar-extrato tr.linha-duplicado td,
 :root[data-tema="escuro"] .importar-extrato tr.linha-ignorado td {
-  color: var(--texto-muted);
+  color: var(--text-secondary);
 }
 
 :root[data-tema="escuro"] .linha-grupo td {
-  background: #1e293b;
+  background: var(--bg-hover-subtle);
 }
 
 :root[data-tema="escuro"] button.configuracoes-item.ativo {
-  color: #bfdbfe;
+  background: var(--bg-active);
+  color: var(--accent-text);
+}
+
+:root[data-tema="escuro"] .alertas-contador {
+  background: var(--bg-hover-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-tema="escuro"] .alertas-contador.importante {
+  background: var(--negative-bg);
+  color: var(--negative);
 }
 
 :root[data-tema="escuro"] .radar .radar-remover,
 :root[data-tema="escuro"] button.campo-data-calendario {
   background: var(--painel);
-  border-color: var(--borda);
+  border-color: var(--border-strong);
   color: var(--texto);
 }
 
 :root[data-tema="escuro"] button.campo-data-calendario:hover {
-  background: var(--superficie-secundaria);
+  background: var(--bg-hover-subtle);
 }
 
 :root[data-tema="escuro"] .skeleton {
-  background: #334155;
+  background: var(--bg-hover-subtle);
+}
+
+:root[data-tema="escuro"] .estado-vazio > svg {
+  color: var(--text-secondary);
+}
+
+:root[data-tema="escuro"] .valuation input:focus-visible,
+:root[data-tema="escuro"] .valuation select:focus-visible,
+:root[data-tema="escuro"] .valuation .seletor-pesquisavel:focus-visible,
+:root[data-tema="escuro"] .valuation button:focus-visible {
+  outline-color: var(--accent);
 }
 
 :root[data-tema="escuro"] .valuation-grupo {
-  background: #151f30;
+  background: var(--bg-card);
 }
 
 :root[data-tema="escuro"] .valuation-grupo h3 {

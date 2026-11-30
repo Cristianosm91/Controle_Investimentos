@@ -43,6 +43,19 @@ test("metas individuais são configuradas e comparadas com a posição em Portf�
   await expect(linha("ARCA", "Ações BR").locator(".barra-valor").nth(0)).toContainText("25,00%");
   await expect(linha("ARCA", "Ações BR").locator(".barra-valor").nth(1)).toContainText("40,50%");
   await expect(linha("KRAKEN", "FIIs").locator(".barra-valor").nth(1)).toContainText("20,00%");
+  const [exposicaoPrincipal, exposicoesMetodologias] = await Promise.all([
+    page.locator(".exposicao-principal").boundingBox(),
+    page.locator(".exposicao-metodologias > .card.exposicao").evaluateAll((cards) =>
+      cards.map((card) => {
+        const { y, height } = card.getBoundingClientRect();
+        return { y, height };
+      }),
+    ),
+  ]);
+  expect(exposicaoPrincipal).not.toBeNull();
+  for (const card of exposicoesMetodologias) {
+    expect(Math.abs(card.y + card.height - (exposicaoPrincipal!.y + exposicaoPrincipal!.height))).toBeLessThan(1);
+  }
   const acessibilidadeExposicoes = await new AxeBuilder({ page }).include(".exposicoes").analyze();
   expect(acessibilidadeExposicoes.violations.filter((item) => item.impact === "serious" || item.impact === "critical")).toEqual([]);
   await page.getByRole("button", { name: "Ajuda sobre Exposição ARCA" }).click();
@@ -66,12 +79,21 @@ test("metas individuais são configuradas e comparadas com a posição em Portf�
   await expect(linhaFii.getByRole("cell").last()).toHaveText("—");
   await page.goto("/portfolio");
   await expect(linha("ARCA", "Ações BR").locator(".barra-valor").last()).toContainText("—");
+  const metodologiasTela = page.locator(".exposicao-metodologias > .card.exposicao");
+  await expect(metodologiasTela).toHaveCount(2);
   await page.setViewportSize({ width: 360, height: 900 });
   await expect(linha("KRAKEN", "Negócios")).toBeVisible();
+  const [arcaMobile, krakenMobile] = await Promise.all([
+    metodologiasTela.nth(0).boundingBox(),
+    metodologiasTela.nth(1).boundingBox(),
+  ]);
+  expect(arcaMobile).not.toBeNull();
+  expect(krakenMobile).not.toBeNull();
+  expect(krakenMobile!.y).toBeGreaterThan(arcaMobile!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.goto("/configuracoes?secao=metas-metodologias");
   await selecionarOpcaoPesquisavel(page, page.getByRole("combobox", { name: "Investidor", exact: true }), String(investidor.id));
   await expect(arca.getByLabel("Ações BR (%)")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("exposições ARCA e KRAKEN seguem investidores e classes do portfólio", async ({ page, request }) => {
@@ -93,15 +115,27 @@ test("exposições ARCA e KRAKEN seguem investidores e classes do portfólio", a
   await selecionarInvestidorNoTopo(page, investidor.nome);
   const arca = page.locator(".card.exposicao").filter({ hasText: "Exposição ARCA" });
   const kraken = page.locator(".card.exposicao").filter({ hasText: "Exposição KRAKEN" });
-  const moedas = page.locator(".card.exposicao").filter({ hasText: "Exposição por moeda" });
+  const moedas = page.locator(".exposicao-principal");
+  await page.getByRole("group", { name: "Dimensão da exposição" }).getByRole("button", { name: "Moeda" }).click();
   const linha = (card: typeof arca, nome: string) => card.locator(".barra-linha").filter({ hasText: nome });
+  const linhaMoeda = (nome: string) => moedas.locator(".exposicao-linha").filter({ hasText: nome });
   await expect(linha(arca, "FIIs")).toContainText("60,00%");
   await expect(linha(arca, "Exterior")).toContainText("20,00%");
   await expect(linha(kraken, "Cripto")).toContainText("20,00%");
-  await expect(linha(moedas, "Cripto")).toContainText("20,00%");
-  await expect(moedas.locator(".barra-linha")).toHaveCount(2);
+  await expect(linhaMoeda("Cripto")).toContainText("20,00%");
+  await expect(moedas.locator(".exposicao-linha")).toHaveCount(2);
   await expect(linha(kraken, "Ações BR")).toContainText("20,00%");
   await expect(linha(kraken, "Negócios")).toBeVisible();
+  const metodologias = page.locator(".exposicao-metodologias .card.exposicao");
+  await expect(metodologias).toHaveCount(2);
+  const [arcaCaixa, krakenCaixa] = await Promise.all([
+    metodologias.nth(0).boundingBox(),
+    metodologias.nth(1).boundingBox(),
+  ]);
+  expect(arcaCaixa).not.toBeNull();
+  expect(krakenCaixa).not.toBeNull();
+  expect(Math.abs(arcaCaixa!.y - krakenCaixa!.y)).toBeLessThan(1);
+  expect(krakenCaixa!.x).toBeGreaterThan(arcaCaixa!.x);
 
   await page.getByText("Classes: Todas", { exact: true }).click();
   await page.getByLabel("FII", { exact: true }).uncheck();
@@ -131,6 +165,7 @@ for (const [status, mensagem] of [
     await page.goto("/portfolio");
     await expect(page.getByText(mensagem, { exact: true })).toBeVisible();
     await expect(page.locator(".card.exposicao").filter({ hasText: "Exposição ARCA" })).toHaveCount(0);
+    await page.getByRole("group", { name: "Dimensão da exposição" }).getByRole("button", { name: "Classe" }).click();
     await expect(page.getByText("Exposição por classe")).toBeVisible();
   });
 }
@@ -392,9 +427,12 @@ test("classificação setorial é editável e alimenta a exposição e o tipo au
   await expect(page.getByLabel(`Subsetor de ${fii.ticker}`, { exact: true })).toHaveValue("Logística");
 
   await page.goto("/portfolio");
-  const exposicaoSetor = page.locator(".card.exposicao").filter({ hasText: "Exposição por setor" });
-  await expect(exposicaoSetor.locator(".barra-linha").filter({ hasText: "Imobiliário" })).toBeVisible();
-  const tabela = page.locator(".card.exposicao").filter({ hasText: "FIIs por tipo" });
-  await expect(tabela.locator(".barra-linha").filter({ hasText: "Tijolo" })).toBeVisible();
-  await expect(tabela.locator(".barra-linha").filter({ hasText: "FII sem tipo" })).toHaveCount(0);
+  const dimensoes = page.getByRole("group", { name: "Dimensão da exposição" });
+  const exposicaoPrincipal = page.locator(".exposicao-principal");
+  await dimensoes.getByRole("button", { name: "Setor" }).click();
+  await expect(exposicaoPrincipal.locator(".exposicao-linha").filter({ hasText: "Imobiliário" })).toBeVisible();
+  await dimensoes.getByRole("button", { name: "Tipo de FII" }).click();
+  const tabela = exposicaoPrincipal;
+  await expect(tabela.locator(".exposicao-linha").filter({ hasText: "Tijolo" })).toBeVisible();
+  await expect(tabela.locator(".exposicao-linha").filter({ hasText: "FII sem tipo" })).toHaveCount(0);
 });

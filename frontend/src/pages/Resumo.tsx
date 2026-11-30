@@ -283,7 +283,7 @@ export function Resumo() {
                 datas={r.proventos_mensais.map(([d]) => d)}
                 valores={r.proventos_mensais.map(([, v]) => v)}
                 formatar={moedaCompacta}
-                cor="var(--primaria)"
+                cor="var(--chart-bar)"
                 titulo="Proventos dos últimos 12 meses"
                 rotuloValor="Proventos"
               />

@@ -127,6 +127,7 @@ test("apenas uma ajuda fica aberta e exposição usa o mesmo ícone", async ({ p
   });
   await page.goto("/portfolio");
   const primeiro = page.getByRole("button", { name: "Ajuda sobre Valor investido" });
+  await page.getByRole("group", { name: "Dimensão da exposição" }).getByRole("button", { name: "Classe" }).click();
   const exposicao = page.getByRole("button", { name: "Ajuda sobre Exposição por classe" });
   await expect(exposicao).toBeVisible();
   await primeiro.focus();
