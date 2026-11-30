@@ -130,11 +130,12 @@ function paraFormOp(o: Operacao): FormOp {
   };
 }
 
-/** Ativo personalizado (sem cotação de mercado): sugere a cota da data como preço de compra/venda. */
-function useCotaPersonalizado(ativo: Ativo | undefined, dataIso: string, ativoParaPreco: boolean) {
+/** Ativo personalizado (sem cotação de mercado): sugere a cota da data (Tesouro: PU de compra ou de venda). */
+function useCotaPersonalizado(ativo: Ativo | undefined, dataIso: string, evento: string) {
+  const ativoParaPreco = evento === "C" || evento === "V";
   return useQuery({
-    queryKey: ["cota", ativo?.id, dataIso],
-    queryFn: () => api.get<Cota>(`/ativos/${ativo!.id}/cota${query({ data: dataIso })}`),
+    queryKey: ["cota", ativo?.id, dataIso, evento],
+    queryFn: () => api.get<Cota>(`/ativos/${ativo!.id}/cota${query({ data: dataIso, evento })}`),
     enabled: !!ativo && !ativo.cotacao_automatica && ativoParaPreco && /^\d{4}-\d{2}-\d{2}$/.test(dataIso),
     retry: false,
   });
@@ -245,7 +246,7 @@ export function FormOperacao({ operacao, aoFechar }: { operacao?: Operacao; aoFe
     ehCripto !== (destinoAtivo.classe === "CRIPTO")
     || (!ehCripto && destinoAtivo.moeda !== ativo?.moeda)
   ));
-  const cota = useCotaPersonalizado(ativo, f.data, ehCompraVenda);
+  const cota = useCotaPersonalizado(ativo, f.data, f.evento);
   useEffect(() => {
     if (precoAuto && cota.data) setF((a) => ({ ...a, preco: String(cota.data.cota) }));
   }, [precoAuto, cota.data]);
