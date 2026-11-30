@@ -4,7 +4,7 @@
 
 **Controle de investimentos pessoal e multi-investidor — carteira, proventos, rentabilidade e imposto de renda, rodando localmente no seu computador.**
 
-![Versão](https://img.shields.io/badge/versão-1.10.4-2E7D32)
+![Versão](https://img.shields.io/badge/versão-1.11.0-2E7D32)
 ![Status](https://img.shields.io/badge/status-estável-2E7D32)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
@@ -35,6 +35,11 @@ O **InvestHub+** é uma aplicação web **local** que substitui planilhas de con
 - ferramentas de análise: **Radar**, **Status do ativo**, **Valuation** e **Cripto**.
 
 Tudo roda em `127.0.0.1`: os dados ficam no seu computador, e as únicas chamadas externas são consultas públicas de cotações, câmbio, índices, preços do Tesouro Direto, fundamentos e catálogo de criptos.
+
+### Novidades da versão 1.11.0
+
+A renda fixa ficou mais simples: **Nova aplicação** cadastra Tesouro Direto (pelo preço oficial do Tesouro, com PU e quantidade de títulos sugeridos e editáveis), CDB, LCI/LCA, poupança ou previdência em um só passo, com modelos prontos. Cada título tem **Resgatar** (prévia de IR e IOF por aplicação, tudo editável antes de confirmar) e **Conferir** (compara a quantidade com o extrato e corrige o que divergir). Há também atualização de saldos em lote, pendências de vencimento e de juros semestrais e importação do Tesouro pelo extrato da B3.
+O [CHANGELOG](CHANGELOG.md) contém a relação completa.
 
 ### Novidades da versão 1.10.4
 

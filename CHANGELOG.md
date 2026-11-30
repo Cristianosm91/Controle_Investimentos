@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.11.0] - 2026-11-30
+
 ### Adicionado
 - Renda fixa: **Nova aplicação** em um passo, com abas para Tesouro Direto, título novo (CDB, LCI, LCA, poupança, previdência…) e aporte em título existente; o ativo é criado junto com a primeira aplicação.
 - Tesouro Direto pelo preço oficial do Tesouro Transparente: catálogo de títulos, PU e taxa da data, quantidade em frações de 0,01 título e cotação diária pelo PU de venda (tarefa **Tesouro Direto** em Atualizações, com cache e PU manual quando a fonte estiver indisponível).
@@ -317,7 +319,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.4...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.4...v1.11.0
 [1.10.4]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.1...v1.10.2
