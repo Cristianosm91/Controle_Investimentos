@@ -61,6 +61,7 @@ export function PainelAtualizacoes() {
         Cripto tem atualização própria 24h por dia, inclusive fins de semana.
       </p>
       {(error ?? disparar.error) && <div className="erro">{((error ?? disparar.error) as Error).message}</div>}
+      <div className="tabela-rolagem">
       <table className="tabela compacta">
         <thead>
           <tr>
@@ -102,6 +103,7 @@ export function PainelAtualizacoes() {
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

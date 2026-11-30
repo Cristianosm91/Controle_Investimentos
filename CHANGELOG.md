@@ -24,6 +24,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Corrigido
 - Após um resgate parcial, cada aplicação restante mantém o próprio custo no IR/IOF estimado, em vez do custo médio da posição.
 
+## [1.10.4] - 2026-11-30
+
+### Corrigido
+- Tabelas de Configurações (Imposto de renda, Atualizações, Estratégias e Backup), do Imposto de Renda e da agenda de proventos rolam dentro do próprio bloco em vez de alargar a página em telas estreitas.
+- Em Operações no celular, as colunas de investidor e corretora deixam de quebrar no meio das palavras, e a paginação passa para a linha de baixo em vez de ser cortada.
+- Os rótulos de mês dos gráficos deixam de se sobrepor em telas pequenas e médias.
+- Os filtros de multisseleção perto da borda direita abrem a lista para a esquerda, sem sair da tela.
+- Em tablets e janelas até 960px com o menu expandido, o submenu de Configurações fica acima do conteúdo, que deixa de ser espremido.
+- Em telas baixas (notebooks de 768px ou escala de 150–175%), o menu lateral fica mais compacto e mostra todas as páginas.
+- Os menus de investidores e de alertas do topo cabem na tela (com rolagem quando há muitos investidores), e o seletor de investidores não quebra mais em duas linhas no celular.
+
 ## [1.10.3] - 2026-11-29
 
 ### Alterado
@@ -306,7 +317,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.3...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.4...HEAD
+[1.10.4]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.0...v1.10.1
