@@ -34,7 +34,7 @@ O **InvestHub+** é uma aplicação web **local** que substitui planilhas de con
 - **apuração mensal de IR**, DARF 6015 e relatório de apoio à **DIRPF**;
 - ferramentas de análise: **Radar**, **Status do ativo**, **Valuation** e **Cripto**.
 
-Tudo roda em `127.0.0.1`: os dados ficam no seu computador, e as únicas chamadas externas são consultas públicas de cotações, câmbio, índices, fundamentos e catálogo de criptos.
+Tudo roda em `127.0.0.1`: os dados ficam no seu computador, e as únicas chamadas externas são consultas públicas de cotações, câmbio, índices, preços do Tesouro Direto, fundamentos e catálogo de criptos.
 
 ### Novidades da versão 1.10.3
 
@@ -113,7 +113,7 @@ Detalhes e limitações estão no [CHANGELOG](CHANGELOG.md).
 - 👨‍👩‍👧 **Multi-investidor** — seletor global: um investidor, um grupo ou todos consolidados.
 - 🔄 **Cotações automáticas** — atualização a cada 15 min no pregão, fechamento oficial e histórico diário desde a primeira operação.
 - 📈 **Rentabilidade de verdade** — TWR mensal, TIR/XIRR, retorno real (acima do IPCA), evolução patrimonial e mapa de calor.
-- 🏛️ **Renda fixa líquida** — IR regressivo e IOF por aplicação, vencimentos e projeção no vencimento.
+- 🏛️ **Renda fixa simples** — Tesouro Direto pelo preço oficial, aplicação e resgate em um passo (com conferência e edição de quantidade, PU, IR e IOF), IR regressivo e IOF por aplicação, vencimentos e juros semestrais pendentes.
 - 🎯 **Planejamento** — agenda e projeção de proventos, metas com cenários e alertas locais.
 - 🧾 **IR completo** — Brasil (ações, BDR, ETF, opções, day trade, FII) e exterior (Lei 14.754/2023).
 - 📥 **Importação** — planilha original (idempotente) e relatórios da Área do Investidor da B3, com lotes que podem ser desfeitos.
@@ -204,7 +204,7 @@ Em **Configurações**:
   selecione a corretora que será mantida e confirme. Operações, proventos e caixa de todos os investidores passam
   para o destino; os nomes anteriores ficam como apelidos para as importações. A união não tem desfazer automático:
   faça backup antes. CNPJs diferentes impedem a união até correção manual.
-- **Ativos personalizados** — renda fixa com rendimento automático (CDI, SELIC, IPCA, IGP-M, prefixado) ou saldo manual.
+- **Ativos personalizados** — edição dos títulos de renda fixa (rendimento automático por CDI, SELIC, IPCA, IGP-M, prefixado ou saldo manual, vencimento, isenção de IR e liquidez diária). Para cadastrar e aplicar em um passo, use **Renda fixa → Nova aplicação**.
 - **Classes dos ativos** — lista as posições abertas do filtro de investidores por padrão; troque para **Todos os ativos** e busque pelo ticker para corrigir também ativos sem posição aberta. Classe, bolsa, moeda, setor e subsetor são editáveis. Setor e subsetor não são obtidos automaticamente pelas fontes atuais; preencha-os para habilitar a exposição setorial. O tipo do FII pode ser inferido desses campos ou do segmento disponível nos fundamentos e sobrescrito manualmente. A correção de moeda exige confirmação e backup quando há lançamentos: relabela todas as operações e proventos do ativo, de todos os investidores, sem converter preços, taxas, IRRF ou valores, e recalcula o câmbio pela PTAX de cada data (BRL = 1). Use apenas quando os números já foram informados na moeda correta e o cadastro estava errado: 3 BRL passa a ser 3 USD, não 3 ÷ PTAX. Sem PTAX ou backup, nada é alterado. Movimentos de Caixa não possuem vínculo com ativo e não são modificados. Para ativos internacionais, selecione a bolsa real (NASDAQ, NYSE, NYSEARCA, NYSEAMERICAN ou BATS); BVMF usa o sufixo `.SA` no Yahoo. Após salvar, execute as atualizações de cotações, histórico e fundamentos. O cadastro é compartilhado: a classe afeta o histórico, a alocação e a apuração fiscal de todos os investidores que usam esse ativo.
 - **Parâmetros** e **Imposto de renda** — data de início do caixa automático, regras fiscais com vigência e prejuízo inicial.
 
@@ -233,6 +233,7 @@ a origem e a forma de cálculo do indicador. Pressione Esc para fechar a explica
 | Acompanhar dividendos, a agenda e a projeção dos próximos 12 meses | **💰 Proventos** |
 | Acompanhar o aluguel de ações | **🤝 Aluguel (BTC)** |
 | Saber quanto vale minha renda fixa líquida de IR e quando vence | **🏛️ Renda fixa** |
+| Aplicar ou resgatar Tesouro, CDB, LCI/LCA e conferir as quantidades com o extrato | **🏛️ Renda fixa** → *Nova aplicação*, *Resgatar* e *Conferir* |
 | Saber quanto comprar de cada ativo no próximo aporte | **⚖️ Alocação** (simulador de aporte) |
 | Acompanhar um objetivo (patrimônio ou renda) | **🎯 Metas** |
 | Monitorar ativos que ainda não tenho (com preço-alvo) | **📡 Radar** |
@@ -263,7 +264,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 | 🔎 Conciliação | `/conciliacao` | Compara posição e custo informados pela corretora com os valores calculados pelo app em uma data, com histórico das operações consideradas |
 | 💰 Proventos | `/proventos` | Lançamentos, matrizes ano × mês e ativo × mês, agenda e projeção de 12 meses |
 | 🤝 Aluguel (BTC) | `/aluguel` | Remuneração por ativo e mês; importação do extrato |
-| 🏛️ Renda fixa | `/renda-fixa` | Valor líquido de IR/IOF por aplicação, agenda de eventos cadastrados e projeção no vencimento |
+| 🏛️ Renda fixa | `/renda-fixa` | Nova aplicação (Tesouro, CDB/LCI/LCA e aportes), resgate com prévia editável, conferência de quantidades, atualização de saldos em lote, pendências de vencimento e juros semestrais, valor líquido de IR/IOF por aplicação e projeção no vencimento |
 | 🔁 Operações | `/operacoes` | Compras, vendas, day trade e eventos societários |
 | 🏦 Caixa | `/caixa` | Aportes, saques e saldo por corretora e moeda |
 | 📄 Relatórios | `/relatorios` | Relatórios de operações, proventos e caixa, com filtros, exportação Excel/PDF e histórico de alterações |
@@ -291,7 +292,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 | **Operações** | Lançamento, edição e exclusão pela interface; histórico com filtros por mercado, classe, ativo, evento, corretora e período (atalhos anual, 6/12 meses, 2/3/5 anos e desde o início, ou datas personalizadas). Os filtros de mercado, classe e ativo são multisseleção e oferecem pesquisa quando há muitas opções; a seleção pode ser individual ou por intervalo com Shift e a exclusão é múltipla. Trocas de ticker podem criar e vincular as pernas de saída/entrada em conjunto ou ser lançadas individualmente e vinculadas depois. Compra, venda, day trade e eventos societários; IRRF em coluna própria. Eventos longos aparecem abreviados (Desd./Grup., Troca Ticker e Venda subscr.), com legenda no botão “?” do cabeçalho; a exportação mantém os nomes completos. Observações longas são truncadas visualmente e podem ser lidas ao passar o mouse. Câmbio preenchido automaticamente pela PTAX; em ativos personalizados, o preço vem da cota da data. |
 | **Conciliação** | Compara, por investidor, ativo e data, quantidade e custo informados no extrato com o cálculo do app; mostra diferenças e as movimentações consideradas (inclui origem, taxas, IRRF e câmbio). É somente leitura e não altera lançamentos. |
 | **Proventos** | Lançamento, edição e exclusão de dividendos, JCP, rendimentos, bonificações e amortizações, com IRRF e conversão cambial; filtros por ticker, classe, corretora e período (atalhos anual, 6/12 meses, 2/3/5 anos e desde o início, ou datas personalizadas), seleção com Shift e exclusão múltipla. Matriz mensal ano × mês e ativo × mês, além de tabelas agrupadas por classe/ano e mercado/ano, com todos os meses e total para todos os anos disponíveis. **Agenda e projeção**: pagamentos lançados a receber e projeção dos próximos 12 meses (valor por cota na data-com × quantidade atual), com YoC projetado por ativo. |
-| **Renda fixa** | Para ativos personalizados: valor bruto, IOF e IR regressivo por aplicação (resgates PEPS), valor líquido hoje, próximos vencimentos e líquido projetado no vencimento; lista também pagamentos futuros cadastrados sem estimar valor de vencimento não informado. |
+| **Renda fixa** | **Nova aplicação** em um passo: Tesouro Direto (título escolhido no catálogo oficial, PU e quantidade de títulos sugeridos e editáveis), título novo (CDB, LCI, LCA, poupança, previdência… com modelos prontos que preenchem indexador, isenção e liquidez) ou aporte em título existente. **Resgatar** por valor, por quantidade ou total, com prévia do PU/cota, IR e IOF por aplicação (PEPS), todos editáveis antes de confirmar. **Conferir** compara a quantidade com o extrato e corrige quantidade/preço de aplicações e resgates. **Atualizar saldos** grava de uma vez os saldos dos títulos sem preço oficial. **Pendências** sugerem o resgate de títulos vencidos e os juros semestrais do Tesouro ainda não lançados. Mostra valor bruto, IOF, IR, líquido hoje, próximos vencimentos e líquido projetado no vencimento. |
 | **Metas** | Objetivos de patrimônio ou de renda mensal de proventos, por investidor ou grupo: progresso, projeção com aportes e rentabilidade real em três cenários, data estimada para atingir e aporte necessário para o prazo. |
 | **Alertas** | Sino no topo, calculado localmente: DARF do mês anterior em aberto, renda fixa vencendo ou vencida, preço-alvo do Radar atingido, books fora do alvo, proventos dos próximos 7 dias e erros nos dados. Limiares em Configurações → Parâmetros. |
 | **Aluguel (BTC)** | Remuneração bruta, taxa de intermediação, IRRF e líquido do aluguel de ações (doador) por ativo e por mês, com filtro de ano; lista e cadastro dos lançamentos com atalhos anual, 6/12 meses, 2/3/5 anos e desde o início, além de datas personalizadas; importação do extrato da conta da corretora (.xlsx/.csv) com prévia e detecção de duplicidade. |
@@ -326,7 +327,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 ### Extrato da B3: o que é importado
 
 - **Negociação** → compras e vendas (mercado à vista, fracionário — o sufixo `F` é removido — e opções). Compra e venda do mesmo ativo no dia com quantidades iguais é marcada como day trade; quantidades diferentes ficam como *Verificar*. Termo, futuro e exercício de opções não são importados.
-- **Movimentação** → dividendos, JCP (valor líquido creditado), rendimentos, amortizações (reduzem o custo) e desdobramentos. Liquidações, aluguel (BTC), Tesouro Direto e eventos que exigem dados ausentes no relatório (grupamento, bonificação, incorporação, subscrição, frações) aparecem como *Não importado*, com o motivo.
+- **Movimentação** → dividendos, JCP (valor líquido creditado), rendimentos, amortizações (reduzem o custo) e desdobramentos. **Tesouro Direto** entra como aplicação (*Compra*), resgate (*Venda*, *Resgate*, *Vencimento*) ou juros semestrais, com o título identificado pelo nome e ano e o vencimento pelo catálogo oficial do Tesouro; IR/IOF retidos no resgate não vêm no relatório e podem ser ajustados depois. Liquidações, aluguel (BTC) e eventos que exigem dados ausentes no relatório (grupamento, bonificação, incorporação, subscrição, frações) aparecem como *Não importado*, com o motivo.
 - O relatório é de um CPF: escolha o investidor. A B3 não informa corretagem/emolumentos — as taxas entram zeradas.
 - **Proventos recebidos** → dividendos, JCP, rendimentos e reembolsos de proventos de ações emprestadas (gravados como *Reembolso de JSCP*, como na planilha — confira o tipo); o valor do relatório já é líquido.
 - Duplicidade: a soma diária por ativo e evento é comparada com o que já existe (planilha, digitação ou importação anterior); igual = *Já existe*, diferente = *Verificar* (importa só se marcado). Reimportar o mesmo arquivo não duplica.
@@ -394,6 +395,7 @@ flowchart LR
     PROV -.-> B3[B3<br/>COTAHIST · índices]
     PROV -.-> FUN[Fundamentus]
     PROV -.-> CG[CoinGecko · Kraken]
+    PROV -.-> TD[Tesouro Transparente<br/>preços do Tesouro Direto]
 ```
 
 - **Uma única porta:** o FastAPI serve a API em `/api` e a interface compilada em `/`.
@@ -410,7 +412,7 @@ flowchart LR
 |---|---|
 | Backend | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2 |
 | Dados | SQLite (padrão) ou PostgreSQL, pandas, openpyxl |
-| Cotações e fundamentos | yfinance (Yahoo Finance), httpx (BCB PTAX/SGS, B3 COTAHIST e índices, Fundamentus, CoinGecko/Kraken), APScheduler |
+| Cotações e fundamentos | yfinance (Yahoo Finance), httpx (BCB PTAX/SGS, B3 COTAHIST e índices, Fundamentus, CoinGecko/Kraken, Tesouro Transparente), APScheduler |
 | Frontend | React 18, TypeScript, Vite, React Router, TanStack Query |
 | Qualidade | pytest, ruff, `tsc` |
 
@@ -749,9 +751,27 @@ O CDI diário aproxima a convenção de títulos bancários pós-fixados, mas n�
 com todo extrato: arredondamentos, calendário/horário de liquidação e condições contratuais podem
 diferir. Confira o saldo bruto do banco e use a correção datada se necessário.
 
+### Tesouro Direto
+
+- **Preço oficial:** o arquivo público *Preço e taxa dos títulos do Tesouro Direto* (Tesouro Transparente) é baixado
+  nos dias úteis (tarefa **Tesouro Direto** em Configurações → Atualizações), fica em cache ao lado do banco e só é
+  baixado de novo quando muda. Cada título (tipo + vencimento) é um ativo com quantidade em títulos e cotação diária
+  igual ao **PU de venda** (marcação a mercado). Sem conexão, o último arquivo baixado continua valendo e o PU pode ser
+  informado manualmente.
+- **Aplicação:** sugere o PU de compra da data (ou do último dia útil publicado) e a quantidade
+  `⌊valor ÷ PU⌋` em frações de 0,01 título; os dois campos são editáveis para bater com a nota/extrato. A taxa
+  contratada vai para a observação. A taxa de custódia da B3 não é descontada automaticamente.
+- **Resgate:** sugere o PU de venda da data; IR e IOF seguem a tabela regressiva de cada aplicação.
+- **Juros semestrais** (prefixado, IPCA+ e IGP-M+ com juros): o app lista como pendência cada data de cupom com
+  posição e sem lançamento. Valor sugerido: exato no prefixado (R$ 48,808848 por título); no IPCA+, VNA × 2,9563%,
+  com o VNA calculado pelo IPCA mensal do BCB desde jul/2000; sem estimativa no IGP-M+. Os juros entram como
+  provento **Juros de renda fixa (cupom)**, tributação exclusiva na DIRPF.
+- **Vencimento:** títulos vencidos com posição aberta viram pendência de resgate; prefixados pagam R$ 1.000 por título,
+  os demais sugerem o último PU publicado. O Tesouro Prefixado (sem juros) projeta R$ 1.000 por título no vencimento.
+
 ### Renda fixa líquida
 
-Cada compra é uma aplicação com prazo próprio; resgates consomem as mais antigas (PEPS). Sobre o rendimento de cada aplicação incidem o **IOF** regressivo nos primeiros 29 dias e o **IR** regressivo sobre o rendimento menos o IOF: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima (zero para ativos marcados como isentos). A projeção no vencimento usa a cota estimada na data e as alíquotas daquele prazo. CDI futuro é desconhecido: parte do saldo atual corrigido pelo CDI diário e mantém a estimativa mensal anterior somente para o período futuro (último índice mensal repetido), separada do saldo efetivo. Não é valor bancário garantido.
+Cada compra é uma aplicação com prazo próprio; resgates consomem as mais antigas (PEPS) e cada aplicação restante mantém o próprio custo — o total da posição só é repartido quando eventos sem aplicação (desdobramento, amortização…) mudam quantidade ou custo. Sobre o rendimento de cada aplicação incidem o **IOF** regressivo nos primeiros 29 dias e o **IR** regressivo sobre o rendimento menos o IOF: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima (zero para ativos marcados como isentos). A projeção no vencimento usa a cota estimada na data e as alíquotas daquele prazo. CDI futuro é desconhecido: parte do saldo atual corrigido pelo CDI diário e mantém a estimativa mensal anterior somente para o período futuro (último índice mensal repetido), separada do saldo efetivo. Não é valor bancário garantido.
 
 ### Retorno real, projeção de proventos e metas
 
@@ -804,7 +824,7 @@ Principais recursos:
 | `GET` · `PUT` | `/api/books/excecoes` · `/api/ativos/{id}/books` | Exceções de book por ativo |
 | `GET` · `PUT` | `/api/parametros` | Parâmetros de cálculo |
 | `PUT` · `PATCH` | `/api/ativos/{id}` · `/api/ativos/{id}/classe` | Edição completa ou parcial; mudar moeda com lançamentos exige `confirmar_correcao_moeda: true`, backup e PTAX, sem conversão de valores |
-| `GET` · `POST` | `/api/ativos/{id}/cota?data=` · `/api/ativos/{id}/saldo` | Cota de ativo personalizado; saldo manual ou correção datada de saldo bruto automático |
+| `GET` · `POST` | `/api/ativos/{id}/cota?data=&evento=C\|V` · `/api/ativos/{id}/saldo` | Cota de ativo personalizado (no Tesouro, PU oficial de compra ou de venda); saldo manual ou correção datada de saldo bruto automático (não vale para o Tesouro) |
 | `GET` | `/api/cambio/ptax?moeda=USD&data=2026-10-02` | PTAX oficial (compra/venda) da data |
 | `GET` | `/api/cripto/cambios?data=2026-10-02` | Câmbio histórico para lançamentos cripto |
 | `POST` · `PUT` | `/api/cripto/operacoes` · `/api/cripto/operacoes/{id}` | Lançar ou editar operação cripto em moeda própria |
@@ -820,6 +840,12 @@ Principais recursos:
 | `GET/POST/DELETE` | `/api/radar` | Watchlist do Radar |
 | `PUT` | `/api/radar/{ativo_id}/alvo` | Preço-alvo do ativo no Radar (gera alerta) |
 | `GET` | `/api/renda-fixa` | Renda fixa: bruto, IOF, IR regressivo, líquido e projeção no vencimento |
+| `GET` | `/api/renda-fixa/tesouro/titulos` · `/api/renda-fixa/tesouro/preco?tipo=&vencimento=&data=` | Catálogo de títulos do Tesouro Direto e PU/taxa oficiais da data |
+| `POST` | `/api/renda-fixa/aplicacoes` | Aplicação em um passo: título do Tesouro, título novo (cria o ativo) ou ativo existente |
+| `POST` | `/api/renda-fixa/resgates/previa` · `/api/renda-fixa/resgates` | Prévia do resgate (PU/cota, IR e IOF por aplicação) e gravação com os valores conferidos |
+| `POST` | `/api/renda-fixa/conferencia` | Corrige quantidade/preço de aplicações e resgates sem deixar a posição negativa |
+| `GET` | `/api/renda-fixa/pendencias` | Vencimentos com posição aberta e juros semestrais do Tesouro não lançados |
+| `GET` · `POST` | `/api/renda-fixa/saldos` | Saldos dos títulos sem preço oficial e atualização em lote (tudo ou nada) |
 | `GET` | `/api/proventos/agenda` | Proventos a receber e projeção dos próximos 12 meses |
 | `GET` | `/api/exposicao/corretoras` | Valor de mercado por corretora |
 | `GET` · `PUT` | `/api/investidores/{id}/metas-metodologias` · `/api/investidores/{id}/metas-metodologias/{metodologia}` | Consulta e grava metas individuais de ARCA/KRAKEN |
@@ -931,6 +957,12 @@ Em `%LOCALAPPDATA%\InvestHub\backups`. Restaure em **Configurações → Backup*
 </details>
 
 <details>
+<summary><b>A quantidade de títulos do Tesouro não bate com o meu extrato.</b></summary>
+
+Em **Renda fixa**, clique em *Conferir* na linha do título, informe a quantidade do extrato e corrija a quantidade ou o PU da aplicação/resgate divergente. Na aplicação e no resgate, a quantidade sugerida (frações de 0,01) e o PU também podem ser editados antes de confirmar. As correções ficam no histórico de alterações.
+</details>
+
+<details>
 <summary><b>A porta 8000 já está em uso.</b></summary>
 
 Provavelmente há outra instância rodando. Feche-a com `Ctrl+C` no terminal dela ou rode `parar.bat`.
@@ -980,7 +1012,7 @@ subsequentes; veja o [CHANGELOG](CHANGELOG.md).
 ## Privacidade e segurança
 
 - Todos os dados ficam **no seu computador** (ou no PostgreSQL que você escolher); nada é enviado a servidores próprios.
-- As únicas chamadas externas são consultas públicas de cotações, câmbio, índices, fundamentos e catálogo de criptos (tickers, moedas e termos de busca); posições, CPF e lançamentos não são enviados a essas fontes.
+- As únicas chamadas externas são consultas públicas de cotações, câmbio, índices, preços do Tesouro Direto (arquivo público completo, sem enviar títulos ou quantidades), fundamentos e catálogo de criptos (tickers, moedas e termos de busca); posições, CPF e lançamentos não são enviados a essas fontes.
 - A API escuta apenas em `127.0.0.1`.
 - A API recusa requisições com cabeçalho `Host` desconhecido e gravações vindas de outros sites abertos no navegador (proteção contra CSRF e *DNS rebinding*).
 - Uploads só são aceitos como `application/octet-stream`, e as respostas proíbem que outros sites enquadrem a interface (`X-Frame-Options`/CSP `frame-ancestors`) ou embutam a API.

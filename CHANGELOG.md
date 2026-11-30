@@ -6,6 +6,24 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+- Renda fixa: **Nova aplicação** em um passo, com abas para Tesouro Direto, título novo (CDB, LCI, LCA, poupança, previdência…) e aporte em título existente; o ativo é criado junto com a primeira aplicação.
+- Tesouro Direto pelo preço oficial do Tesouro Transparente: catálogo de títulos, PU e taxa da data, quantidade em frações de 0,01 título e cotação diária pelo PU de venda (tarefa **Tesouro Direto** em Atualizações, com cache e PU manual quando a fonte estiver indisponível).
+- Quantidade de títulos/cotas e PU calculados na aplicação são editáveis para bater com a nota ou o extrato.
+- **Resgatar** na linha do título: prévia por valor, quantidade ou total com PU/cota da data, IR e IOF por aplicação (PEPS); quantidade, preço, IR, IOF e taxas podem ser conferidos e editados antes de confirmar.
+- **Conferir** compara a quantidade com o extrato e corrige quantidade e preço de aplicações e resgates, sem deixar a posição negativa e com registro no histórico de alterações.
+- **Atualizar saldos** grava de uma vez o saldo dos títulos sem preço oficial (tudo ou nada).
+- Pendências de títulos vencidos com posição aberta e de juros semestrais do Tesouro ainda não lançados, com valores sugeridos editáveis; novo provento **Juros de renda fixa (cupom)**, tratado como tributação exclusiva na DIRPF.
+- Modelos prontos de aplicação (CDB liquidez diária, pós-fixado, prefixado, IPCA+, LCI/LCA, poupança, previdência) e campo de liquidez diária nos títulos.
+- Extrato de Movimentação da B3 importa aplicações, resgates e juros do Tesouro Direto.
+
+### Alterado
+- O Tesouro Prefixado projeta R$ 1.000 por título no vencimento.
+- O formulário de operações sugere o PU de compra ou de venda conforme o evento quando o ativo é um título do Tesouro.
+
+### Corrigido
+- Após um resgate parcial, cada aplicação restante mantém o próprio custo no IR/IOF estimado, em vez do custo médio da posição.
+
 ## [1.10.3] - 2026-11-29
 
 ### Alterado
