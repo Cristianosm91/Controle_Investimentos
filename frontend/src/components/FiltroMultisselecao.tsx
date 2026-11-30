@@ -30,6 +30,8 @@ export function FiltroMultisselecao({
   selecaoVaziaExibeTodos = false,
 }: Props) {
   const detalhes = useRef<HTMLDetailsElement>(null);
+  const painel = useRef<HTMLDivElement>(null);
+  const [alinharDireita, setAlinharDireita] = useState(false);
   const [termo, setTermo] = useState("");
   const exibirBusca = (pesquisar ?? opcoes.length > 8) || termo.length > 0;
   const visiveis = useMemo(() => {
@@ -89,12 +91,26 @@ export function FiltroMultisselecao({
     aoMudar(selecaoVaziaExibeTodos && proxima.length === 0 ? null : proxima);
   };
 
+  // Filtros perto da borda direita abrem a lista para a esquerda, sem sair da tela.
+  const posicionarPainel = () => {
+    const caixa = detalhes.current?.getBoundingClientRect();
+    const largura = painel.current?.offsetWidth ?? 0;
+    if (!caixa || !detalhes.current?.open) return;
+    const limite = document.documentElement.clientWidth - 8;
+    setAlinharDireita(caixa.left + largura > limite && caixa.right - largura >= 8);
+  };
+
   return (
     <div className="campo-filtro">
       <span>{rotulo}</span>
-      <details className="filtro-multi" ref={detalhes}>
+      <details className="filtro-multi" ref={detalhes} onToggle={posicionarPainel}>
         <summary aria-label={`${rotulo}: ${resumo}`}>{resumo}</summary>
-        <div className="filtro-multi-opcoes" role="group" aria-label={rotulo}>
+        <div
+          ref={painel}
+          className={`filtro-multi-opcoes${alinharDireita ? " alinhar-direita" : ""}`}
+          role="group"
+          aria-label={rotulo}
+        >
           <div className="filtro-multi-acoes">
             {selecaoVaziaExibeTodos ? (
               <button type="button" className="link" onClick={() => aoMudar(null)}>

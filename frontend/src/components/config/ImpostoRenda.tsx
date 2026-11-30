@@ -232,6 +232,7 @@ function RegrasFiscais() {
       </p>
       {erro && <div className="erro">{(erro as Error).message}</div>}
       {selecao.acoes}
+      <div className="tabela-rolagem">
       <table className="tabela compacta">
         <thead>
           <tr>
@@ -269,6 +270,7 @@ function RegrasFiscais() {
           ))}
         </tbody>
       </table>
+      </div>
 
       {form && (
         <form

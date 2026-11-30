@@ -71,6 +71,7 @@ export function AgendaProventos({
             titulo="Projeção mensal de proventos"
             rotuloValor="Confirmado + estimado"
           />
+          <div className="tabela-rolagem">
           <table className="tabela compacta">
             <thead>
               <tr>
@@ -93,6 +94,7 @@ export function AgendaProventos({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         <div className="painel">
@@ -103,6 +105,7 @@ export function AgendaProventos({
               futura: ele aparece aqui e substitui a estimativa do mês.
             </p>
           ) : (
+            <div className="tabela-rolagem">
             <table className="tabela compacta">
               <thead>
                 <tr>
@@ -129,12 +132,14 @@ export function AgendaProventos({
                 ))}
               </tbody>
             </table>
+            </div>
           )}
 
           <h3>Projeção por ativo</h3>
           {a.por_ativo.length === 0 ? (
             <p className="sutil">Sem proventos nos últimos 12 meses para os ativos em carteira.</p>
           ) : (
+            <div className="tabela-rolagem">
             <table className="tabela compacta">
               <thead>
                 <tr>
@@ -155,6 +160,7 @@ export function AgendaProventos({
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
       </div>

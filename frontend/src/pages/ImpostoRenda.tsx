@@ -322,6 +322,7 @@ function Darfs({ investidor }: { investidor: number }) {
       ) : (
         <>
         {selecao.acoes}
+        <div className="tabela-rolagem">
         <table className="tabela compacta">
           <thead>
             <tr>
@@ -351,6 +352,7 @@ function Darfs({ investidor }: { investidor: number }) {
             ))}
           </tbody>
         </table>
+        </div>
         </>
       )}
       {edicao && <FormDarf investidor={investidor} darf={edicao === "novo" ? undefined : edicao} aoFechar={() => setEdicao(null)} />}
@@ -373,6 +375,7 @@ function Exterior({ investidor }: { investidor: number }) {
         14.754/2023): lucros e dividendos somados no ano, alíquota de 15% na DIRPF, com compensação de prejuízo e dedução do imposto pago no
         exterior (limitada ao imposto brasileiro sobre os dividendos). Valores em reais pela PTAX de cada data.
       </p>
+      <div className="tabela-rolagem">
       <table className="tabela compacta">
         <thead>
           <tr>
@@ -405,6 +408,7 @@ function Exterior({ investidor }: { investidor: number }) {
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }
@@ -529,6 +533,7 @@ function DirpfRelatorio({ investidor }: { investidor: number }) {
             return (
               <div key={ficha}>
                 <h3>{FICHAS[ficha]}</h3>
+                <div className="tabela-rolagem">
                 <table className="tabela compacta">
                   <thead>
                     <tr>
@@ -558,6 +563,7 @@ function DirpfRelatorio({ investidor }: { investidor: number }) {
                     </tr>
                   </tfoot>
                 </table>
+                </div>
               </div>
             );
           })}

@@ -105,6 +105,7 @@ export function BackupConfig() {
             </p>
           )}
 
+          <div className="tabela-rolagem">
           <table className="tabela compacta">
             <thead>
               <tr>
@@ -152,6 +153,7 @@ export function BackupConfig() {
               ))}
             </tbody>
           </table>
+          </div>
         </>
       )}
     </>
