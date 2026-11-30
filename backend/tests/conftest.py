@@ -22,6 +22,23 @@ from app.db import Base, get_session  # noqa: E402
 from app.main import app  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _tesouro_sem_rede(monkeypatch):
+    """Testes nunca baixam o arquivo do Tesouro nem o IPCA do BCB; quem precisa grava um catálogo próprio."""
+    from app.services import tesouro
+
+    def _sem_rede(*_args, **_kwargs):
+        raise tesouro.TesouroIndisponivel("Rede desativada nos testes")
+
+    monkeypatch.setattr(tesouro, "baixar", _sem_rede)
+    monkeypatch.setattr(tesouro, "_serie_ipca", lambda _ate: None)
+    tesouro.caminho_cache().unlink(missing_ok=True)
+    tesouro.limpar_cache()
+    yield
+    tesouro.caminho_cache().unlink(missing_ok=True)
+    tesouro.limpar_cache()
+
+
 @pytest.fixture
 def cliente():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)

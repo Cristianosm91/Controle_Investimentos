@@ -96,6 +96,7 @@ EVENTOS_PROVENTO: dict[str, str] = {
     "REEMBOLSO_JSCP": "Reembolso de JSCP",
     "AMORTIZACAO": "Amortização",
     "ALUGUEL": "Aluguel de ações (BTC)",
+    "JUROS_RF": "Juros de renda fixa (cupom)",
 }
 
 EVENTOS_CAIXA: dict[str, str] = {
@@ -118,6 +119,18 @@ INDEXADORES: dict[str, str] = {
     "IPCA": "IPCA +",
     "IGPM": "IGP-M +",
     "PRE": "Prefixado",
+}
+
+# Títulos do Tesouro Direto: nome oficial (como no Tesouro Transparente) → sigla usada no código do ativo.
+TIPOS_TESOURO: dict[str, str] = {
+    "Tesouro Selic": "SELIC",
+    "Tesouro Prefixado": "PRE",
+    "Tesouro Prefixado com Juros Semestrais": "PREJ",
+    "Tesouro IPCA+": "IPCA",
+    "Tesouro IPCA+ com Juros Semestrais": "IPCAJ",
+    "Tesouro IGPM+ com Juros Semestrais": "IGPMJ",
+    "Tesouro Renda+ Aposentadoria Extra": "RENDA",
+    "Tesouro Educa+": "EDUCA",
 }
 
 CATEGORIAS_CARTEIRA = ("Conservador", "Arrojado", "Renda Passiva")

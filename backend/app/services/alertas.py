@@ -89,7 +89,7 @@ def _vencimentos(sessao: Session, investidor_ids: Sequence[int] | None, dias: in
         if restante < 0:
             alertas.append(Alerta(
                 f"vencido:{item.ativo.ticker}", "alta", f"{item.ativo.ticker} venceu em {venc}",
-                "Ainda há posição aberta: lance o resgate como venda para atualizar a carteira.", "/renda-fixa",
+                "Ainda há posição aberta: confira e confirme o resgate nas pendências de Renda fixa.", "/renda-fixa",
             ))
         else:
             alertas.append(Alerta(

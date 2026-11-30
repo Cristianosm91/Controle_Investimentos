@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import Ativo, Operacao
-from . import renda_fixa
+from . import renda_fixa, tesouro
 from .carteira import cambios_atuais, carregar_posicoes
 from .posicao import ZERO
 
@@ -90,7 +90,7 @@ def calcular_impostos(aplicacoes: Sequence[Aplicacao], valor_cota_brl: Decimal, 
     return Impostos(bruto, iof, ir)
 
 
-def _ajustar(aplicacoes: list[Aplicacao], quantidade: Decimal, custo: Decimal) -> list[Aplicacao]:
+def ajustar_aplicacoes(aplicacoes: list[Aplicacao], quantidade: Decimal, custo: Decimal) -> list[Aplicacao]:
     """Eventos raros (desdobramento, amortização) mudam a posição sem gerar aplicação: reparte o total oficial."""
     q = sum((a.quantidade for a in aplicacoes), ZERO)
     c = sum((a.custo for a in aplicacoes), ZERO)
@@ -100,6 +100,26 @@ def _ajustar(aplicacoes: list[Aplicacao], quantidade: Decimal, custo: Decimal) -
         Aplicacao(a.data, a.quantidade * quantidade / q, a.custo * custo / c if c else custo * a.quantidade / q)
         for a in aplicacoes
     ]
+
+
+# Mudam quantidade ou custo da posição sem gerar aplicação nem resgate.
+_EVENTOS_SEM_APLICACAO = frozenset({"DESDOBRAMENTO", "AMORTIZACAO", "CISAO", "R_CAP"})
+
+
+def aplicacoes_da_posicao(
+    movimentos: Sequence[tuple[date, str, Decimal, Decimal, Decimal, Decimal]], quantidade: Decimal, custo: Decimal,
+    inicio: date,
+) -> list[Aplicacao]:
+    """Aplicações em aberto com o custo PEPS de cada uma (como o banco apura o IR).
+
+    O total da posição (preço médio) só é repartido quando eventos sem aplicação mudaram quantidade/custo ou as
+    quantidades não fecham; repartir sempre trocaria o custo de cada aplicação pelo médio após resgates parciais.
+    """
+    abertas = aplicacoes_abertas(movimentos)
+    total = sum((a.quantidade for a in abertas), ZERO)
+    if any(m[1] in _EVENTOS_SEM_APLICACAO for m in movimentos) or abs(total - quantidade) > Decimal("1e-8"):
+        abertas = ajustar_aplicacoes(abertas, quantidade, custo)
+    return abertas or [Aplicacao(inicio, quantidade, custo)]
 
 
 @dataclass
@@ -112,6 +132,7 @@ class ItemRendaFixa:
     atual: Impostos
     vencimento: Impostos | None
     hoje: date
+    preco_unitario: Decimal = ZERO
 
     @property
     def dias_para_vencer(self) -> int | None:
@@ -124,6 +145,8 @@ class ItemRendaFixa:
 
 
 def descrever(ativo: Ativo) -> str:
+    if ativo.tesouro_tipo:
+        return "Tesouro Direto · PU oficial"
     if not ativo.indexador:
         return "Saldo manual"
     taxa = f"{float(ativo.taxa_aa or 0) * 100:.2f}".replace(".", ",") + "% a.a." if ativo.taxa_aa else ""
@@ -167,17 +190,21 @@ def listar(sessao: Session, investidor_ids: Sequence[int] | None, hoje: date | N
             venc = None
             if renda_fixa.calculado(ativo) and ativo.data_vencimento and ativo.data_vencimento > hoje:
                 venc = renda_fixa.valor_cota(sessao, ativo, ativo.data_vencimento, projecao=True)
+            elif ativo.tesouro_tipo == "Tesouro Prefixado" and ativo.data_vencimento and ativo.data_vencimento > hoje:
+                venc = tesouro.VALOR_FACE_PREFIXADO
             cotas[ativo_id] = (renda_fixa.valor_cota(sessao, ativo, hoje), venc)
         cota_hoje, cota_venc = cotas[ativo_id]
-        aplicacoes = _ajustar(aplicacoes_abertas(movimentos[(inv, ativo_id)]), posicao.quantidade, posicao.custo)
-        if not aplicacoes:
-            aplicacoes = [Aplicacao(posicao.data_inicio or hoje, posicao.quantidade, posicao.custo)]
+        aplicacoes = aplicacoes_da_posicao(
+            movimentos[(inv, ativo_id)], posicao.quantidade, posicao.custo, posicao.data_inicio or hoje,
+        )
         atual = calcular_impostos(aplicacoes, cota_hoje * cambio, hoje, ativo.isento_ir)
         vencimento = (
             calcular_impostos(aplicacoes, cota_venc * cambio, ativo.data_vencimento, ativo.isento_ir)
             if cota_venc is not None else None
         )
         itens.append(
-            ItemRendaFixa(inv, ativo, descrever(ativo), posicao.quantidade, posicao.custo, atual, vencimento, hoje)
+            ItemRendaFixa(
+                inv, ativo, descrever(ativo), posicao.quantidade, posicao.custo, atual, vencimento, hoje, cota_hoje,
+            )
         )
     return itens
