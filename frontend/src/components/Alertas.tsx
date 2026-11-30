@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { api, query } from "../api";
 import { useInvestidor } from "../InvestidorContext";
 import type { Alerta } from "../tipos";
+import { Icone } from "./Icone";
 
 const CINCO_MINUTOS = 5 * 60 * 1000;
 const CHAVE_ALERTAS_LIDAS = "investhub.alertas.lidas";
@@ -62,7 +63,7 @@ export function Alertas() {
         aria-label={`${naoLidos.length} alerta(s) não lido(s)`}
         title="Alertas"
       >
-        🔔
+        <Icone nome="bell" size={17} aria-hidden="true" />
         {naoLidos.length > 0 && (
           <span className={importantes ? "alertas-contador importante" : "alertas-contador"}>{naoLidos.length}</span>
         )}

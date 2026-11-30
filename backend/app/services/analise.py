@@ -191,6 +191,10 @@ def _mes(d: date) -> str:
     return f"{d:%m/%Y}"
 
 
+def _quantidade_meses(quantidade: int) -> str:
+    return f"{quantidade} {'mês' if abs(quantidade) == 1 else 'meses'}"
+
+
 def explicar(
     conta: ContaPeriodo,
     meses: Sequence[r.Mes],
@@ -271,7 +275,7 @@ def explicar(
     sem_cotacao = sum(1 for m in meses if m.sem_cotacao)
     if sem_cotacao:
         linhas.append(
-            f"{sem_cotacao} mês(es) sem cotação histórica usam o custo como valor de mercado, o que reduz a "
+            f"{_quantidade_meses(sem_cotacao)} sem cotação histórica usam o custo como valor de mercado, o que reduz a "
             "oscilação aparente e pode subestimar a volatilidade."
         )
     return linhas

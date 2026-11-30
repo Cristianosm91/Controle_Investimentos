@@ -1,4 +1,3 @@
-import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -168,30 +167,35 @@ export function Resumo() {
           <h2>Rentabilidade</h2>
           <div className="cards resumo-rentabilidade">
             <div className="card">
-              <span>
-                Retorno simples{" "}
-                <AjudaIndicador
-                  titulo="Retorno simples"
-                  texto={
-                    conta
-                      ? `O resultado pelo fluxo de caixa é ${moeda(conta.resultado)}. Sobre o aportado, ele é dividido pelo aporte líquido histórico (${moeda(conta.aporte_liquido)}): compras menos vendas, amortizações, transferências e rendimentos. Sobre o investido, é dividido pelo capital investido atual (${moeda(r.investido)}). O resultado é o mesmo; muda apenas a base. Pode diferir do lucro total quando há bonificação com custo atribuído.`
-                      : "As duas opções dividem o mesmo resultado pelo aporte líquido histórico ou pelo capital investido atual. Muda apenas a base da comparação."
-                  }
-                />
+              <span className="card-titulo-controle">
+                <span>
+                  Retorno simples{" "}
+                  <AjudaIndicador
+                    titulo="Retorno simples"
+                    texto={
+                      conta
+                        ? `O resultado pelo fluxo de caixa é ${moeda(conta.resultado)}. Sobre o aportado, ele é dividido pelo aporte líquido histórico (${moeda(conta.aporte_liquido)}): compras menos vendas, amortizações, transferências e rendimentos. Sobre o investido, é dividido pelo capital investido atual (${moeda(r.investido)}). O resultado é o mesmo; muda apenas a base. Pode diferir do lucro total quando há bonificação com custo atribuído.`
+                        : "As duas opções dividem o mesmo resultado pelo aporte líquido histórico ou pelo capital investido atual. Muda apenas a base da comparação."
+                    }
+                  />
+                </span>
+                <span className="alternador-compacto" role="group" aria-label="Base do retorno simples">
+                  {(["aportado", "investido"] as const).map((base) => (
+                    <button
+                      key={base}
+                      type="button"
+                      className={baseRetorno === base ? "ativo" : ""}
+                      aria-pressed={baseRetorno === base}
+                      onClick={() => mudarBase(base)}
+                    >
+                      {base}
+                    </button>
+                  ))}
+                </span>
               </span>
               <strong className={classeSinal(retornoSimples)}>{percentual(retornoSimples)}</strong>
               <small className="sutil">
-                <label className="visualmente-oculto" htmlFor="base-retorno-simples">Base do retorno simples</label>
-                <SeletorPesquisavel
-                  id="base-retorno-simples"
-                  className="seletor-discreto"
-                  value={baseRetorno}
-                  onChange={(e) => mudarBase(e.target.value as BaseRetorno)}
-                >
-                  <option value="aportado">sobre o aportado</option>
-                  <option value="investido">sobre o investido</option>
-                </SeletorPesquisavel>{" "}
-                · {moeda(conta?.resultado)} ·{" "}
+                {moeda(conta?.resultado)} sobre o {baseRetorno} ·{" "}
                 <button type="button" className="link" onClick={() => setEntender(true)}>Entender retorno simples</button>
               </small>
             </div>
@@ -301,7 +305,13 @@ export function Resumo() {
             <div key={titulo} className="painel">
               <h3>{titulo} <AjudaIndicador titulo={titulo} texto="Posições abertas ordenadas pela variação percentual diária da cotação. A lista mostra até cinco ativos e seus respectivos preços, variações e resultados do dia." /></h3>
               <div className="tabela-container">
-                <table className="tabela">
+                <table className="tabela tabela-destaques">
+                  <colgroup>
+                    <col className="col-ativo" />
+                    <col className="col-cotacao" />
+                    <col className="col-variacao" />
+                    <col className="col-resultado" />
+                  </colgroup>
                   <tbody>
                     {lista.map((p) => (
                       <tr key={p.ativo_id}>
@@ -309,12 +319,10 @@ export function Resumo() {
                           <strong>{p.ticker}</strong>
                         </td>
                         <td className="num">
-                          {moeda(p.cotacao, p.moeda)}
-                          {defasada(p) && p.cotacao_data && (
-                            <div>
-                              <SeloCotacaoAntiga dataCotacao={p.cotacao_data} />
-                            </div>
-                          )}
+                          <span className="destaque-cotacao">
+                            {defasada(p) && p.cotacao_data && <SeloCotacaoAntiga dataCotacao={p.cotacao_data} />}
+                            <span>{moeda(p.cotacao, p.moeda)}</span>
+                          </span>
                         </td>
                         <td className="num">
                           <Pct v={p.variacao_dia_pct} />

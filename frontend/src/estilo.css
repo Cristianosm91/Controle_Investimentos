@@ -30,6 +30,15 @@
   --chart-series-6: #ea580c;
   --chart-series-7: #475569;
   --raio-controle: 6px;
+  --menu-item-texto: var(--menu-texto);
+  --menu-item-texto-hover: var(--text-on-accent);
+  --scrollbar-polegar: #cbd5e1;
+  --scrollbar-polegar-hover: #94a3b8;
+  --topo-borda-rolagem: #e5e7eb;
+  --badge-fundo: #64748b;
+  --badge-fundo-importante: #b91c1c;
+  --badge-texto: #fff;
+  --icone-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   font-family: "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
   color: var(--texto);
@@ -38,6 +47,89 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Barras de rolagem: finas, sem setas, trilho transparente e polegar arredondado (cores por tema). */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--scrollbar-polegar);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-polegar-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-polegar) transparent;
+  }
+}
+
+/* Blocos expansíveis: chevron de traço (mesmo conjunto dos ícones) no lugar do triângulo nativo. */
+details:not(.exportar-menu):not(.portfolio-acoes) > summary {
+  list-style: none;
+}
+
+details:not(.exportar-menu):not(.portfolio-acoes) > summary::-webkit-details-marker {
+  display: none;
+}
+
+details:not(.exportar-menu):not(.portfolio-acoes) > summary::before {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35em;
+  background-color: currentColor;
+  content: "";
+  vertical-align: -0.15em;
+  -webkit-mask: var(--icone-chevron) center / contain no-repeat;
+  mask: var(--icone-chevron) center / contain no-repeat;
+  transform: rotate(-90deg);
+  transition: transform 150ms ease;
+}
+
+details[open]:not(.exportar-menu):not(.portfolio-acoes) > summary::before {
+  transform: none;
+}
+
+/* Cabeçalho de bloco expansível com resumo: título à esquerda, resumo à direita; em telas estreitas o resumo desce. */
+details > summary.expansivel-cabecalho {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding-left: 1.35em;
+}
+
+details > summary.expansivel-cabecalho::before {
+  position: absolute;
+  top: 0.225em;
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details > summary::before {
+    transition: none;
+  }
 }
 
 body {
@@ -271,12 +363,18 @@ select {
   overflow-y: auto;
 }
 
+/* Afasta o polegar da barra de rolagem dos itens do menu. */
+.menu nav::-webkit-scrollbar-thumb {
+  border-left: 2px solid transparent;
+  background-clip: padding-box;
+}
+
 .menu-item {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 1rem;
-  color: var(--menu-texto);
+  color: var(--menu-item-texto);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -654,16 +752,18 @@ button.seletor-botao:not(:disabled):hover {
   cursor: pointer;
 }
 
+/* Padrão único: todos os cards de uma grade têm a mesma largura (nenhum estica para preencher a linha)
+   e a mesma altura (a do card mais alto), em qualquer linha. */
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 0.8rem;
   margin-bottom: 1.2rem;
 }
 
 .cards-portfolio {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(170px, (100% - 3.2rem) / 5)), 1fr));
-  grid-auto-rows: 1fr;
 }
 
 .ajuda-indicador {
@@ -968,21 +1068,24 @@ button.ajuda-info svg {
 }
 
 .abas-controles > .abas {
-  flex: 1 1 30rem;
+  flex: 1 1 auto;
   min-width: 0;
   margin-bottom: 0;
 }
 
-.abas-controles > .campo-filtro {
-  flex: 0 1 13rem;
-  margin-left: auto;
+/* Filtros agrupados: ficam juntos à direita das abas ou, sem espaço, juntos na linha de baixo. */
+.abas-filtros {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
-.abas-controles > .campo-filtro.campo-filtro-inline {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex: 0 0 auto;
+.abas-filtros > .campo-filtro {
+  flex: 0 1 13rem;
 }
 
 .aba {
@@ -1027,13 +1130,13 @@ button.aba.ativa:not(:disabled):hover {
     flex-basis: 100%;
   }
 
-  .abas-controles > .campo-filtro {
+  .abas-filtros {
     flex: 1 1 100%;
-    margin-left: 0;
+    justify-content: flex-start;
   }
 
-  .abas-controles > .campo-filtro.campo-filtro-inline {
-    flex: 1 1 100%;
+  .abas-filtros > .campo-filtro {
+    flex: 1 1 9rem;
   }
 }
 
@@ -1388,13 +1491,28 @@ span.texto-limitado {
   min-width: 0;
 }
 
+/* Exposição ocupa 2/5 e ARCA/KRAKEN 3/5, casando com as bordas das 5 colunas dos cards acima
+   (bases = 2 e 3 colunas + seus gaps internos de 0.8rem); sem espaço, descem juntos. */
 .exposicoes.com-metodologias {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.exposicoes.com-metodologias > .exposicao-principal {
+  flex: 1 1 calc((200% - 3 * 0.8rem) / 5);
+  min-width: min(100%, 22rem);
+}
+
+.exposicoes.com-metodologias > .exposicao-metodologias {
+  flex: 1 1 calc((300% - 2 * 0.8rem) / 5);
+  min-width: min(100%, 29rem);
+  width: auto;
 }
 
 .exposicao-metodologias {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   align-content: stretch;
   gap: 0.8rem;
   width: 100%;
@@ -1427,9 +1545,19 @@ span.texto-limitado {
   min-width: 1px;
 }
 
+/* Em quadros largos a lista divide-se em até 2 colunas (ordem de cima para baixo), para o % ficar perto do rótulo. */
 .exposicao-lista {
-  display: grid;
-  gap: 0.35rem;
+  columns: 15rem 2;
+  column-gap: 2rem;
+}
+
+.exposicao-lista > * {
+  break-inside: avoid;
+  margin-bottom: 0.35rem;
+}
+
+.exposicao-lista > :last-child {
+  margin-bottom: 0;
 }
 
 .exposicao-linha {
@@ -1456,16 +1584,18 @@ span.texto-limitado {
   cursor: pointer;
 }
 
+/* O rótulo da categoria nunca encolhe a zero (nomes sumiam com o painel estreito). */
 .barra-linha {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(2.5rem, 1fr) 3.4rem;
+  grid-template-columns: minmax(4.5rem, min(8rem, 30%)) minmax(2.5rem, 1fr) 3.4rem;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8rem;
 }
 
+/* Rótulo limitado a 8rem em quadros largos: o espaço extra vai para a barra, não para um vão antes dela. */
 .barra-linha.com-meta {
-  grid-template-columns: minmax(0, 1.4fr) minmax(2rem, 1fr) 3.4rem 3.4rem;
+  grid-template-columns: minmax(4.5rem, min(8rem, 30%)) minmax(2rem, 1fr) 3.4rem 3.4rem;
 }
 
 .barra-cabecalho {
@@ -1512,17 +1642,6 @@ span.texto-limitado {
   font-size: 0.8rem;
 }
 
-@media (max-width: 900px) {
-  .exposicoes.com-metodologias {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 540px) {
-  .exposicao-metodologias {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 .dica-flutuante {
   position: fixed;
@@ -1554,6 +1673,47 @@ span.texto-limitado {
 
 .paineis.alinhado-topo {
   align-items: start;
+}
+
+/* Altas e baixas lado a lado: mesmas larguras de coluna nas duas tabelas. */
+.tabela-destaques {
+  table-layout: fixed;
+}
+
+.tabela-destaques .col-ativo {
+  width: 22%;
+}
+
+.tabela-destaques .col-cotacao {
+  width: 34%;
+}
+
+.tabela-destaques .col-variacao {
+  width: 18%;
+}
+
+.tabela-destaques .col-resultado {
+  width: 26%;
+}
+
+.tabela-destaques td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.destaque-cotacao {
+  display: inline-flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.15rem 0.4rem;
+  max-width: 100%;
+}
+
+.destaque-cotacao .etiqueta {
+  margin-left: 0;
+  white-space: nowrap;
 }
 
 .alocacao-estrategias {
@@ -1884,12 +2044,12 @@ a.botao.secundario {
   font-size: 0.7rem;
   line-height: 18px;
   text-align: center;
-  background: var(--sutil);
-  color: var(--text-on-accent);
+  background: var(--badge-fundo);
+  color: var(--badge-texto);
 }
 
 .alertas-contador.importante {
-  background: var(--negativo);
+  background: var(--badge-fundo-importante);
 }
 
 .alertas-menu {
@@ -2162,8 +2322,24 @@ body {
 .topo {
   min-height: 3.75rem;
   padding: 0.55rem 1.5rem;
-  background: var(--painel);
-  border-bottom-color: var(--borda);
+  background: var(--fundo);
+  border-bottom-color: transparent;
+  transition: border-color 150ms ease;
+}
+
+/* Com a página rolada, uma borda sutil separa o cabeçalho fixo do conteúdo que passa por baixo. */
+.topo.topo-rolado {
+  border-bottom-color: var(--topo-borda-rolagem);
+}
+
+/* Clique com o mouse não deixa contorno nos botões do cabeçalho; o teclado continua mostrando o foco. */
+:root[data-interacao="ponteiro"] .topo :focus-visible {
+  outline: none;
+}
+
+.alertas-botao > svg,
+.seletor-icone {
+  vertical-align: -3px;
 }
 
 .conteudo {
@@ -2182,7 +2358,7 @@ body {
 
 .menu-item:hover {
   background: var(--menu-hover);
-  color: var(--text-on-accent);
+  color: var(--menu-item-texto-hover);
 }
 
 .menu-item.active {
@@ -2252,6 +2428,28 @@ body {
 
 .exportar-resumo::-webkit-details-marker {
   display: none;
+}
+
+.exportar-icone {
+  display: none;
+}
+
+/* Celulares: "Exportar" vira só ícone para o seletor de investidores caber por inteiro. */
+@media (max-width: 420px) {
+  .exportar-resumo {
+    width: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .exportar-icone {
+    display: block;
+  }
+
+  .exportar-texto,
+  .exportar-seta {
+    display: none;
+  }
 }
 
 .exportar-resumo:hover,
@@ -2661,12 +2859,56 @@ a.botao.botao-primario:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .configuracoes-nav {
-    position: static;
+  /* Seções em faixa de chips com rolagem horizontal; os títulos dos grupos ficam só para leitor de tela. */
+  .configuracoes-nav,
+  .app:not(.menu-recolhido) .configuracoes-nav {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    gap: 0.4rem;
     max-height: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    align-items: start;
+    margin: 0 -1rem;
+    padding: 0.1rem 1rem 0.4rem;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    scrollbar-width: thin;
+  }
+
+  .configuracoes-grupo {
+    display: flex;
+    flex: none;
+    gap: 0.4rem;
+  }
+
+  .configuracoes-grupo h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  button.configuracoes-item {
+    width: auto;
+    min-height: 2rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: var(--painel);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  button.configuracoes-item:hover:not(:disabled) {
+    border: 1px solid #cbd5e1;
+  }
+
+  button.configuracoes-item.ativo,
+  button.configuracoes-item.ativo:hover:not(:disabled) {
+    border-color: var(--primaria);
   }
 
   .exportar-opcoes {
@@ -2685,6 +2927,48 @@ a.botao.botao-primario:hover {
     width: 100%;
     min-width: 0;
     max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .topo {
+    gap: 0.45rem;
+  }
+
+  .seletor > .seletor-botao {
+    padding-right: 0.6rem;
+    padding-left: 0.6rem;
+  }
+}
+
+/* Celulares de 360px: sem o ícone de pessoa, "Todos os investidores" cabe inteiro. */
+@media (max-width: 380px) {
+  .seletor > .seletor-botao > .seletor-icone {
+    display: none;
+  }
+}
+
+/* Indicadores em 2 colunas compactas no celular (1 coluna só abaixo de ~300px). */
+@media (max-width: 480px) {
+  .cards.cards-compactos {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+    gap: 0.5rem;
+  }
+
+  .cards-compactos > .card {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .cards-compactos > .card > span {
+    font-size: 0.75rem;
+  }
+
+  .cards-compactos > .card strong {
+    font-size: 1.02rem;
+  }
+
+  .cards-compactos > .card .sutil {
+    font-size: 0.72rem;
   }
 }
 
@@ -3087,13 +3371,47 @@ details.entender-periodo > summary {
   }
 }
 
-.seletor-pesquisavel.seletor-discreto {
-  min-height: 0;
-  padding: 0 0.2rem;
-  border-color: transparent;
-  background: transparent;
+/* Título de card com um controle à direita (ex.: base do retorno simples). */
+.card-titulo-controle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.6rem;
+}
+
+.alternador-compacto {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-controle);
+}
+
+.alternador-compacto button {
+  padding: 0.1rem 0.55rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--painel);
   color: var(--sutil);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+}
+
+.alternador-compacto button + button {
+  border-left: 1px solid var(--borda);
+}
+
+.alternador-compacto button.ativo,
+.alternador-compacto button:not(:disabled):hover {
+  background: var(--primaria-suave);
+  color: var(--primaria);
+}
+
+.alternador-compacto button.ativo {
+  font-weight: 600;
+}
+
+.alternador-compacto button:focus-visible {
+  outline-offset: -2px;
 }
 
 .tema-controle {
@@ -3147,7 +3465,12 @@ details.entender-periodo > summary {
   --chart-series-5: #e5b455;
   --chart-series-6: #b88c69;
   --chart-series-7: #7b8699;
-  --menu-icon: #7d869c;
+  --menu-item-texto: #9ca3af;
+  --menu-item-texto-hover: #e5e7eb;
+  --scrollbar-polegar: #2a3142;
+  --scrollbar-polegar-hover: #3a4256;
+  --topo-borda-rolagem: rgb(255 255 255 / 6%);
+  --versao-texto: #7d869c;
   --fundo: var(--bg-page);
   --painel: var(--bg-card);
   --superficie-secundaria: var(--bg-hover-subtle);
@@ -3167,13 +3490,13 @@ details.entender-periodo > summary {
   --cor-grafico-patrimonio: var(--chart-series-2);
 }
 
-:root[data-tema="escuro"] a:not(.botao),
+:root[data-tema="escuro"] a:not(.botao):not(.menu-item),
 :root[data-tema="escuro"] a.botao.secundario,
 :root[data-tema="escuro"] button.link {
   color: var(--accent-text);
 }
 
-:root[data-tema="escuro"] a:not(.botao):hover,
+:root[data-tema="escuro"] a:not(.botao):not(.menu-item):hover,
 :root[data-tema="escuro"] a.botao.secundario:hover,
 :root[data-tema="escuro"] button.link:not(:disabled):hover {
   color: var(--text-primary);
@@ -3265,25 +3588,25 @@ details.entender-periodo > summary {
 }
 
 :root[data-tema="escuro"] .marca .versao {
-  color: var(--text-muted);
+  color: var(--versao-texto);
   opacity: 1;
 }
 
 :root[data-tema="escuro"] .menu-item {
-  color: var(--text-secondary);
+  color: var(--menu-item-texto);
 }
 
 :root[data-tema="escuro"] .menu-item .menu-icone {
-  color: var(--menu-icon);
+  color: inherit;
 }
 
 :root[data-tema="escuro"] .menu-item:hover {
   background: var(--bg-hover-subtle);
-  color: var(--text-primary);
+  color: var(--menu-item-texto-hover);
 }
 
 :root[data-tema="escuro"] .menu-item:hover .menu-icone {
-  color: var(--text-primary);
+  color: inherit;
 }
 
 :root[data-tema="escuro"] .menu-item.active {
@@ -3469,16 +3792,6 @@ details.entender-periodo > summary {
 :root[data-tema="escuro"] button.configuracoes-item.ativo {
   background: var(--bg-active);
   color: var(--accent-text);
-}
-
-:root[data-tema="escuro"] .alertas-contador {
-  background: var(--bg-hover-subtle);
-  color: var(--text-primary);
-}
-
-:root[data-tema="escuro"] .alertas-contador.importante {
-  background: var(--negative-bg);
-  color: var(--negative);
 }
 
 :root[data-tema="escuro"] .radar .radar-remover,

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useInvestidor } from "../InvestidorContext";
+import { Icone } from "./Icone";
 
 export function SeletorInvestidor() {
   const { investidores, grupos, selecionados, setSelecionados } = useInvestidor();
@@ -51,7 +52,7 @@ export function SeletorInvestidor() {
         aria-expanded={aberto}
         aria-controls={menuId}
       >
-        <span className="seletor-icone">👤</span> {rotulo} ▾
+        <Icone nome="user" className="seletor-icone" size={16} aria-hidden="true" /> {rotulo} ▾
       </button>
       <div
         className="seletor-menu"
