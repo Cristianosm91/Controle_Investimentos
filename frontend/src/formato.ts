@@ -32,6 +32,11 @@ export function mesAno(iso: string): string {
 
 export const MESES = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
 
+/** 1 -> "1 mês"; 12 -> "12 meses". */
+export function quantidadeMeses(quantidade: number): string {
+  return `${quantidade} ${Math.abs(quantidade) === 1 ? "mês" : "meses"}`;
+}
+
 /** Valor compacto para eixos: R$ 1,2 mi / R$ 350 mil. */
 export function moedaCompacta(valor: number): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(valor);

@@ -73,6 +73,7 @@ export function Proventos() {
           Agenda e projeção
         </button>
       </div>
+      <div className="abas-filtros">
       <FiltroMultisselecao
         rotulo="Mercados"
         resumoTodos="Todos os mercados"
@@ -100,6 +101,7 @@ export function Proventos() {
         selecionados={ativosSelecionados}
         aoMudar={setAtivosSelecionados}
       />
+      </div>
     </div>
   );
 

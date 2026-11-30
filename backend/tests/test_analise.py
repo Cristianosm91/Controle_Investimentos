@@ -100,4 +100,9 @@ def test_explicacao_cita_meses_pequenos_e_twr_acima_da_tir():
     assert any("em 4 deles o capital era pequeno" in linha for linha in texto)
     assert any("supera a TIR" in linha for linha in texto)
     assert any("acima do CDI" in linha for linha in texto)
-    assert any("1 mês(es) sem cotação" in linha for linha in texto)
+    assert any("1 mês sem cotação" in linha for linha in texto)
+
+
+def test_quantidade_meses_usa_singular_e_plural():
+    assert a._quantidade_meses(1) == "1 mês"
+    assert a._quantidade_meses(12) == "12 meses"

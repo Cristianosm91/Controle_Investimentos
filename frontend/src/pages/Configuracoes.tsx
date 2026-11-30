@@ -1,6 +1,6 @@
 import { SeletorPesquisavel } from "../components/SeletorPesquisavel";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { AtivosPersonalizados } from "../components/config/AtivosPersonalizados";
@@ -278,7 +278,18 @@ export function Configuracoes() {
   const [params, setParams] = useSearchParams();
   const inicial = SECOES.find((s) => s.id === params.get("secao"))?.id ?? "investidores";
   const [secao, setSecao] = useState<SecaoId>(inicial);
+  const nav = useRef<HTMLElement>(null);
   useEffect(() => setSecao(inicial), [inicial]);
+
+  // No celular as seções viram uma faixa com rolagem horizontal: centraliza a seção ativa.
+  useEffect(() => {
+    const faixa = nav.current;
+    const ativo = faixa?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!faixa || !ativo || faixa.scrollWidth <= faixa.clientWidth) return;
+    const caixaFaixa = faixa.getBoundingClientRect();
+    const caixaAtivo = ativo.getBoundingClientRect();
+    faixa.scrollLeft += caixaAtivo.left - caixaFaixa.left - (caixaFaixa.width - caixaAtivo.width) / 2;
+  }, [secao]);
   const conteudo: Record<SecaoId, JSX.Element> = {
     investidores: <Investidores />,
     corretoras: <Corretoras />,
@@ -299,7 +310,7 @@ export function Configuracoes() {
     <section>
       <h1>Configurações</h1>
       <div className="configuracoes-layout">
-        <nav className="configuracoes-nav" aria-label="Seções de configurações">
+        <nav className="configuracoes-nav" aria-label="Seções de configurações" ref={nav}>
           {GRUPOS_SECOES.map((grupo) => (
             <section key={grupo.titulo} className="configuracoes-grupo">
               <h2>{grupo.titulo}</h2>

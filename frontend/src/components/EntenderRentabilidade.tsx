@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, query } from "../api";
-import { classeSinal, data, mesAno, moeda, numero, percentual } from "../formato";
+import { classeSinal, data, mesAno, moeda, numero, percentual, quantidadeMeses } from "../formato";
 import type { AnaliseRentabilidade, RiscoPeriodo } from "../tipos";
 import { AjudaIndicador } from "./AjudaIndicador";
 import { Modal } from "./Modal";
@@ -30,16 +30,16 @@ const AJUDA_RISCO = {
 export function CardsRisco({ risco }: { risco: RiscoPeriodo }) {
   const poucos = risco.meses < 12;
   return (
-    <div className="cards">
+    <div className="cards cards-compactos">
       <div className="card">
         <span>Volatilidade a.a. <AjudaIndicador titulo="Volatilidade" texto={AJUDA_RISCO.volatilidade} /></span>
         <strong>{percentual(risco.volatilidade_aa)}</strong>
-        <small className="sutil">{risco.meses} mês(es){poucos ? " · amostra curta" : ""}</small>
+        <small className="sutil">{quantidadeMeses(risco.meses)}{poucos ? " · amostra curta" : ""}</small>
       </div>
       <div className="card">
         <span>Índice de Sharpe <AjudaIndicador titulo="Índice de Sharpe" texto={AJUDA_RISCO.sharpe} /></span>
         <strong className={classeSinal(risco.sharpe)}>{risco.sharpe === null ? "—" : numero(risco.sharpe, 2)}</strong>
-        <small className="sutil">contra o CDI · {risco.meses_sharpe} mês(es) com CDI</small>
+        <small className="sutil">contra o CDI · {quantidadeMeses(risco.meses_sharpe)} com CDI</small>
       </div>
       <div className="card">
         <span>Drawdown máximo <AjudaIndicador titulo="Drawdown máximo" texto={AJUDA_RISCO.drawdown} /></span>

@@ -76,9 +76,10 @@ export function BotoesExportar({ alvo }: { alvo: RefObject<HTMLElement> }) {
 
   return (
     <details className="exportar-menu" ref={menu}>
-      <summary className="exportar-resumo" aria-label="Exportar tabelas desta página">
-        {ocupado ? "Exportando…" : "Exportar"}
-        <Icone nome="chevronDown" size={16} aria-hidden="true" />
+      <summary className="exportar-resumo" aria-label="Exportar tabelas desta página" title="Exportar">
+        <Icone nome="download" size={17} className="exportar-icone" aria-hidden="true" />
+        <span className="exportar-texto">{ocupado ? "Exportando…" : "Exportar"}</span>
+        <Icone nome="chevronDown" size={16} className="exportar-seta" aria-hidden="true" />
       </summary>
       <div className="exportar-opcoes">
         <button

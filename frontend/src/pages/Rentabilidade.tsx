@@ -8,7 +8,7 @@ import { GraficoBarras, GraficoLinhas } from "../components/Graficos";
 import { AjudaIndicador } from "../components/AjudaIndicador";
 import { CardsRisco, PainelEntender, useAnalise } from "../components/EntenderRentabilidade";
 import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
-import { classeSinal, mesAno, MESES, moeda, moedaCompacta, percentual } from "../formato";
+import { classeSinal, mesAno, MESES, moeda, moedaCompacta, percentual, quantidadeMeses } from "../formato";
 import { filtrarAtivos, opcoesAtivos, opcoesClasses, OPCOES_MERCADO, valorFiltro } from "../filtrosAtivos";
 import { useInvestidor } from "../InvestidorContext";
 import { intervaloPeriodo, PERIODOS, type Periodo } from "../periodos";
@@ -151,7 +151,7 @@ function AvisoSemHistorico({ meses }: { meses: number }) {
           <>Carregando o histórico de cotações (B3, exterior e câmbio)… pode levar alguns minutos.</>
         ) : (
           <>
-            {meses} mês(es) do período sem cotação histórica: neles o valor de mercado é igual ao custo investido.
+            {quantidadeMeses(meses)} do período sem cotação histórica: neles o valor de mercado é igual ao custo investido.
             {falha && <span className="negativo"> Última tentativa falhou: {falha.mensagem}</span>}
           </>
         )}
@@ -240,6 +240,7 @@ export function Rentabilidade() {
               </button>
             ))}
           </div>
+          <div className="abas-filtros">
           <FiltroMultisselecao
             rotulo="Mercados"
             resumoTodos="Todos os mercados"
@@ -267,6 +268,7 @@ export function Rentabilidade() {
             selecionados={ativoIds}
             aoMudar={setAtivoIds}
           />
+          </div>
         </div>
       </div>
       {periodoQ.error && <div className="erro">{(periodoQ.error as Error).message}</div>}
@@ -277,7 +279,7 @@ export function Rentabilidade() {
 
       {ultimo && (
         <>
-          <div className="cards">
+          <div className="cards cards-compactos">
             <div className="card">
               <span>Retorno simples no período <AjudaIndicador titulo="Retorno simples no período" texto="Resultado em reais dividido pelo capital aplicado no período (patrimônio inicial mais aporte líquido). Diferentemente da TWR, inclui o efeito dos aportes e retiradas na base do cálculo." /></span>
               <strong className={classeSinal(analise?.conta.retorno_simples ?? null)}>{percentual(analise?.conta.retorno_simples ?? null)}</strong>
@@ -324,9 +326,9 @@ export function Rentabilidade() {
               <h2 className="titulo-secao">Risco no período</h2>
               <CardsRisco risco={analise.risco} />
               <details className="painel entender-periodo">
-                <summary>
+                <summary className="expansivel-cabecalho">
                   <strong>Entender a rentabilidade do período</strong>{" "}
-                  <span className="sutil">
+                  <span className="sutil expansivel-resumo">
                     retorno simples {percentual(analise.conta.retorno_simples)} · TWR {percentual(analise.twr)} · TIR{" "}
                     {percentual(analise.tir_aa)} a.a.
                   </span>

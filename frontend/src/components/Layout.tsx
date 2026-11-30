@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api";
+import { useGradeCards } from "../gradeCards";
 import { Alertas } from "./Alertas";
 import { BotoesExportar, ProvedorExportacao } from "./Exportacao";
 import { Icone } from "./Icone";
@@ -58,11 +59,37 @@ function Estrutura() {
   const [tema, setTema] = useState<Tema>(() =>
     document.documentElement.dataset.tema === "escuro" ? "escuro" : "claro",
   );
+  const [rolado, setRolado] = useState(() => window.scrollY > 0);
   const { data: saude } = useQuery({
     queryKey: ["saude"],
     queryFn: () => api.get<{ versao: string }>("/saude"),
     staleTime: Infinity,
   });
+  useGradeCards();
+
+  useEffect(() => {
+    const atualizar = () => setRolado(window.scrollY > 0);
+    atualizar();
+    window.addEventListener("scroll", atualizar, { passive: true });
+    return () => window.removeEventListener("scroll", atualizar);
+  }, []);
+
+  // O contorno de foco do cabeçalho só aparece quando a última interação foi pelo teclado.
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const ponteiro = () => {
+      raiz.dataset.interacao = "ponteiro";
+    };
+    const teclado = (evento: KeyboardEvent) => {
+      if (!evento.ctrlKey && !evento.metaKey && !evento.altKey) raiz.dataset.interacao = "teclado";
+    };
+    document.addEventListener("pointerdown", ponteiro, true);
+    document.addEventListener("keydown", teclado, true);
+    return () => {
+      document.removeEventListener("pointerdown", ponteiro, true);
+      document.removeEventListener("keydown", teclado, true);
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("investhub:menu-recolhido", String(menuRecolhido));
@@ -182,7 +209,7 @@ function Estrutura() {
         </NavLink>
       </aside>
       <div className="principal">
-        <header className="topo">
+        <header className={`topo${rolado ? " topo-rolado" : ""}`}>
           <button
             ref={botaoMenuMobile}
             className="menu-mobile-controle"
