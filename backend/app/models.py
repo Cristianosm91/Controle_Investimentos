@@ -123,6 +123,11 @@ class Ativo(Base):
     classe_exposicao: Mapped[str | None] = mapped_column(String(20))
     # Tipo de FII (TIJOLO, PAPEL...); vazio = inferido do setor/subsetor quando possível.
     tipo_fii: Mapped[str | None] = mapped_column(String(20))
+    # Título do Tesouro Direto (nome oficial, ex.: "Tesouro IPCA+"); com `data_vencimento` identifica o título.
+    # Quantidade = títulos (frações de 0,01) e cotação = PU oficial publicado pelo Tesouro Transparente.
+    tesouro_tipo: Mapped[str | None] = mapped_column(String(60))
+    # Renda fixa: permite resgate a qualquer momento (None = não informado).
+    liquidez_diaria: Mapped[bool | None] = mapped_column(Boolean)
 
 
 class LoteImportacao(Base):

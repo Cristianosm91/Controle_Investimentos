@@ -40,6 +40,7 @@ def renda_fixa(sessao: SessaoDep, investidores: InvestidoresDep):
             aliquota_ir=i.aliquota_ir,
             bruto_vencimento=i.vencimento.bruto if i.vencimento else None,
             liquido_vencimento=i.vencimento.liquido if i.vencimento else None,
+            preco_unitario=i.preco_unitario, tesouro_tipo=i.ativo.tesouro_tipo, liquidez_diaria=i.ativo.liquidez_diaria,
         )
         for i in itens
     ]

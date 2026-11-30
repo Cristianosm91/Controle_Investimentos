@@ -33,6 +33,7 @@ ISENTO_FII = "Rendimentos de FII / Fiagro"
 ISENTO_ACOES_20K = "Ganhos líquidos em ações com vendas até R$ 20 mil no mês"
 EXCLUSIVO_JCP = "Juros sobre capital próprio (valor líquido)"
 EXCLUSIVO_BTC = "Aluguel de ações — BTC (remuneração líquida do IRRF)"
+EXCLUSIVO_RENDA_FIXA = "06 – Rendimentos de aplicações financeiras (juros de renda fixa, valor líquido)"
 OUTROS = "Outros proventos (classificar manualmente)"
 
 
@@ -129,8 +130,9 @@ def _rendimentos(sessao: Session, investidor_id: int, ano: int, meses: list[MesI
         categoria = categoria_ir(a.classe, a.moeda, False)
         if categoria == "EXTERIOR" or p.evento in ("AMORTIZACAO", "R_CAP"):
             continue  # exterior vai na apuração anual; devoluções de capital reduzem o custo
-        if p.evento in ("JSCP", "ALUGUEL"):
-            chave = ("EXCLUSIVO", EXCLUSIVO_JCP if p.evento == "JSCP" else EXCLUSIVO_BTC)
+        if p.evento in ("JSCP", "ALUGUEL", "JUROS_RF"):
+            rotulo = {"JSCP": EXCLUSIVO_JCP, "ALUGUEL": EXCLUSIVO_BTC}.get(p.evento, EXCLUSIVO_RENDA_FIXA)
+            chave = ("EXCLUSIVO", rotulo)
             valor = (p.valor - p.irrf) * p.cambio
         elif categoria == "FII" and p.evento in ("RENDIMENTO", "DIVIDENDO"):
             chave, valor = ("ISENTO", ISENTO_FII), p.valor * p.cambio

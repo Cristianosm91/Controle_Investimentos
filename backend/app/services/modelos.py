@@ -188,7 +188,8 @@ MODELOS: dict[str, Modelo] = {
             ("Credito", date(2026, 4, 15), "Rendimento", "HGLG11 - CSHG LOGISTICA FII", "XP INVESTIMENTOS CCTVM S/A",
              20, 1.1, 22),
         ),
-        ("Tesouro Direto e produtos sem código de negociação são ignorados.",),
+        ("Tesouro Direto entra como aplicação, resgate ou juros do título (vencimento pelo catálogo oficial); "
+         "produtos sem código de negociação são ignorados.",),
     ),
     "b3-proventos": Modelo(
         "modelo-b3-proventos.xlsx", "Proventos recebidos",

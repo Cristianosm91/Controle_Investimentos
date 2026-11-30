@@ -7,8 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ..models import Ativo, Operacao, Provento
 from ..schemas import AtivoFiltroOut, AtivoIn, AtivoOut, ClasseAtivoIn, CotaOut, SaldoManualIn
-from ..services import moeda_ativo, renda_fixa
-from ..services.cdi import CdiIndisponivel
+from ..services import moeda_ativo, renda_fixa, renda_fixa_fluxos
 from ..services.filtros_ativos import ativos_disponiveis, classificar_mercado
 from .deps import InvestidoresDep, SessaoDep, obter_ou_404
 
@@ -76,9 +75,11 @@ def alterar_ativo(id_: int, dados: AtivoIn, sessao: SessaoDep):
     ):
         raise HTTPException(409, "Não altere a identidade de uma cripto vinculada; cadastre um ativo distinto")
     era_calculado = renda_fixa.calculado(obj)
+    if obj.tesouro_tipo and "tesouro_tipo" not in dados.model_fields_set and (dados.indexador or dados.cotacao_automatica):
+        raise HTTPException(422, "Título do Tesouro usa o preço oficial: sem cotação automática nem indexador")
     campos = dados.model_dump(exclude={"confirmar_correcao_moeda", "moeda"})
     # Formulários que não editam estes campos não os apagam.
-    for campo in ("cnpj", "data_vencimento", "isento_ir", "classe_exposicao", "tipo_fii"):
+    for campo in ("cnpj", "data_vencimento", "isento_ir", "classe_exposicao", "tipo_fii", "tesouro_tipo", "liquidez_diaria"):
         if campo not in dados.model_fields_set:
             campos.pop(campo)
     if "coingecko_id" not in dados.model_fields_set and dados.classe == "CRIPTO":
@@ -118,14 +119,17 @@ def alterar_classe_ativo(id_: int, dados: ClasseAtivoIn, sessao: SessaoDep):
 
 
 @router.get("/{id_}/cota", response_model=CotaOut)
-def cota(id_: int, data: date, sessao: SessaoDep):
-    """Valor da cota de um ativo personalizado na data (preço das aplicações e resgates)."""
+def cota(id_: int, data: date, sessao: SessaoDep, evento: Annotated[str, Query(pattern="^(C|V)$")] = "V"):
+    """Valor da cota de um ativo personalizado na data (preço das aplicações e resgates).
+
+    Título do Tesouro: PU oficial da data (de compra para aplicação, de venda para resgate).
+    """
     obj = obter_ou_404(sessao, Ativo, id_)
     if obj.cotacao_automatica:
         raise HTTPException(422, f"{obj.ticker} tem cotação automática")
     try:
-        valor = renda_fixa.valor_cota(sessao, obj, data)
-    except CdiIndisponivel as erro:
+        valor = renda_fixa_fluxos.preco_do_dia(sessao, obj, data, evento).valor
+    except renda_fixa_fluxos.ErroRendaFixa as erro:
         raise HTTPException(422, str(erro)) from erro
     return CotaOut(ativo_id=obj.id, data=data, cota=valor)
 

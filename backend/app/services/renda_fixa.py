@@ -15,7 +15,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from ..db import insert_upsert
-from ..models import Ativo, Cotacao, IndiceMensal
+from ..models import Ativo, Cotacao, IndiceMensal, Operacao
 from .carteira import carregar_posicoes
 from .cdi import CdiIndisponivel, CurvaCdi
 
@@ -124,6 +124,14 @@ def valor_cota(sessao: Session, ativo: Ativo, dia: date, *, projecao: bool = Fal
     preco = sessao.scalar(
         select(Cotacao.preco).where(Cotacao.ativo_id == ativo.id, Cotacao.data <= dia).order_by(Cotacao.data.desc())
     )
+    if preco is None and ativo.tesouro_tipo:
+        # Quantidade em títulos: sem PU oficial gravado, vale o PU da última aplicação/resgate (nunca a cota 1).
+        preco = sessao.scalar(
+            select(Operacao.preco)
+            .where(Operacao.ativo_id == ativo.id, Operacao.evento.in_(("C", "V")), Operacao.data <= dia)
+            .order_by(Operacao.data.desc(), Operacao.id.desc())
+            .limit(1)
+        )
     return preco if preco is not None else Decimal(1)
 
 
@@ -140,7 +148,7 @@ def _datas(inicio: date, fim: date) -> list[date]:
     return [*datas, fim]
 
 
-def _gravar(sessao: Session, ativo_id: int, precos: Iterable[tuple[date, Decimal]], fonte: str) -> int:
+def gravar_precos(sessao: Session, ativo_id: int, precos: Iterable[tuple[date, Decimal]], fonte: str) -> int:
     linhas = [
         {"ativo_id": ativo_id, "data": d, "preco": p, "variacao_pct": None, "fonte": fonte} for d, p in precos
     ]
@@ -190,7 +198,7 @@ def atualizar(
                 log.warning("%s: %s", ativo.ticker, erro)
         # Uma cota antiga nao pode continuar parecendo recalculada se faltou historico.
         sessao.execute(delete(Cotacao).where(Cotacao.ativo_id == ativo.id, Cotacao.fonte == FONTE_CALCULADA))
-        _gravar(sessao, ativo.id, precos, FONTE_CALCULADA)
+        gravar_precos(sessao, ativo.id, precos, FONTE_CALCULADA)
         if indisponiveis and falhas is not None:
             falhas.append(f"CDI diário de {ativo.ticker}: {len(indisponiveis)} data(s) sem histórico")
         if hoje not in indisponiveis:
@@ -207,20 +215,28 @@ def remover_calculadas(sessao: Session, ativo: Ativo) -> None:
     sessao.commit()
 
 
-def informar_saldo(sessao: Session, ativo: Ativo, dia: date, saldo: Decimal) -> Decimal:
-    """Saldo manual na moeda do ativo (soma de todos os investidores) → cota = saldo / quantidade aberta."""
+def quantidade_para_saldo(sessao: Session, ativo: Ativo, dia: date) -> Decimal:
+    """Valida o saldo manual na data e devolve a quantidade aberta (todos os investidores)."""
+    if ativo.tesouro_tipo:
+        raise ValueError(f"{ativo.ticker} usa o preço oficial do Tesouro; para ajustar, confira a quantidade de títulos")
     if calculado(ativo) and (dia > date.today() or dia < ativo.data_base):
         raise ValueError("A correção de saldo deve estar entre a data-base e hoje")
     if ativo.indexador == "CDI" and ativo.data_vencimento and dia > ativo.data_vencimento:
         raise ValueError("A correção de saldo deve ser até o vencimento")
     quantidade = sum(
-        (p.quantidade for (_, a), p in carregar_posicoes(sessao, None, ate=dia).items() if a == ativo.id),
+        (p.quantidade for (_, a), p in carregar_posicoes(sessao, None, ate=dia, ativo_ids={ativo.id}).items()
+         if a == ativo.id),
         Decimal(0),
     )
     if quantidade <= 0:
         raise ValueError(f"{ativo.ticker} não tem posição aberta em {dia:%d/%m/%Y}")
-    cota = saldo / quantidade
-    _gravar(sessao, ativo.id, [(dia, cota)], FONTE_MANUAL)
+    return quantidade
+
+
+def informar_saldo(sessao: Session, ativo: Ativo, dia: date, saldo: Decimal) -> Decimal:
+    """Saldo manual na moeda do ativo (soma de todos os investidores) → cota = saldo / quantidade aberta."""
+    cota = saldo / quantidade_para_saldo(sessao, ativo, dia)
+    gravar_precos(sessao, ativo.id, [(dia, cota)], FONTE_MANUAL)
     if calculado(ativo):
         atualizar(sessao, [ativo])
     else:

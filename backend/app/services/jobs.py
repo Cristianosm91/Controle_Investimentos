@@ -25,8 +25,8 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import SessionLocal
-from ..models import Operacao
-from . import backup, cotahist, cripto, fundamentos, historico
+from ..models import Ativo, Operacao
+from . import backup, cotahist, cripto, fundamentos, historico, tesouro
 from .cotacoes import atualizar_cotacoes
 
 log = logging.getLogger(__name__)
@@ -134,6 +134,10 @@ TAREFAS: dict[str, Tarefa] = {
             "cripto", "Cripto (CoinGecko → Kraken) e câmbio PTAX", cripto.atualizar, lambda r: r.resumo(),
             lambda r: r.falhas,
         ),
+        Tarefa(
+            "tesouro", "Tesouro Direto: preços e taxas oficiais (Tesouro Transparente)", tesouro.atualizar,
+            lambda r: r.resumo(), lambda r: r.falhas,
+        ),
         Tarefa("backup", "Backup automático do banco (mantém os 10 últimos)", _backup_automatico, _resumo_backup),
     )
 }
@@ -221,6 +225,10 @@ def iniciar() -> None:
         args=["cripto"], id="cripto",
     )
     _agendador.add_job(_executar_agendado, CronTrigger(hour=12, minute=30), args=["backup"], id="backup")
+    # O Tesouro publica os preços do dia útil anterior no início da manhã; a 2ª rodada cobre atrasos.
+    _agendador.add_job(
+        _executar_agendado, CronTrigger(day_of_week="mon-fri", hour="9,15", minute=40), args=["tesouro"], id="tesouro",
+    )
     _agendador.start()
     with SessionLocal() as sessao:
         if cotahist.ultima_data_b3(sessao):
@@ -229,6 +237,8 @@ def iniciar() -> None:
         elif sessao.scalar(select(Operacao.id).limit(1)) is not None:
             # Sem histórico de preços a rentabilidade usa o custo como valor de mercado nos meses passados.
             disparar_carga_historica()
+        if tesouro.cache_desatualizado() and sessao.scalar(select(Ativo.id).where(Ativo.tesouro_tipo.is_not(None)).limit(1)):
+            disparar("tesouro")
     if usa_sqlite() and settings.db_path.is_file():
         backup.limpar_parciais(settings.db_path)
         if not backup.automatico_recente(settings.db_path):

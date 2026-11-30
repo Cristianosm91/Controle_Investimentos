@@ -22,11 +22,11 @@ from openpyxl import load_workbook
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..dominio import MOEDAS
+from ..dominio import MOEDAS, TIPOS_TESOURO
 from ..models import Ativo, Corretora, Investidor, LoteImportacao, Operacao, Provento
 from ..seguranca import LINHAS_MAXIMAS, tamanho_descompactado_excedido
 from . import corretoras as cadastro_corretoras
-from . import lotes
+from . import lotes, tesouro
 
 ORIGEM_B3 = "b3"
 ORIGEM_PLANILHA_OPERACOES = "planilha_operacoes"
@@ -152,6 +152,7 @@ class Linha:
     campos: dict[str, str] = field(default_factory=dict)
     data_com: date | None = None
     observacao: str | None = None
+    tesouro: tuple[str, date] | None = None  # (tipo, vencimento) de título do Tesouro Direto
 
 
 @dataclass
@@ -547,8 +548,10 @@ def _linha_movimentacao(numero, dia, valor, qtd, preco, total, instituicao, rela
         nome_produto=nome.strip() or None,
     )
     valor_total = total if total is not None else qtd * preco
-    if _normalizar(produto).startswith("tesouro") or not ticker or not re.fullmatch(r"[A-Z0-9]{4,12}", ticker):
-        linha.status, linha.motivo = "ignorado", "Renda fixa/Tesouro ou produto sem código de negociação"
+    if _normalizar(produto).startswith("tesouro"):
+        return _linha_tesouro(linha, movimentacao, credito, produto, qtd, preco, valor_total)
+    if not ticker or not re.fullmatch(r"[A-Z0-9]{4,12}", ticker):
+        linha.status, linha.motivo = "ignorado", "Renda fixa ou produto sem código de negociação"
     elif movimentacao in _PROVENTOS and credito:
         if valor_total <= 0:
             linha.status, linha.motivo = "ignorado", "Provento sem valor"
@@ -581,6 +584,61 @@ def _linha_movimentacao(numero, dia, valor, qtd, preco, total, instituicao, rela
         )
     if linha.tipo != "IGNORADA" and ticker:
         linha.classe = _classe_inferida(ticker, linha.nome_produto)
+    return linha
+
+
+# Tesouro Direto na Movimentação: o título vem por nome e ano ("Tesouro IPCA+ 2035"); quantidade em frações.
+_TESOURO_APLICACAO = {"compra", "aplicacao"}
+_TESOURO_RESGATE = {"venda", "resgate", "resgate antecipado", "vencimento", "resgate no vencimento"}
+_TESOURO_JUROS = {"juros", "rendimento", "cupom", "pagamento de juros", "juros semestrais"}
+
+
+def _titulo_tesouro(produto: str) -> tuple[str, int] | None:
+    encontrado = re.fullmatch(r"(tesouro .+?)\s+(\d{4})", _normalizar(produto))
+    if not encontrado:
+        return None
+    tipo = next((t for t in TIPOS_TESOURO if _normalizar(t) == encontrado.group(1)), None)
+    return (tipo, int(encontrado.group(2))) if tipo else None
+
+
+def _linha_tesouro(linha: Linha, movimentacao: str, credito: bool, produto: str, qtd, preco, valor_total) -> Linha:
+    titulo = _titulo_tesouro(produto)
+    if titulo is None:
+        linha.status, linha.motivo = "ignorado", f"Título do Tesouro não reconhecido ({produto}): lance em Renda fixa"
+        return linha
+    tipo, ano = titulo
+    try:
+        vencimentos = tesouro.catalogo().vencimentos(tipo, ano)
+    except tesouro.TesouroIndisponivel:
+        linha.status, linha.motivo = (
+            "ignorado", "Preços do Tesouro indisponíveis: rode 'Tesouro Direto' em Atualizações e analise de novo"
+        )
+        return linha
+    if len(vencimentos) != 1:
+        linha.status, linha.motivo = "ignorado", f"Vencimento de {produto} não identificado: lance em Renda fixa"
+        return linha
+    vencimento = vencimentos[0]
+    linha.tesouro = (tipo, vencimento)
+    linha.ticker, linha.nome_produto, linha.classe = tesouro.codigo(tipo, vencimento), tesouro.nome(tipo, vencimento), "R.FIXA"
+    if movimentacao in _TESOURO_APLICACAO or movimentacao in _TESOURO_RESGATE:
+        if qtd <= 0 or (preco <= 0 and valor_total <= 0):
+            linha.status, linha.motivo = "ignorado", "Quantidade ou valor ausente"
+            return linha
+        aplicacao = movimentacao in _TESOURO_APLICACAO
+        linha.tipo, linha.evento = "OPERACAO", "C" if aplicacao else "V"
+        linha.quantidade = qtd if aplicacao else -qtd
+        linha.preco = preco if preco > 0 else (valor_total / qtd).quantize(Decimal("0.00000001"))
+        linha.valor = valor_total if valor_total > 0 else qtd * linha.preco
+        if not aplicacao:
+            linha.motivo = "Resgate do Tesouro: IR e IOF retidos não vêm no extrato; ajuste o lançamento se quiser"
+    elif movimentacao in _TESOURO_JUROS and credito:
+        if valor_total <= 0:
+            linha.status, linha.motivo = "ignorado", "Juros sem valor"
+        else:
+            linha.tipo, linha.evento, linha.valor = "PROVENTO", "JUROS_RF", valor_total
+    else:
+        linha.status = "ignorado"
+        linha.motivo = f"Tesouro Direto: movimentação não importada ({movimentacao}); lance em Renda fixa se necessário"
     return linha
 
 
@@ -641,6 +699,15 @@ def analisar(
     for linha in validas:
         if linha.hash in hashes:
             linha.status, linha.motivo = "duplicado", "Já importado anteriormente"
+    # Título do Tesouro já cadastrado: usa o código atual (pode ter sido renomeado). Só depois do hash, que usa o
+    # código estável do título para a reimportação continuar idempotente.
+    titulos: dict[tuple[str, date], Ativo | None] = {}
+    for linha in validas:
+        if linha.tesouro:
+            if linha.tesouro not in titulos:
+                titulos[linha.tesouro] = tesouro.ativo_do_titulo(sessao, *linha.tesouro, criar=False)
+            if titulos[linha.tesouro] is not None:
+                linha.ticker = titulos[linha.tesouro].ticker
 
     _marcar_daytrade(validas)
     comparacoes = _comparar_existentes(sessao, investidor_id, validas)
@@ -791,6 +858,7 @@ def importar(
     ativos = {a.ticker: a for a in sessao.scalars(select(Ativo))}
     corretoras = cadastro_corretoras.indice(sessao)
     lote: LoteImportacao | None = None
+    titulos_tesouro: list[Ativo] = []
 
     def lote_id() -> int:
         nonlocal lote
@@ -804,6 +872,12 @@ def importar(
 
     def ativo(linha: Linha) -> Ativo:
         if linha.ticker not in ativos:
+            if linha.tesouro:
+                novo = tesouro.ativo_do_titulo(sessao, *linha.tesouro)
+                titulos_tesouro.append(novo)
+                resultado.ativos_criados.append(novo.ticker)
+                ativos[linha.ticker] = novo
+                return novo
             novo = Ativo(
                 ticker=linha.ticker, nome=linha.nome_produto, classe=previa.ativos_novos.get(linha.ticker, "AÇÃO"),
                 moeda=linha.moeda, mercado="BVMF", cotacao_automatica=True,
@@ -863,4 +937,13 @@ def importar(
         lotes.contar(sessao, lote)
         resultado.lote_id = lote.id
     sessao.commit()
+    titulos_tesouro += [
+        ativos[lin.ticker] for lin in previa.linhas
+        if lin.tesouro and lin.ticker in ativos and ativos[lin.ticker] not in titulos_tesouro
+    ]
+    if titulos_tesouro:
+        try:
+            tesouro.gravar_cotacoes(sessao, titulos_tesouro)
+        except tesouro.TesouroIndisponivel:
+            pass  # a cotação entra na próxima atualização do Tesouro
     return resultado

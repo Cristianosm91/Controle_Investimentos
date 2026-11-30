@@ -13,6 +13,7 @@ from ..dominio import (
     INDEXADORES,
     MOEDAS,
     TIPOS_FII,
+    TIPOS_TESOURO,
 )
 from ..models import Ativo
 from ..schemas import (
@@ -170,4 +171,5 @@ def dominio():
         "categorias_ir": CATEGORIAS_IR,
         "grupos_prejuizo": GRUPOS_PREJUIZO,
         "tipos_fii": TIPOS_FII,
+        "tipos_tesouro": list(TIPOS_TESOURO),
     }
