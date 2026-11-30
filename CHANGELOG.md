@@ -6,6 +6,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.11.1] - 2026-11-30
+
+### Alterado
+- Todos os cards de uma grade têm a mesma largura e a mesma altura; o último card ocupa as colunas que sobram na última linha (o Portfólio mantém o layout fixo).
+- Ícones de traço substituem os emojis do seletor de investidores e dos alertas, e o menu **Exportar** ganha ícone de download.
+- Barras de rolagem finas, sem setas e com cores por tema; blocos expansíveis usam seta no mesmo padrão dos ícones.
+- O cabeçalho mostra uma borda sutil quando a página está rolada, e o contorno de foco dos botões do topo aparece só na navegação pelo teclado.
+- No Resumo, a base do retorno simples (aportado/investido) é escolhida por um alternador no título do card, e as tabelas de maiores altas e baixas usam as mesmas larguras de coluna.
+- Em Rentabilidade e Proventos, os filtros ficam agrupados à direita das abas ou, sem espaço, juntos na linha de baixo.
+- As exposições ARCA e KRAKEN acompanham as colunas dos cards do Portfólio, e listas de exposição largas se dividem em até 2 colunas.
+- No celular, os indicadores ficam em 2 colunas, **Exportar** vira só ícone e as seções de Configurações viram uma faixa com rolagem horizontal que centraliza a seção ativa.
+
+### Corrigido
+- Textos com quantidade de meses usam singular e plural ("1 mês", "12 meses") em vez de "mês(es)", inclusive na explicação da rentabilidade.
+- Os nomes das categorias de exposição não somem mais em painéis estreitos.
+
 ## [1.11.0] - 2026-11-30
 
 ### Adicionado
@@ -319,7 +335,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.0...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.1...HEAD
+[1.11.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.4...v1.11.0
 [1.10.4]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.2...v1.10.3

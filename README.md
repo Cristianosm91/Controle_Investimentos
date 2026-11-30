@@ -4,7 +4,7 @@
 
 **Controle de investimentos pessoal e multi-investidor — carteira, proventos, rentabilidade e imposto de renda, rodando localmente no seu computador.**
 
-![Versão](https://img.shields.io/badge/versão-1.11.0-2E7D32)
+![Versão](https://img.shields.io/badge/versão-1.11.1-2E7D32)
 ![Status](https://img.shields.io/badge/status-estável-2E7D32)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
@@ -35,6 +35,11 @@ O **InvestHub+** é uma aplicação web **local** que substitui planilhas de con
 - ferramentas de análise: **Radar**, **Status do ativo**, **Valuation** e **Cripto**.
 
 Tudo roda em `127.0.0.1`: os dados ficam no seu computador, e as únicas chamadas externas são consultas públicas de cotações, câmbio, índices, preços do Tesouro Direto, fundamentos e catálogo de criptos.
+
+### Novidades da versão 1.11.1
+
+A interface fica mais uniforme nos temas claro e escuro: cards de mesma largura e altura em todas as grades, ícones de traço no topo (investidores, alertas e exportar), barras de rolagem finas, blocos expansíveis com seta no padrão dos ícones e cabeçalho com borda sutil ao rolar. No celular, os indicadores ficam em 2 colunas, **Exportar** vira só ícone e as seções de Configurações viram uma faixa com rolagem horizontal. Textos com quantidade de meses passam a usar singular e plural corretos ("1 mês", "12 meses").
+O [CHANGELOG](CHANGELOG.md) contém a relação completa.
 
 ### Novidades da versão 1.11.0
 
@@ -175,7 +180,7 @@ Pronto: o navegador abre em **http://127.0.0.1:8000**. Na primeira execução o 
 
 ## Como usar
 
-Roteiro recomendado para quem está começando. A versão e a navegação ficam no menu lateral; o **seletor de investidor** e os botões **CSV/XLSX** ficam no topo de todas as telas.
+Roteiro recomendado para quem está começando. A versão e a navegação ficam no menu lateral; o **seletor de investidor**, os **alertas** e o menu **Exportar** (CSV/XLSX) ficam no topo de todas as telas.
 
 ### 1. Cadastre os investidores
 
@@ -230,7 +235,9 @@ os nomes preservados. Para retornar à versão anterior, use um backup anterior 
 No desktop, use o botão ao lado do nome **InvestHub+** para recolher ou expandir o menu lateral;
 o estado fica salvo neste navegador. Em telas de até 720 px, use **Abrir menu** no topo para abrir
 o drawer e feche-o pelo botão de fundo, por um item de navegação ou com `Esc`. O topo permanece
-visível e reúne exportação, alertas e seleção de investidores.
+visível e reúne exportação, alertas e seleção de investidores; no celular, **Exportar** aparece só
+como ícone para o seletor de investidores caber inteiro. Ao rolar a página, uma borda sutil separa o topo
+do conteúdo.
 
 Nos quadros e gráficos que exibem **?**, passe o mouse ou navegue até o botão pelo teclado para consultar
 a origem e a forma de cálculo do indicador. Pressione Esc para fechar a explicação.
