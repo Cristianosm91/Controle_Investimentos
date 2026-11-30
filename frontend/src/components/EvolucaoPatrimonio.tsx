@@ -143,7 +143,7 @@ export function EvolucaoPatrimonio({
             datas={barras.map((m) => m.data)}
             series={[
               { nome: "Valor investido", cor: "var(--primaria)", valores: barras.map((m) => m.investido) },
-              { nome: "Patrimônio", cor: "var(--positivo)", valores: barras.map((m) => m.mercado) },
+              { nome: "Patrimônio", cor: "var(--cor-grafico-patrimonio)", valores: barras.map((m) => m.mercado) },
             ]}
             formatar={moedaCompacta}
           />

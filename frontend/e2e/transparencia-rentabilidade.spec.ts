@@ -118,6 +118,20 @@ test("resumo explica as rentabilidades e a rentabilidade mostra o risco do perí
   await expect(page.locator("details.entender-periodo").getByRole("heading", { name: "A conta do dinheiro" })).toBeVisible();
 });
 
+test("linha de patrimônio usa cor diferente de verde", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const ativo = await semear.ativo(request);
+  await semear.operacao(request, {
+    investidor_id: investidor.id, ativo_id: ativo.id, data: "2026-03-02", evento: "C", quantidade: 10, preco: 10,
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Evolução do patrimônio/ })).toBeVisible();
+  await page.getByRole("group", { name: "Tipo de gráfico" }).getByRole("button", { name: "Linhas" }).click();
+  const evolucao = page.locator(".painel").filter({ has: page.getByRole("heading", { name: /Evolução do patrimônio/ }) });
+  await expect(evolucao.locator('svg[role="img"] path').nth(1)).toHaveCSS("stroke", "rgb(124, 58, 237)");
+});
+
 test("filtros de datas oferecem períodos padrão em listas e relatórios", async ({ page }) => {
   await page.goto("/operacoes");
   const filtroOperacoes = page.getByLabel("Período rápido");
