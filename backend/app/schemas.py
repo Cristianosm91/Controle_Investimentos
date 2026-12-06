@@ -1672,6 +1672,7 @@ class ItemRendaFixaOut(BaseModel):
     preco_unitario: Num | None = None
     tesouro_tipo: str | None = None
     liquidez_diaria: bool | None = None
+    juros_recebidos: Num = 0
 
 
 class RendaFixaOut(BaseModel):

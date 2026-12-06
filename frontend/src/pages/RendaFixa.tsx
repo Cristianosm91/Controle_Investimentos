@@ -243,7 +243,17 @@ export function RendaFixa() {
                     <td className="num">{moeda(i.custo)}</td>
                     <td className="num">
                       {moeda(i.bruto)}
-                      <div className={classeSinal(i.bruto - i.custo)}>{percentual(i.custo ? i.bruto / i.custo - 1 : null)}</div>
+                      {(i.juros_recebidos ?? 0) > 0 && (
+                        <div className="sutil">+ {moeda(i.juros_recebidos!)} juros</div>
+                      )}
+                      {(() => {
+                        const totalComJuros = i.bruto + (i.juros_recebidos ?? 0);
+                        return (
+                          <div className={classeSinal(totalComJuros - i.custo)}>
+                            {percentual(i.custo ? totalComJuros / i.custo - 1 : null)}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="num">{moeda(i.iof)}</td>
                     <td className="num">

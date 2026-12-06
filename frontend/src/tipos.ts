@@ -984,6 +984,7 @@ export interface ItemRendaFixa {
   preco_unitario?: number | null;
   tesouro_tipo?: string | null;
   liquidez_diaria?: boolean | null;
+  juros_recebidos?: number;
 }
 
 export interface RendaFixa {
