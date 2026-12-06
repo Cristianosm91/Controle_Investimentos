@@ -43,17 +43,19 @@ interface Moldura {
   erro: unknown;
   bloqueado?: boolean;
   rodape?: ReactNode;
+  classe?: string;
+  focoInicialNoDialogo?: boolean;
   children: ReactNode;
 }
 
-function MolduraForm({ titulo, aoFechar, aoEnviar, salvando, erro, bloqueado, rodape, children }: Moldura) {
+function MolduraForm({ titulo, aoFechar, aoEnviar, salvando, erro, bloqueado, rodape, classe, focoInicialNoDialogo, children }: Moldura) {
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     aoEnviar();
   };
   return (
-    <Modal titulo={titulo} aoFechar={aoFechar}>
-      <form className="formulario em-modal" onSubmit={enviar}>
+    <Modal titulo={titulo} aoFechar={aoFechar} focoInicialNoDialogo={focoInicialNoDialogo}>
+      <form className={["formulario", "em-modal", classe].filter(Boolean).join(" ")} onSubmit={enviar}>
         {children}
         {erro ? <div className="erro largura-total">{(erro as Error).message}</div> : null}
         <div className="acoes largura-total">
@@ -266,12 +268,16 @@ export function FormOperacao({ operacao, aoFechar }: { operacao?: Operacao; aoFe
   const qtd = Number(f.quantidade || 0);
   const preco = Number(f.preco || 0);
   const valorBase = f.evento === "R_CAP" ? Math.abs(preco) : Math.abs(qtd * preco);
-  const totalBrl = valorBase * Number(f.cambio || 1) + Number(f.taxas || 0) * Number(f.cambio || 1);
+  const cambio = Number(f.cambio || 1);
   const principalUsd = ehCompraVenda
     ? Number(f.valorOriginal || 0) * Number(f.cambioUsd || 0)
     : valorBase * Number(f.cambioUsd || 0);
-  const totalUsd = principalUsd + Number(f.taxas || 0) * Number(f.taxasCambioUsd || 0)
-    + Number(f.irrf || 0) * Number(f.cambioUsd || 0);
+  const bruto = ehCripto ? principalUsd : valorBase * cambio;
+  const taxas = Number(f.taxas || 0) * (ehCripto ? Number(f.taxasCambioUsd || 0) : cambio);
+  const irrf = Number(f.irrf || 0) * (ehCripto ? Number(f.cambioUsd || 0) : cambio);
+  const moedaTotal = ehCripto ? "USD" : "BRL";
+  const receita = ["V", "VENDA_SUBSCRICAO", "AMORTIZACAO", "R_CAP"].includes(f.evento);
+  const cambioIndisponivel = ehCripto && (!Number(f.cambioUsd) || (Number(f.taxas) > 0 && !Number(f.taxasCambioUsd)));
 
   const enviar = () => {
     if (trocaCripto) {
@@ -366,8 +372,16 @@ export function FormOperacao({ operacao, aoFechar }: { operacao?: Operacao; aoFe
       salvando={salvar.isPending || salvarTroca.isPending || salvarTrocaCripto.isPending}
       erro={salvar.error ?? salvarTroca.error ?? salvarTrocaCripto.error}
       bloqueado={trocaIncompativel}
+      classe="formulario-operacao"
+      focoInicialNoDialogo={!!operacao}
       rodape={<span className="sutil empurra">
-        {ehCripto ? `Total estimado (USD): ${fmtMoeda(totalUsd, "USD")}` : `Total: ${fmtMoeda(totalBrl)}`}
+        {cambioIndisponivel ? "Prévia indisponível: informe o câmbio para USD." : (
+          receita
+            ? `Bruto: ${fmtMoeda(bruto, moedaTotal)} · Após taxas: ${fmtMoeda(bruto - taxas, moedaTotal)} · Líquido após IRRF: ${fmtMoeda(bruto - taxas - irrf, moedaTotal)}`
+            : f.evento === "C"
+              ? `Bruto: ${fmtMoeda(bruto, moedaTotal)} · Total com taxas e IRRF: ${fmtMoeda(bruto + taxas + irrf, moedaTotal)}`
+              : `Valor base: ${fmtMoeda(bruto, moedaTotal)}`
+        )}
       </span>}
     >
       <CampoInvestidor valor={f.investidor_id} aoMudar={(v) => mudar({ investidor_id: v })} />

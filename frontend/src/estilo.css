@@ -749,6 +749,7 @@ button.seletor-botao:not(:disabled):hover {
   display: flex;
   gap: 0.4rem;
   align-items: center;
+  min-height: 24px;
   cursor: pointer;
 }
 
@@ -1009,7 +1010,7 @@ button.ajuda-info svg {
   white-space: nowrap;
 }
 
-.filtros input {
+.filtros input:not([type="checkbox"]):not([type="radio"]) {
   width: 150px;
 }
 
@@ -1291,6 +1292,10 @@ button.aba.ativa:not(:disabled):hover {
   border: none;
   padding: 0;
   max-width: none;
+}
+
+.formulario-operacao {
+  align-items: start;
 }
 
 .formulario-meta {
@@ -2575,6 +2580,13 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   border-color: var(--primaria);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
 }
 
 .configuracoes-layout {

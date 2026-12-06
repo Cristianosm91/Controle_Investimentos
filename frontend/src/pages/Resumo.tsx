@@ -10,7 +10,7 @@ import { EvolucaoPatrimonio } from "../components/EvolucaoPatrimonio";
 import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
 import { SeloCotacaoAntiga } from "../components/SeloCotacaoAntiga";
 import { cotacaoDesatualizada } from "../cotacao";
-import { valorFiltro } from "../filtrosAtivos";
+import { nomeClasse, valorFiltro } from "../filtrosAtivos";
 import { classeSinal, data, moeda, moedaCompacta, percentual } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
 import { BENCHMARKS, NOMES_BENCHMARK } from "../referencias";
@@ -40,7 +40,7 @@ export function Resumo() {
   const [baseRetorno, setBaseRetorno] = useState<BaseRetorno>(lerBaseRetorno);
   const [entender, setEntender] = useState(false);
   const opcoesClasses = [...new Set(ativos.map((ativo) => ativo.classe))].sort()
-    .map((classe) => ({ valor: classe, rotulo: classe }));
+    .map((classe) => ({ valor: classe, rotulo: nomeClasse(classe) }));
   const classes = valorFiltro(classesSelecionadas);
   const resumo = useQuery({
     queryKey: ["resumo", filtro, classes],

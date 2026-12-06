@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Corrigido
+- A prévia de operações diferencia o valor bruto, as taxas e o IRRF, descontando-os nas vendas; a tabela identifica o valor bruto.
+- A TIR e a conta do dinheiro descontam taxas nas amortizações e restituições de capital.
+- O formulário de edição não abre automaticamente o seletor de investidor e alinha os campos com texto de ajuda.
+- Os filtros de multisseleção exibem caixas compactas e nomes legíveis para as classes, esclarecendo quando nenhuma classe selecionada significa todas.
+
 ## [1.11.1] - 2026-11-30
 
 ### Alterado

@@ -91,6 +91,18 @@ def test_caixa_por_evento():
     assert r.caixa(mov(date(2024, 1, 1), "C", "2", "10", cambio="5")) == -100
 
 
+@pytest.mark.parametrize(
+    ("evento", "quantidade", "preco", "esperado"),
+    [("AMORTIZACAO", "10", "-2", "95"), ("R_CAP", "0", "-20", "95")],
+)
+def test_caixa_devolucao_desconta_taxas_e_irrf(evento, quantidade, preco, esperado):
+    movimento = Movimento(
+        1, 1, date(2024, 1, 1), evento, D(quantidade), D(preco), D("0.5"),
+        cambio=D("5"), irrf=D("0.5"),
+    )
+    assert r.caixa(movimento) == D(esperado)
+
+
 def test_benchmarks_e_acumulado():
     indices = [
         IndiceMensal(competencia=date(2024, 1, 1), ibov=D(100), cdi=D("0.01")),

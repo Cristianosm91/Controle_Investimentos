@@ -7,6 +7,16 @@ export const OPCOES_MERCADO: OpcaoFiltro[] = [
   { valor: "CRIPTO", rotulo: "Criptomoedas" },
 ];
 
+const NOMES_CLASSES: Record<string, string> = {
+  "AÇÃO": "Ações", BDR: "BDRs", ETF: "ETFs", ETF_US: "ETFs dos EUA",
+  FII: "FIIs", FIAGRO: "Fiagro", "OPÇÃO": "Opções", REIT: "REITs",
+  STOCK: "Ações dos EUA", "R.FIXA": "Renda fixa", CRIPTO: "Criptomoedas", CAIXA: "Caixa",
+};
+
+export function nomeClasse(classe: string): string {
+  return NOMES_CLASSES[classe] ?? classe;
+}
+
 export function valorFiltro(valores: string[] | null): string | undefined {
   if (valores === null) return undefined;
   return valores.length ? valores.join(",") : "__NENHUM__";
@@ -37,6 +47,6 @@ export function opcoesClasses(ativos: AtivoFiltro[]): OpcaoFiltro[] {
     .sort()
     .map((classe) => ({
       valor: classe,
-      rotulo: classe.charAt(0) + classe.slice(1).toLowerCase(),
+      rotulo: nomeClasse(classe),
     }));
 }
