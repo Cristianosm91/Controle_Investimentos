@@ -166,9 +166,9 @@ def caixa(m: Movimento) -> Decimal:
     if ev in ("V", "VENDA_SUBSCRICAO") or ev == "TRANSFERENCIA":
         return (-q * m.preco - m.taxas - m.irrf) * m.cambio
     if ev == "AMORTIZACAO":
-        return (-q * m.preco - m.irrf) * m.cambio
+        return (-q * m.preco - m.taxas - m.irrf) * m.cambio
     if ev == "R_CAP":
-        return (-m.preco - m.irrf) * m.cambio
+        return (-m.preco - m.taxas - m.irrf) * m.cambio
     return ZERO
 
 

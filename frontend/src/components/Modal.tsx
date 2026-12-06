@@ -5,6 +5,7 @@ interface Props {
   aoFechar: () => void;
   children: ReactNode;
   largo?: boolean;
+  focoInicialNoDialogo?: boolean;
 }
 
 const FOCAVEIS =
@@ -19,18 +20,18 @@ function focaveis(raiz: HTMLElement): HTMLElement[] {
   );
 }
 
-export function Modal({ titulo, aoFechar, children, largo = false }: Props) {
+export function Modal({ titulo, aoFechar, children, largo = false, focoInicialNoDialogo = false }: Props) {
   const dialogo = useRef<HTMLDivElement>(null);
   const idTitulo = useId();
 
-  // Ao abrir, leva o foco para o primeiro campo do diálogo; ao fechar, devolve-o a quem abriu.
+  // Ao fechar, devolve o foco a quem abriu o diálogo.
   useEffect(() => {
     const el = dialogo.current;
     if (!el) return;
     const gatilho = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     pilha.push(el);
     const corpo = focaveis(el).filter((f) => !f.closest(".modal-topo"));
-    if (!el.contains(document.activeElement)) (corpo[0] ?? el).focus();
+    if (!el.contains(document.activeElement)) (focoInicialNoDialogo ? el : corpo[0] ?? el).focus();
     return () => {
       const i = pilha.lastIndexOf(el);
       if (i >= 0) pilha.splice(i, 1);

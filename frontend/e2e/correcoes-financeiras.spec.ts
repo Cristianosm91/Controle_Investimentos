@@ -1,6 +1,78 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, listarBackups, responderConfirmacao, selecionarOpcaoPesquisavel, semear, test, tickerFicticio } from "./apoio";
 
+test("edição de venda mostra valores distintos, mantém foco e alinha os campos", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const ticker = tickerFicticio();
+  const ativoResposta = await request.post("/api/ativos", {
+    data: { ticker, classe: "AÇÃO", mercado: "BVMF", moeda: "BRL", cotacao_automatica: false },
+  });
+  expect(ativoResposta.ok()).toBe(true);
+  const ativo = await ativoResposta.json() as { id: number };
+  const operacao = await request.post("/api/operacoes", {
+    data: { investidor_id: investidor.id, ativo_id: ativo.id, data: "2025-01-03",
+      evento: "V", quantidade: -2, preco: 100, taxas: 5, irrf: 3, moeda: "BRL", cambio: 1 },
+  });
+  expect(operacao.ok()).toBe(true);
+  await page.route(`**/api/ativos/${ativo.id}/cota*`, (rota) =>
+    rota.fulfill({ json: { data: "2025-01-03", cota: 100 } }),
+  );
+  await page.goto("/operacoes");
+  const linha = page.getByRole("row").filter({ hasText: ticker });
+  await expect(linha).toContainText("200,00");
+  await expect(page.getByRole("columnheader", { name: "Bruto (R$)" })).toBeVisible();
+  await linha.getByRole("button", { name: "Editar" }).click();
+  const dialogo = page.getByRole("dialog", { name: "Editar operação" });
+  await expect(dialogo).toBeFocused();
+  await expect(dialogo.getByRole("combobox", { name: "Investidor", exact: true })).toHaveAttribute("aria-expanded", "false");
+  await expect(dialogo).toContainText("Bruto: R$ 200,00");
+  await expect(dialogo).toContainText("Após taxas: R$ 195,00");
+  await expect(dialogo).toContainText("Líquido após IRRF: R$ 192,00");
+  await expect(dialogo.getByText(/Ativo personalizado: cota/)).toBeVisible();
+  expect((await new AxeBuilder({ page }).include(".modal").analyze()).violations.filter(
+    (violacao) => violacao.impact === "serious" || violacao.impact === "critical",
+  )).toEqual([]);
+  const campos = [
+    dialogo.getByRole("spinbutton", { name: "Quantidade", exact: true }),
+    dialogo.locator("label").filter({ hasText: "Preço unitário" }).locator("input"),
+    dialogo.getByRole("spinbutton", { name: "Taxas", exact: true }),
+  ];
+  const posicoes = await Promise.all(campos.map((campo) => campo.evaluate((el) => el.getBoundingClientRect().top)));
+  expect(posicoes[0]).toBe(posicoes[1]);
+  expect(posicoes[1]).toBe(posicoes[2]);
+  await dialogo.getByRole("combobox", { name: "Investidor", exact: true }).click();
+  await expect(dialogo.getByRole("combobox", { name: "Investidor", exact: true })).toHaveAttribute("aria-expanded", "true");
+});
+
+test("prévia cripto converte taxas em moeda própria e desconta na venda", async ({ page, request }) => {
+  const investidor = await semear.investidor(request);
+  const ativo = await semear.ativo(request, undefined, {
+    classe: "CRIPTO", mercado: null, moeda: "USD", coingecko_id: `teste-${Date.now().toString(36)}`,
+  });
+  await page.route("**/api/cripto/cambios*", (rota) => rota.fulfill({ json: {
+    data_solicitada: "2025-01-03", avisos: [],
+    moedas: [
+      { moeda: "USD", cambio_brl: 5, cambio_usd: 1, data_moeda: "2025-01-03", data_usd: "2025-01-03" },
+      { moeda: "EUR", cambio_brl: 6, cambio_usd: 1.2, data_moeda: "2025-01-03", data_usd: "2025-01-03" },
+    ],
+  } }));
+  await page.goto("/operacoes");
+  await page.getByRole("button", { name: "+ Nova operação" }).click();
+  const dialogo = page.getByRole("dialog", { name: "Nova operação" });
+  await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Investidor", exact: true }), { label: investidor.nome });
+  await dialogo.getByRole("combobox", { name: "Ativo", exact: true }).fill(ativo.ticker);
+  await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Evento", exact: true }), "V");
+  await dialogo.getByRole("spinbutton", { name: "Valor total (USD)", exact: true }).fill("200");
+  await dialogo.getByRole("spinbutton", { name: "Taxas", exact: true }).fill("5");
+  await dialogo.locator("label").filter({ hasText: "IRRF" }).locator("input").fill("3");
+  await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Moeda das taxas", exact: true }), "EUR");
+  await expect(dialogo).toContainText("Bruto: US$ 200,00");
+  await expect(dialogo).toContainText("Após taxas: US$ 194,00");
+  await expect(dialogo).toContainText("Líquido após IRRF: US$ 191,00");
+  await selecionarOpcaoPesquisavel(page, dialogo.getByRole("combobox", { name: "Evento", exact: true }), "C");
+  await expect(dialogo).toContainText("Total com taxas e IRRF: US$ 209,00");
+});
+
 test("Correção de moeda confirmada relabela lançamentos e gera backup", async ({ page, request }) => {
   const investidor = await semear.investidor(request);
   const ticker = tickerFicticio();

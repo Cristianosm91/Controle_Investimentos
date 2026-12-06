@@ -43,9 +43,9 @@ test("resumo filtra as classes selecionadas e limpar restaura todas", async ({ p
   await expect(patrimonio).toContainText("70,00");
   await page.getByLabel("Classe de ativo: Todas").click();
   const classes = page.getByRole("group", { name: "Classe de ativo" });
-  await expect(classes.getByRole("checkbox", { name: "AÇÃO", exact: true })).not.toBeChecked();
-  await expect(classes.getByRole("checkbox", { name: "FII", exact: true })).not.toBeChecked();
-  await classes.getByRole("checkbox", { name: "AÇÃO", exact: true }).check();
+  await expect(classes.getByRole("checkbox", { name: "Ações", exact: true })).not.toBeChecked();
+  await expect(classes.getByRole("checkbox", { name: "FIIs", exact: true })).not.toBeChecked();
+  await classes.getByRole("checkbox", { name: "Ações", exact: true }).check();
   await expect(patrimonio).toContainText("10,00");
 
   const respostaResumo = page.waitForResponse((resposta) => {
@@ -56,7 +56,7 @@ test("resumo filtra as classes selecionadas e limpar restaura todas", async ({ p
     const url = new URL(resposta.url());
     return url.pathname === "/api/rentabilidade/mensal" && url.searchParams.get("classes") === "AÇÃO,FII";
   });
-  await classes.getByRole("checkbox", { name: "FII", exact: true }).check();
+  await classes.getByRole("checkbox", { name: "FIIs", exact: true }).check();
   const resumo = await respostaResumo;
   const mensal = await respostaMensal;
   expect(resumo.ok()).toBe(true);
@@ -65,19 +65,45 @@ test("resumo filtra as classes selecionadas e limpar restaura todas", async ({ p
   const meses = await mensal.json();
   expect(meses[meses.length - 1].investido).toBeCloseTo(30);
   await expect(patrimonio).toContainText("30,00");
-  await expect(page.getByLabel("Classe de ativo: AÇÃO, FII")).toBeVisible();
+  await expect(page.getByLabel("Classe de ativo: Ações, FIIs")).toBeVisible();
 
-  await classes.getByRole("checkbox", { name: "ETF", exact: true }).check();
+  await classes.getByRole("checkbox", { name: "ETFs", exact: true }).check();
   await expect(page.getByLabel("Classe de ativo: 3 classes selecionadas")).toBeVisible();
   await expect(patrimonio).toContainText("70,00");
   await classes.getByRole("button", { name: "Limpar filtro" }).click();
   await expect(page.getByLabel("Classe de ativo: Todas")).toBeVisible();
   await expect(patrimonio).toContainText("70,00");
-  await classes.getByRole("checkbox", { name: "AÇÃO", exact: true }).check();
+  await classes.getByRole("checkbox", { name: "Ações", exact: true }).check();
   await expect(patrimonio).toContainText("10,00");
-  await classes.getByRole("checkbox", { name: "AÇÃO", exact: true }).uncheck();
+  await classes.getByRole("checkbox", { name: "Ações", exact: true }).uncheck();
   await expect(page.getByLabel("Classe de ativo: Todas")).toBeVisible();
   await expect(patrimonio).toContainText("70,00");
+});
+
+test("filtro de classes usa rótulo legível e cabe em tela estreita", async ({ page, request }) => {
+  const investidor = await semear.investidor(request, nomeFicticio("Classes"));
+  investidorId = investidor.id;
+  const ativo = await semear.ativo(request, undefined, { classe: "ETF_US", mercado: "NASDAQ", moeda: "USD" });
+  ativoIds.push(ativo.id);
+  const operacao = await semear.operacao(request, {
+    investidor_id: investidor.id, ativo_id: ativo.id, data: "2026-03-12", evento: "C",
+    quantidade: 1, preco: 10, moeda: "USD", cambio: 5,
+  });
+  operacaoIds.push(operacao.id);
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/operacoes");
+  const controle = page.getByLabel("Classe de ativo: Todas");
+  await controle.focus();
+  await page.keyboard.press("Enter");
+  const classes = page.getByRole("group", { name: "Classe de ativo" });
+  await expect(classes.getByRole("checkbox", { name: "ETFs dos EUA" })).toBeVisible();
+  await expect(classes.getByText("Nenhuma classe selecionada: todas incluídas.")).toBeVisible();
+  const caixa = await classes.boundingBox();
+  expect(caixa).not.toBeNull();
+  expect(caixa!.x).toBeGreaterThanOrEqual(0);
+  expect(caixa!.x + caixa!.width).toBeLessThanOrEqual(360);
+  await page.keyboard.press("Escape");
+  await expect(controle).toBeFocused();
 });
 
 test("filtros multisseleção combinam mercado, classe e ativos e persistem nas abas de proventos", async ({
@@ -125,6 +151,13 @@ test("filtros multisseleção combinam mercado, classe e ativos e persistem nas 
 
   const mercados = page.getByRole("group", { name: "Mercados" });
   await page.getByText("Todos os mercados", { exact: true }).click();
+  const checkboxMercado = mercados.getByRole("checkbox", { name: "Brasil" });
+  const tamanho = await checkboxMercado.evaluate((elemento) => {
+    const caixa = elemento.getBoundingClientRect();
+    return { largura: caixa.width, altura: caixa.height };
+  });
+  expect(tamanho.largura).toBeLessThan(30);
+  expect(tamanho.altura).toBeLessThan(30);
   await mercados.getByRole("button", { name: "Limpar seleção" }).click();
   const classes = page.getByRole("group", { name: "Classe de ativo" });
   await page.getByLabel("Classe de ativo: Todas").click();
@@ -173,12 +206,12 @@ test("filtros multisseleção combinam mercado, classe e ativos e persistem nas 
   await filtrosProventos.getByRole("checkbox", { name: "Brasil" }).check();
   await expect(page.getByRole("row", { name: new RegExp(brasileiros[0].ticker) })).toBeVisible();
   await page.getByLabel("Classe de ativo: Todas").click();
-  await page.getByRole("group", { name: "Classe de ativo" }).getByRole("checkbox", { name: "Ação" }).check();
+  await page.getByRole("group", { name: "Classe de ativo" }).getByRole("checkbox", { name: "Ações" }).check();
 
   await page.getByRole("button", { name: "Matriz mensal" }).click();
   await expect(page.getByLabel("Mercados: Brasil")).toBeVisible();
-  await expect(page.getByLabel("Classe de ativo: Ação")).toBeVisible();
+  await expect(page.getByLabel("Classe de ativo: Ações")).toBeVisible();
   await page.getByRole("button", { name: "Agenda e projeção" }).click();
   await expect(page.getByLabel("Mercados: Brasil")).toBeVisible();
-  await expect(page.getByLabel("Classe de ativo: Ação")).toBeVisible();
+  await expect(page.getByLabel("Classe de ativo: Ações")).toBeVisible();
 });

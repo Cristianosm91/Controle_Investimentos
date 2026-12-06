@@ -17,16 +17,6 @@ import { useInvestidor } from "../InvestidorContext";
 import { EXPLICACAO_EVENTO } from "../eventosOperacao";
 import type { Operacao } from "../tipos";
 
-const NOMES_CLASSES: Record<string, string> = {
-  "AÇÃO": "Ações",
-  BDR: "BDRs",
-  ETF: "ETFs",
-  FII: "FIIs",
-  FIAGRO: "Fiagro",
-  CRIPTO: "Criptos",
-  "R.FIXA": "Renda fixa",
-};
-
 const EVENTOS_CURTOS: Record<string, string> = {
   DESDOBRAMENTO: "Desd./Grup.",
   TRANSFERENCIA: "Troca Ticker",
@@ -83,13 +73,7 @@ export function Operacoes() {
   const retornoQualidade = parametros.get("retorno");
   const nome = (id: number) => investidores.find((i) => i.id === id)?.nome ?? id;
   const ativosPorMercado = useMemo(() => filtrarAtivos(ativos, mercados, null), [ativos, mercados]);
-  const opcoesDeClasse = useMemo(
-    () => opcoesClasses(ativosPorMercado).map((opcao) => ({
-      ...opcao,
-      rotulo: NOMES_CLASSES[opcao.valor] ?? opcao.rotulo,
-    })),
-    [ativosPorMercado],
-  );
+  const opcoesDeClasse = useMemo(() => opcoesClasses(ativosPorMercado), [ativosPorMercado]);
   const ativosFiltrados = useMemo(
     () => filtrarAtivos(ativos, mercados, classesSelecionadas),
     [ativos, mercados, classesSelecionadas],
@@ -129,9 +113,9 @@ export function Operacoes() {
     },
     { titulo: "Qtd", numerica: true, render: (o) => <span className={classeSinal(o.quantidade)}>{numero(o.quantidade, 8)}</span> },
     { titulo: "Preço", numerica: true, render: (o) => moeda(o.preco, o.moeda) },
-    { titulo: "Taxas", numerica: true, render: (o) => moeda(o.taxas, o.moeda) },
+    { titulo: "Taxas", numerica: true, render: (o) => moeda(o.taxas, o.taxas_moeda ?? o.moeda) },
     { titulo: "IRRF", numerica: true, render: (o) => moeda(o.irrf, o.moeda) },
-    { titulo: "Total (R$)", numerica: true, render: (o) => moeda(Math.abs(o.quantidade * o.preco) * o.cambio) },
+    { titulo: "Bruto (R$)", numerica: true, render: (o) => moeda(Math.abs(o.evento === "R_CAP" ? o.preco : o.quantidade * o.preco) * o.cambio) },
     { titulo: "Corretora", render: (o) => <span className="operacoes-texto">{o.corretora ?? "—"}</span> },
     { titulo: "Obs.", render: (o) => <span className="sutil operacoes-observacao" title={o.observacao ?? undefined}>{o.observacao}</span> },
   ];

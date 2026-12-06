@@ -127,6 +127,9 @@ export function FiltroMultisselecao({
               </>
             )}
           </div>
+          {selecaoVaziaExibeTodos && todosSelecionados && opcoes.length > 0 && (
+            <span className="sutil">Nenhuma classe selecionada: todas incluídas.</span>
+          )}
           {exibirBusca && (
             <input
               type="search"
