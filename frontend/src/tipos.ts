@@ -1062,6 +1062,7 @@ export interface PendenciaRendaFixa {
   valor_sugerido: number | null;
   ir_sugerido: number | null;
   descricao: string;
+  corretora_id: number | null;
 }
 
 export interface AplicacaoCriada {

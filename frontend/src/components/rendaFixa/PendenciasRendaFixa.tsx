@@ -14,7 +14,7 @@ function RegistrarJuros({ pendencia, aoFechar }: { pendencia: PendenciaRendaFixa
   const [dia, setDia] = useState(pendencia.data);
   const [valor, setValor] = useState(pendencia.valor_sugerido === null ? "" : String(pendencia.valor_sugerido));
   const [irrf, setIrrf] = useState(pendencia.ir_sugerido === null ? "0" : String(pendencia.ir_sugerido));
-  const [corretora, setCorretora] = useState("");
+  const [corretora, setCorretora] = useState(pendencia.corretora_id ? String(pendencia.corretora_id) : "");
   const salvar = useMutation({
     mutationFn: () =>
       api.post<Provento>("/proventos", {

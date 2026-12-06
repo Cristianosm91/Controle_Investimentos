@@ -1843,6 +1843,7 @@ class PendenciaRendaFixaOut(BaseModel):
     valor_sugerido: Num | None
     ir_sugerido: Num | None
     descricao: str
+    corretora_id: int | None = None
 
 
 class SaldoRendaFixaOut(BaseModel):
