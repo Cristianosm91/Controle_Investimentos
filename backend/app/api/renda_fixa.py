@@ -145,7 +145,7 @@ def pendencias(sessao: SessaoDep, investidores: InvestidoresDep):
         PendenciaRendaFixaOut(
             tipo=p.tipo, investidor_id=p.investidor_id, ativo_id=p.ativo.id, ticker=p.ativo.ticker, nome=p.ativo.nome,
             data=p.data, quantidade=p.quantidade, preco_sugerido=p.preco_sugerido, valor_sugerido=p.valor_sugerido,
-            ir_sugerido=p.ir_sugerido, descricao=p.descricao,
+            ir_sugerido=p.ir_sugerido, descricao=p.descricao, corretora_id=p.corretora_id,
         )
         for p in renda_fixa_fluxos.pendencias(sessao, investidores)
     ]

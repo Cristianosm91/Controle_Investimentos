@@ -344,6 +344,7 @@ class Pendencia:
     valor_sugerido: Decimal | None
     ir_sugerido: Decimal | None
     descricao: str
+    corretora_id: int | None = None
 
 
 def _catalogo_opcional() -> tesouro.Catalogo | None:
@@ -385,15 +386,17 @@ def pendencias(sessao: Session, investidor_ids: Sequence[int] | None, hoje: date
     if com_juros:
         consulta = (
             select(Operacao.investidor_id, Operacao.ativo_id, Operacao.data, Operacao.evento, Operacao.quantidade,
-                   Operacao.preco, Operacao.taxas, Operacao.cambio)
+                   Operacao.preco, Operacao.taxas, Operacao.cambio, Operacao.corretora_id)
             .where(Operacao.ativo_id.in_(list(com_juros)), ~Operacao.daytrade)
             .order_by(Operacao.data, Operacao.id)
         )
         if investidor_ids:
             consulta = consulta.where(Operacao.investidor_id.in_(investidor_ids))
         movimentos: dict[tuple[int, int], list[tuple]] = defaultdict(list)
-        for investidor_id, ativo_id, *resto in sessao.execute(consulta):
-            movimentos[(investidor_id, ativo_id)].append(tuple(resto))
+        corretoras_op: dict[tuple[int, int], list[tuple[date, int | None]]] = defaultdict(list)
+        for investidor_id, ativo_id, dia_op, evento, quantidade, preco, taxas, cambio, corretora_id in sessao.execute(consulta):
+            movimentos[(investidor_id, ativo_id)].append((dia_op, evento, quantidade, preco, taxas, cambio))
+            corretoras_op[(investidor_id, ativo_id)].append((dia_op, corretora_id))
         pagos: dict[tuple[int, int], list[date]] = defaultdict(list)
         for investidor_id, ativo_id, dia in sessao.execute(
             select(Provento.investidor_id, Provento.ativo_id, Provento.data_pagamento)
@@ -417,9 +420,12 @@ def pendencias(sessao: Session, investidor_ids: Sequence[int] | None, hoje: date
                         ir = _centavos(sum(
                             (valor * a.quantidade / total * aliquota_ir((dia - a.data).days) for a in abertas), ZERO
                         ))
+                corretoras = {c for d, c in corretoras_op[(investidor_id, ativo_id)] if d < dia and c is not None}
+                corretora_id = next(iter(corretoras)) if len(corretoras) == 1 else None
                 itens.append(Pendencia(
                     "CUPOM", investidor_id, ativo, dia, quantidade, por_titulo, valor, ir,
                     f"Juros semestrais de {ativo.ticker} em {dia:%d/%m/%Y}: confira o valor no extrato e registre",
+                    corretora_id=corretora_id,
                 ))
     return sorted(itens, key=lambda p: (p.data, p.ativo.ticker, p.investidor_id, p.tipo))
 
