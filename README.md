@@ -4,7 +4,7 @@
 
 **Controle de investimentos pessoal e multi-investidor — carteira, proventos, rentabilidade e imposto de renda, rodando localmente no seu computador.**
 
-![Versão](https://img.shields.io/badge/versão-1.11.1-2E7D32)
+![Versão](https://img.shields.io/badge/versão-1.11.2-2E7D32)
 ![Status](https://img.shields.io/badge/status-estável-2E7D32)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
@@ -35,6 +35,11 @@ O **InvestHub+** é uma aplicação web **local** que substitui planilhas de con
 - ferramentas de análise: **Radar**, **Status do ativo**, **Valuation** e **Cripto**.
 
 Tudo roda em `127.0.0.1`: os dados ficam no seu computador, e as únicas chamadas externas são consultas públicas de cotações, câmbio, índices, preços do Tesouro Direto, fundamentos e catálogo de criptos.
+
+### Novidades da versão 1.11.2
+
+A prévia de operações distingue valores brutos, taxas e IRRF; as vendas descontam esses valores. A TIR e a conta do dinheiro descontam taxas nas amortizações e restituições. O formulário e os filtros de operações também ficaram mais claros e alinhados.
+O [CHANGELOG](CHANGELOG.md) contém a relação completa.
 
 ### Novidades da versão 1.11.1
 
