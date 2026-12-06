@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import Ativo, Operacao
+from ..models import Ativo, Operacao, Provento
 from . import renda_fixa, tesouro
 from .carteira import cambios_atuais, carregar_posicoes
 from .posicao import ZERO
@@ -133,6 +133,7 @@ class ItemRendaFixa:
     vencimento: Impostos | None
     hoje: date
     preco_unitario: Decimal = ZERO
+    juros_recebidos: Decimal = ZERO
 
     @property
     def dias_para_vencer(self) -> int | None:
@@ -178,6 +179,22 @@ def listar(sessao: Session, investidor_ids: Sequence[int] | None, hoje: date | N
     for inv, ativo_id, *resto in sessao.execute(consulta):
         movimentos[(inv, ativo_id)].append(tuple(resto))
 
+    juros_consulta = (
+        select(Provento.investidor_id, Provento.ativo_id, func.sum(Provento.valor - Provento.irrf))
+        .where(
+            Provento.ativo_id.in_({a for _, a in posicoes}),
+            Provento.data_pagamento <= hoje,
+            Provento.evento.in_(("JUROS_RF", "RENDIMENTO")),
+        )
+        .group_by(Provento.investidor_id, Provento.ativo_id)
+    )
+    if investidor_ids:
+        juros_consulta = juros_consulta.where(Provento.investidor_id.in_(investidor_ids))
+    juros_por_posicao: dict[tuple[int, int], Decimal] = {
+        (inv, ativo_id): Decimal(total or 0)
+        for inv, ativo_id, total in sessao.execute(juros_consulta)
+    }
+
     cambios = cambios_atuais(sessao)
     cotas: dict[int, tuple[Decimal, Decimal | None]] = {}
     itens = []
@@ -204,7 +221,8 @@ def listar(sessao: Session, investidor_ids: Sequence[int] | None, hoje: date | N
         )
         itens.append(
             ItemRendaFixa(
-                inv, ativo, descrever(ativo), posicao.quantidade, posicao.custo, atual, vencimento, hoje, cota_hoje,
+                inv, ativo, descrever(ativo), posicao.quantidade, posicao.custo, atual, vencimento, hoje,
+                cota_hoje * cambio, juros_por_posicao.get((inv, ativo_id), ZERO),
             )
         )
     return itens
