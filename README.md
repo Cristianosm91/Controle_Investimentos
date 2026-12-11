@@ -4,7 +4,7 @@
 
 **Controle de investimentos pessoal e multi-investidor — carteira, proventos, rentabilidade e imposto de renda, rodando localmente no seu computador.**
 
-![Versão](https://img.shields.io/badge/versão-1.12.0-2E7D32)
+![Versão](https://img.shields.io/badge/versão-1.11.3-2E7D32)
 ![Status](https://img.shields.io/badge/status-estável-2E7D32)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
@@ -35,12 +35,6 @@ O **InvestHub+** é uma aplicação web **local** que substitui planilhas de con
 - ferramentas de análise: **Radar**, **Status do ativo**, **Valuation** e **Cripto**.
 
 Tudo roda em `127.0.0.1`: os dados ficam no seu computador, e as únicas chamadas externas são consultas públicas de cotações, câmbio, índices, preços do Tesouro Direto, fundamentos e catálogo de criptos.
-
-### Novidades da versão 1.12.0
-
-Em **Configurações → Aparência**, escolha separadamente os temas claro e escuro, com paletas e miniaturas antes de salvar.
-O botão sol/lua continua sendo o único alternador no cabeçalho e usa os temas escolhidos, inclusive nos gráficos.
-O layout permanece o mesmo; verde é reservado a resultados financeiros positivos.
 
 ### Novidades da versão 1.11.2
 
@@ -243,26 +237,6 @@ os nomes preservados. Para retornar à versão anterior, use um backup anterior 
 
 ### 5. Acompanhe no dia a dia
 
-#### Personalização de temas
-
-Em **Configurações → Aparência → Personalização de temas**, escolha o **Tema claro padrão**
-(Clássico Blue, Arctic, Lavender, Silver, Ivory ou Original claro) e o **Tema escuro padrão**
-(Midnight, Graphite, Deep Navy, Obsidian, Slate ou Original escuro). As duas paletas originais
-continuam disponíveis além dos dez novos temas. Os valores iniciais são Clássico Blue e Midnight.
-As opções mostram uma paleta, uma miniatura e a indicação da seleção; a prévia não altera o tema da aplicação.
-Clique em **Salvar preferências** para persistir as escolhas e aplicar imediatamente a do modo ativo.
-O botão sol/lua do cabeçalho alterna somente entre os dois modos, consultando essas escolhas.
-
-As preferências `lightTheme`, `darkTheme` e `activeMode` ficam no armazenamento local deste navegador
-(`investhub:aparencia`), são restauradas antes da renderização e não dependem da navegação nem do filtro
-de investidores. O aplicativo local não possui login: investidores são cadastros financeiros, não usuários
-autenticados. Perfis de navegador diferentes mantêm escolhas independentes; não há sincronização entre
-dispositivos. Na atualização, o modo claro/escuro anterior é preservado; sem preferência anterior,
-o modo inicial acompanha o sistema. Limpar os dados do navegador remove essas escolhas.
-Se o armazenamento estiver indisponível, o app informa a falha e não confirma um salvamento que não ocorreu.
-
-#### Navegação
-
 No desktop, use o botão ao lado do nome **InvestHub+** para recolher ou expandir o menu lateral;
 o estado fica salvo neste navegador. Em telas de até 720 px, use **Abrir menu** no topo para abrir
 o drawer e feche-o pelo botão de fundo, por um item de navegação ou com `Esc`. O topo permanece
@@ -324,7 +298,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 | 🧾 Imposto de Renda | `/ir` | Apuração mensal, DARFs, exterior e DIRPF |
 | 🧮 Novo valuation | `/novo-valuation` | Sete modelos de preço justo com premissas editáveis; aceita qualquer ticker digitado |
 | 🗂️ Meus valuations | `/meus-valuations` | Último preço justo de cada ativo calculado, mesmo fora da carteira, e os dois cálculos anteriores |
-| ⚙️ Configurações | `/configuracoes` | Aparência, investidores, estratégias, carteiras, ativos, parâmetros, IR, qualidade dos dados, importações, atualizações e backup |
+| ⚙️ Configurações | `/configuracoes` | Investidores, estratégias, carteiras, ativos, parâmetros, IR, qualidade dos dados, importações, atualizações e backup |
 
 ---
 
