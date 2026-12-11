@@ -120,7 +120,7 @@
   text-align: left;
   text-transform: none;
   white-space: normal;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 0.18);
+  box-shadow: 0 3px 12px var(--shadow-color);
   transform: translateX(-50%);
 }
 
@@ -140,7 +140,7 @@
 .valuation select:focus-visible,
 .valuation .seletor-pesquisavel:focus-visible,
 .valuation button:focus-visible {
-  outline: 2px solid #237cb8;
+  outline: 2px solid var(--primaria);
   outline-offset: 2px;
 }
 

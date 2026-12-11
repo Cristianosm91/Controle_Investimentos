@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api";
 import { useGradeCards } from "../gradeCards";
+import { salvarAparencia, useAparencia } from "../temas";
 import { Alertas } from "./Alertas";
 import { BotoesExportar, ProvedorExportacao } from "./Exportacao";
 import { Icone } from "./Icone";
@@ -38,7 +39,6 @@ export function Layout() {
 }
 
 const MOBILE = "(max-width: 720px)";
-type Tema = "claro" | "escuro";
 
 function tituloDaPagina(caminho: string): string {
   if (caminho === "/configuracoes") return "Configurações";
@@ -56,9 +56,9 @@ function Estrutura() {
     () => localStorage.getItem("investhub:menu-recolhido") === "true",
   );
   const [drawerAberto, setDrawerAberto] = useState(false);
-  const [tema, setTema] = useState<Tema>(() =>
-    document.documentElement.dataset.tema === "escuro" ? "escuro" : "claro",
-  );
+  const { preferencias, aviso } = useAparencia();
+  const tema = preferencias.activeMode === "dark" ? "escuro" : "claro";
+  const [erroAparencia, setErroAparencia] = useState<string | null>(null);
   const [rolado, setRolado] = useState(() => window.scrollY > 0);
   const { data: saude } = useQuery({
     queryKey: ["saude"],
@@ -94,11 +94,6 @@ function Estrutura() {
   useEffect(() => {
     localStorage.setItem("investhub:menu-recolhido", String(menuRecolhido));
   }, [menuRecolhido]);
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.tema = tema;
-    localStorage.setItem("investhub:tema", tema);
-  }, [tema]);
 
   // Título da aba por rota e foco no conteúdo após navegar (leitor de tela anuncia a nova página).
   useEffect(() => {
@@ -229,13 +224,22 @@ function Estrutura() {
             type="button"
             aria-label={`Ativar tema ${tema === "escuro" ? "claro" : "escuro"}`}
             aria-pressed={tema === "escuro"}
-            onClick={() => setTema((atual) => atual === "escuro" ? "claro" : "escuro")}
+            onClick={() => {
+              try {
+                salvarAparencia({ ...preferencias, activeMode: preferencias.activeMode === "dark" ? "light" : "dark" });
+                setErroAparencia(null);
+              } catch (erro) {
+                console.warn("Não foi possível salvar o modo de aparência.", erro);
+                setErroAparencia("Não foi possível salvar o modo. Permita o armazenamento local no navegador e tente novamente.");
+              }
+            }}
           >
             <Icone nome={tema === "escuro" ? "sun" : "moon"} size={17} aria-hidden="true" />
           </button>
           <SeletorInvestidor />
         </header>
         <main className="conteudo" id="conteudo" tabIndex={-1} ref={conteudo}>
+          {(erroAparencia || aviso) && <div className="erro" role="alert">{erroAparencia || aviso}</div>}
           <Outlet />
         </main>
       </div>

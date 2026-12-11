@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.12.2] - 2026-12-11
+
+### Corrigido
+- Recupera os dez temas personalizáveis, mantendo as opções Original claro e Original escuro com suas cores históricas de textos, bordas, botões, navegação e gráficos.
+- Isola os tokens originais para que a alternância não altere as cores dos temas novos. Os temas Original preservam também os contrastes históricos.
+
 ## [1.12.1] - 2026-12-11
 
 ### Corrigido
@@ -348,7 +354,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.1...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.2...HEAD
+[1.12.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.0...v1.12.1
 [1.11.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.0...v1.11.1
