@@ -53,7 +53,7 @@ function MapaDeCalor({ meses, metrica }: { meses: MesRentabilidade[]; metrica: M
   const cor = (v: number | null) => {
     if (v === null) return undefined;
     const intensidade = Math.min(1, Math.abs(v) / 0.08);
-    return `color-mix(in srgb, var(${v >= 0 ? "--positivo" : "--negativo"}) ${(0.08 + intensidade * 0.22) * 100}%, var(--painel))`;
+    return v >= 0 ? `rgb(21 128 61 / ${0.08 + intensidade * 0.45})` : `rgb(185 28 28 / ${0.08 + intensidade * 0.45})`;
   };
 
   return (
@@ -412,7 +412,7 @@ export function Rentabilidade() {
                   valores: serieCarteiraComparada,
                 },
                 ...(verReal && metricaGrafico === "twr"
-                  ? [{ nome: "Carteira real (− IPCA)", cor: "var(--chart-series-2)", valores: meses.map((m) => m.real_acumulado) }]
+                  ? [{ nome: "Carteira real (− IPCA)", cor: "#7c3aed", valores: meses.map((m) => m.real_acumulado) }]
                   : []),
                 ...seriesReferencias,
               ]}
@@ -428,7 +428,7 @@ export function Rentabilidade() {
                 formatar={moedaCompacta}
                 series={[
                   { nome: "Mercado", cor: "var(--primaria)", valores: meses.map((m) => m.mercado) },
-                  { nome: "Investido", cor: "var(--chart-series-7)", valores: meses.map((m) => m.investido), tracejada: true },
+                  { nome: "Investido", cor: "#94a3b8", valores: meses.map((m) => m.investido), tracejada: true },
                 ]}
               />
             </div>
