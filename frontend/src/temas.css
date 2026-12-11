@@ -1,0 +1,392 @@
+:root {
+  --fundo: var(--background);
+  --painel: var(--surface);
+  --superficie-secundaria: var(--surface-secondary);
+  --bg-table-subtle: var(--table-header);
+  --borda: var(--border-color);
+  --texto: var(--text-primary);
+  --sutil: var(--text-secondary);
+  --texto-muted: var(--text-muted);
+  --primaria: var(--accent-text);
+  --primaria-hover: var(--accent-hover);
+  --primaria-suave: var(--accent-subtle);
+  --menu: var(--sidebar-background);
+  --menu-hover: var(--sidebar-hover);
+  --menu-selecionado: var(--sidebar-selected);
+  --menu-texto: var(--sidebar-text);
+  --menu-item-texto: var(--sidebar-text);
+  --menu-item-texto-hover: var(--sidebar-text);
+  --positivo: var(--positive);
+  --negativo: var(--negative);
+  --cor-grafico-patrimonio: var(--chart-secondary);
+  --text-on-accent: var(--button-text);
+  --btn-primary-bg: var(--button-background);
+  --chart-bar: var(--chart-primary);
+  --chart-gain: var(--positive);
+  --chart-loss: var(--negative);
+  --chart-series-1: var(--chart-primary);
+  --chart-series-2: var(--chart-secondary);
+  --scrollbar-polegar: var(--border-color);
+  --scrollbar-polegar-hover: var(--border-strong);
+  --topo-borda-rolagem: var(--border-color);
+  --badge-fundo: var(--text-secondary);
+  --badge-fundo-importante: var(--negative);
+  --badge-texto: var(--badge-text);
+  --versao-texto: var(--sidebar-text);
+  --bg-page: var(--background);
+  --bg-sidebar: var(--sidebar-background);
+  --bg-card: var(--surface);
+  --bg-row-hover: var(--table-hover);
+  --row-hover: var(--table-hover);
+  --bg-hover-subtle: var(--surface-secondary);
+  --bg-active: var(--accent-subtle);
+  --border: var(--border-color);
+  --border-sidebar: var(--sidebar-border);
+  --accent: var(--accent-primary);
+}
+
+.aparencia-temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.aparencia-campo {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.aparencia-campo legend {
+  font-weight: 600;
+}
+
+.aparencia-opcao {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--painel);
+  cursor: pointer;
+}
+
+.aparencia-opcao:has(input:checked) {
+  border-color: var(--primaria);
+  box-shadow: 0 0 0 1px var(--primaria);
+}
+
+.aparencia-opcao:focus-within {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+
+.aparencia-opcao:hover {
+  background: var(--superficie-secundaria);
+}
+
+.aparencia-nome {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.aparencia-paleta {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+
+.aparencia-paleta span {
+  flex: 1;
+}
+
+.aparencia-miniatura {
+  display: flex;
+  height: 90px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+.aparencia-mini-menu {
+  width: 22%;
+  padding: 10px 5px;
+  background: var(--sidebar-background);
+}
+
+.aparencia-mini-menu i {
+  display: block;
+  height: 4px;
+  margin-bottom: 8px;
+  background: var(--sidebar-text);
+}
+
+.aparencia-mini-conteudo {
+  flex: 1;
+  padding: 8px;
+}
+
+.aparencia-mini-topo {
+  height: 8px;
+  margin-bottom: 8px;
+  background: var(--surface);
+}
+
+.aparencia-mini-cards {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.aparencia-mini-cards i {
+  flex: 1;
+  height: 20px;
+  margin-right: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+}
+
+.aparencia-mini-grafico {
+  height: 17px;
+  border-bottom: 2px solid var(--accent-primary);
+  background: var(--surface);
+}
+
+.aparencia-previa {
+  margin-bottom: 1rem;
+}
+
+.aparencia-previa .aparencia-miniatura {
+  width: min(100%, 360px);
+  height: 160px;
+}
+
+.aparencia-selecionado {
+  min-height: 1rem;
+  color: var(--primaria);
+  font-size: 0.8rem;
+}
+
+/* Valores de componentes anteriores aos temas personalizaveis. */
+:root[data-theme="originalLight"] button.secundario,
+:root[data-theme="originalLight"] button.secundario:not(:disabled):hover,
+:root[data-theme="originalLight"] button.configuracoes-item,
+:root[data-theme="originalLight"] button.configuracoes-item:hover:not(:disabled),
+:root[data-theme="originalLight"] .exportar-resumo,
+:root[data-theme="originalLight"] .ajuda-indicador-texto,
+:root[data-theme="originalLight"] .portfolio-ajuda-tooltip {
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="originalLight"] .marca,
+:root[data-theme="originalLight"] .menu-item.active,
+:root[data-theme="originalLight"] .menu-controle:hover {
+  color: #fff;
+}
+
+:root[data-theme="originalLight"] .marca .versao {
+  opacity: 0.55;
+}
+
+:root[data-theme="originalLight"] .menu-item:hover,
+:root[data-theme="originalLight"] .menu-controle:hover {
+  background: #1f2937;
+}
+
+:root[data-theme="originalLight"] .menu-config {
+  border-top-color: #293548;
+}
+
+:root[data-theme="originalLight"] .menu-item.active::before {
+  background: #3b82f6;
+}
+
+:root[data-theme="originalLight"] .menu-item.active .menu-icone {
+  color: #93c5fd;
+}
+
+:root[data-theme="originalLight"] button.perigo:not(.link) {
+  background: var(--negativo);
+  color: #fff;
+}
+
+:root[data-theme="originalLight"] button.perigo:not(.link):not(:disabled):hover {
+  background: #991b1b;
+  border-color: #991b1b;
+}
+
+:root[data-theme="originalLight"] button.seletor-botao:not(:disabled):hover {
+  border-color: #bfdbfe;
+}
+
+:root[data-theme="originalLight"] :is(button, a, summary, input, select, textarea):focus-visible {
+  outline-color: #3b82f6;
+}
+
+:root[data-theme="originalLight"] :is(.menu-controle, .menu-mobile-controle):focus-visible {
+  outline-color: #93c5fd;
+}
+
+:root[data-theme="originalLight"] .valuation :is(input, select, .seletor-pesquisavel, button):focus-visible {
+  outline-color: #237cb8;
+}
+
+:root[data-theme="originalLight"] button.ajuda-info:focus-visible {
+  outline-color: #94a3b8;
+}
+
+:root[data-theme="originalLight"] .tabela th,
+:root[data-theme="originalLight"] .tabela-posicoes th,
+:root[data-theme="originalLight"] .etiqueta,
+:root[data-theme="originalLight"] .etiqueta.valuation-indisponivel-badge,
+:root[data-theme="originalLight"] .portfolio-acoes > summary:hover {
+  color: #475569;
+}
+
+:root[data-theme="originalLight"] .tabela tbody tr:hover {
+  background: var(--fundo);
+}
+
+:root[data-theme="originalLight"] .tabela th {
+  background: var(--superficie-secundaria);
+}
+
+:root[data-theme="originalLight"] .tabela th,
+:root[data-theme="originalLight"] .tabela td {
+  border-bottom-color: #edf1f5;
+}
+
+:root[data-theme="originalLight"] .tabela tbody tr.qualidade-relacionada > td {
+  background: #f0f0f0;
+}
+
+:root[data-theme="originalLight"] .tabela tbody tr.qualidade-relacionada > td:first-child {
+  box-shadow: inset 3px 0 #666;
+}
+
+:root[data-theme="originalLight"] .aviso {
+  background: #eff6ff;
+  border-color: #dbeafe;
+  color: #1e3a8a;
+}
+
+:root[data-theme="originalLight"] .aviso.atencao {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #78350f;
+}
+
+:root[data-theme="originalLight"] .erro {
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+:root[data-theme="originalLight"] .etiqueta {
+  background: #e0e7ff;
+}
+
+:root[data-theme="originalLight"] .etiqueta.status-duplicado,
+:root[data-theme="originalLight"] .etiqueta.status-ignorado {
+  background: #f1f5f9;
+}
+
+:root[data-theme="originalLight"] .etiqueta.status-ignorado,
+:root[data-theme="originalLight"] .estado-vazio > svg {
+  color: #94a3b8;
+}
+
+:root[data-theme="originalLight"] .etiqueta.status-verificar,
+:root[data-theme="originalLight"] .etiqueta.alerta-media,
+:root[data-theme="originalLight"] .etiqueta.severidade-aviso,
+:root[data-theme="originalLight"] .etiqueta.cotacao-antiga,
+:root[data-theme="originalLight"] .etiqueta.banda-abaixo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+:root[data-theme="originalLight"] .etiqueta.severidade-erro,
+:root[data-theme="originalLight"] .etiqueta.banda-acima {
+  background: #fee2e2;
+}
+
+:root[data-theme="originalLight"] .linha-grupo td {
+  background: #eef2ff;
+}
+
+:root[data-theme="originalLight"] .alerta-media,
+:root[data-theme="originalLight"] .verificacao.severidade-aviso {
+  border-left-color: #f59e0b;
+}
+
+:root[data-theme="originalLight"] .radar .radar-remover {
+  border-color: #2d2d2d;
+  color: #2d2d2d;
+}
+
+:root[data-theme="originalLight"] .radar a {
+  color: #237cb8;
+}
+
+:root[data-theme="originalLight"] button.configuracoes-item.ativo {
+  color: #1d4ed8;
+}
+
+:root[data-theme="originalLight"] .skeleton {
+  background: #e8eef5;
+}
+
+:root[data-theme="originalLight"] .valuation-grupo {
+  background: #fbfcfe;
+}
+
+:root[data-theme="originalLight"] .valuation-grupo h3 {
+  color: #334155;
+}
+
+:root[data-theme="originalDark"][data-tema="escuro"] .menu-item.active {
+  color: var(--text-primary);
+}
+
+:root[data-theme="originalDark"][data-tema="escuro"] .menu-item.active .menu-icone {
+  color: var(--accent-text);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .seletor-pesquisavel-lista {
+  box-shadow: 0 8px 24px rgb(15 23 42 / 18%);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .seletor-menu {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .ajuda-indicador-texto {
+  box-shadow: 0 4px 12px #0002;
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .modal {
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .exportar-opcoes {
+  box-shadow: 0 6px 18px rgb(15 23 42 / 12%);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .filtro-multi-opcoes {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .dica-flutuante {
+  box-shadow: 0 4px 14px rgb(15 23 42 / 15%);
+}
+
+:root:is([data-theme="originalLight"], [data-theme="originalDark"]) .valuation-ajuda-premissa::after {
+  box-shadow: 0 3px 12px rgb(0 0 0 / 18%);
+}
