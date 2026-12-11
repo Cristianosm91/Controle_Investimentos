@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { AtivosPersonalizados } from "../components/config/AtivosPersonalizados";
-import { Aparencia } from "../components/config/Aparencia";
 import { useExclusaoEmLote } from "../components/ExclusaoEmLote";
 import { BackupConfig } from "../components/config/Backup";
 import { Carteiras } from "../components/config/Carteiras";
@@ -22,7 +21,6 @@ import { useInvestidor } from "../InvestidorContext";
 import type { Investidor } from "../tipos";
 
 const SECOES = [
-  { id: "aparencia", rotulo: "Aparência" },
   { id: "investidores", rotulo: "Investidores" },
   { id: "corretoras", rotulo: "Corretoras" },
   { id: "estrategias", rotulo: "Estratégias & Books" },
@@ -41,7 +39,6 @@ const SECOES = [
 type SecaoId = (typeof SECOES)[number]["id"];
 
 const GRUPOS_SECOES: { titulo: string; secoes: readonly SecaoId[] }[] = [
-  { titulo: "Aparência", secoes: ["aparencia"] },
   { titulo: "Investimentos", secoes: ["investidores", "corretoras", "carteiras", "estrategias", "metas-metodologias", "ativos", "classes-ativos"] },
   { titulo: "Dados", secoes: ["importacoes", "qualidade"] },
   { titulo: "Fiscal", secoes: ["ir"] },
@@ -294,7 +291,6 @@ export function Configuracoes() {
     faixa.scrollLeft += caixaAtivo.left - caixaFaixa.left - (caixaFaixa.width - caixaAtivo.width) / 2;
   }, [secao]);
   const conteudo: Record<SecaoId, JSX.Element> = {
-    aparencia: <Aparencia />,
     investidores: <Investidores />,
     corretoras: <Corretoras />,
     estrategias: <EstrategiasBooks />,

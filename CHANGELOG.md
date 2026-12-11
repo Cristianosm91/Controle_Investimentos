@@ -6,16 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
-## [1.12.0] - 2026-12-11
+## [1.12.1] - 2026-12-11
 
-### Adicionado
-- Personalização em **Configurações → Aparência**, com cinco novos temas claros (Clássico Blue, Arctic, Lavender, Silver e Ivory) e cinco novos escuros (Midnight, Graphite, Deep Navy, Obsidian e Slate), além de Original claro e Original escuro, com paletas, miniaturas, prévia e salvamento explícito.
-- Preferências de tema claro, tema escuro e modo ativo persistidas no navegador, com restauração antes da renderização, preservação do modo anterior e mensagem em caso de falha de armazenamento.
-
-### Alterado
-- O botão sol/lua existente alterna apenas entre modos, aplicando os temas salvos sem recarregar a página.
-- Cores semânticas centralizadas para superfícies, navegação, controles, tabelas, alertas e gráficos; o verde fica reservado a resultados financeiros positivos, sem alterar o layout.
-- Gráficos de metas e referências e o mapa de calor acompanham o tema ativo.
+### Corrigido
+- Reverte o sistema de temas personalizáveis e restaura a interface anterior à versão 1.12.0.
 
 ## [1.11.2] - 2026-12-05
 
@@ -354,8 +348,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.0...HEAD
-[1.12.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.2...v1.12.0
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.1...HEAD
+[1.12.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.0...v1.12.1
 [1.11.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.10.4...v1.11.0

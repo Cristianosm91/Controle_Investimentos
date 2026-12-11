@@ -238,10 +238,10 @@ function CartaoMeta({ meta, aoEditar, caixaSelecao }: { meta: Meta; aoEditar: ()
         datas={meta.serie.map((p) => p.mes)}
         formatar={moedaCompacta}
         series={[
-          { nome: "Otimista (+2 p.p.)", cor: "var(--chart-series-3)", valores: meta.serie.map((p) => p.otimista), tracejada: true },
+          { nome: "Otimista (+2 p.p.)", cor: "#93c5fd", valores: meta.serie.map((p) => p.otimista), tracejada: true },
           { nome: "Base", cor: "var(--primaria)", valores: meta.serie.map((p) => p.base) },
-          { nome: "Pessimista (−2 p.p.)", cor: "var(--chart-series-7)", valores: meta.serie.map((p) => p.pessimista), tracejada: true },
-          { nome: "Alvo", cor: "var(--chart-series-4)", valores: meta.serie.map(() => meta.valor_alvo), tracejada: true },
+          { nome: "Pessimista (−2 p.p.)", cor: "#94a3b8", valores: meta.serie.map((p) => p.pessimista), tracejada: true },
+          { nome: "Alvo", cor: "#f59e0b", valores: meta.serie.map(() => meta.valor_alvo), tracejada: true },
         ]}
       />
     </div>
