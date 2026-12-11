@@ -429,7 +429,7 @@ export function ListaPaginada<T>({
           >
             {carregandoTodos ? "Carregando…" : `Excluir todos os ${total} filtrados`}
           </button>
-          {resultadoExclusao && <span className={resultadoExclusao.includes("falha(s)") ? "negativo" : "positivo"}>{resultadoExclusao}</span>}
+          {resultadoExclusao && <span className={resultadoExclusao.includes("falha(s)") ? "negativo" : "sutil"}>{resultadoExclusao}</span>}
         </div>
       )}
       {erroExclusao && <div className="erro">{erroExclusao}</div>}
