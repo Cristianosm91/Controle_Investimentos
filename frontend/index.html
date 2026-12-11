@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      document.documentElement.dataset.tema =
-        localStorage.getItem("investhub:tema") === "escuro" ? "escuro" : "claro";
+    <style>html:not([data-aparencia-pronta]) { visibility: hidden; }</style>
+    <script type="module">
+      import { iniciarAparencia } from "/src/temas.ts";
+      iniciarAparencia();
     </script>
     <title>InvestHub+</title>
   </head>
