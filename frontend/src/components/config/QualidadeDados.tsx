@@ -94,7 +94,7 @@ export function QualidadeDados() {
             ))}
           </div>
           <div className="titulo-linha" aria-live="polite">
-            <span className={`etiqueta ${v.status === "aberto" ? "negativo" : "positivo"}`}>
+            <span className={`etiqueta ${v.status === "aberto" ? "negativo" : "sutil"}`}>
               {v.status === "aberto"
                 ? "Pendente"
                 : v.status === "tratado"
