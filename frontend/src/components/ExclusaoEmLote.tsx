@@ -110,7 +110,7 @@ export function useExclusaoEmLote<T, K extends number | string>({
           </button>
         </>
       )}
-      {resultado && <span className={resultado.includes("falha(s)") ? "negativo" : "positivo"}>{resultado}</span>}
+      {resultado && <span className={resultado.includes("falha(s)") ? "negativo" : "sutil"}>{resultado}</span>}
     </div>
   );
 
