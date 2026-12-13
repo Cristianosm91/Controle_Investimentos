@@ -31,8 +31,12 @@ def criar_engine(url: str | None = None) -> Engine:
     eng = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
 
     @event.listens_for(eng, "connect")
-    def _ativar_fk(conexao, _registro) -> None:
+    def _configurar_sqlite(conexao, _registro) -> None:
         conexao.execute("PRAGMA foreign_keys=ON")
+        conexao.execute("PRAGMA journal_mode=WAL")
+        conexao.execute("PRAGMA synchronous=NORMAL")
+        conexao.execute("PRAGMA temp_store=MEMORY")
+        conexao.execute("PRAGMA cache_size=-64000")
 
     return eng
 

@@ -8,6 +8,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -143,6 +144,7 @@ app.add_middleware(OrigemLocalMiddleware, hosts_permitidos=settings.hosts_permit
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.hosts_permitidos)
 app.add_middleware(CabecalhosSegurancaMiddleware)
 app.add_middleware(RequestIdMiddleware)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 @app.exception_handler(Exception)
