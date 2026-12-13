@@ -9,9 +9,16 @@ export class ErroApi extends Error {
   }
 }
 
-async function requisitar<T>(metodo: string, caminho: string, corpo?: unknown, arquivo?: File): Promise<T> {
+async function requisitar<T>(
+  metodo: string,
+  caminho: string,
+  corpo?: unknown,
+  arquivo?: File,
+  signal?: AbortSignal,
+): Promise<T> {
   const resposta = await fetch(`/api${caminho}`, {
     method: metodo,
+    signal,
     headers: arquivo
       ? { "Content-Type": "application/octet-stream", "X-Nome-Arquivo": encodeURIComponent(arquivo.name) }
       : corpo === undefined
@@ -40,12 +47,16 @@ async function requisitar<T>(metodo: string, caminho: string, corpo?: unknown, a
 }
 
 export const api = {
-  get: <T>(caminho: string) => requisitar<T>("GET", caminho),
-  post: <T>(caminho: string, corpo?: unknown) => requisitar<T>("POST", caminho, corpo ?? {}),
-  put: <T>(caminho: string, corpo: unknown) => requisitar<T>("PUT", caminho, corpo),
-  patch: <T>(caminho: string, corpo: unknown) => requisitar<T>("PATCH", caminho, corpo),
-  del: (caminho: string) => requisitar<void>("DELETE", caminho),
-  enviar: <T>(caminho: string, arquivo: File) => requisitar<T>("POST", caminho, undefined, arquivo),
+  get: <T>(caminho: string, signal?: AbortSignal) => requisitar<T>("GET", caminho, undefined, undefined, signal),
+  post: <T>(caminho: string, corpo?: unknown, signal?: AbortSignal) =>
+    requisitar<T>("POST", caminho, corpo ?? {}, undefined, signal),
+  put: <T>(caminho: string, corpo: unknown, signal?: AbortSignal) =>
+    requisitar<T>("PUT", caminho, corpo, undefined, signal),
+  patch: <T>(caminho: string, corpo: unknown, signal?: AbortSignal) =>
+    requisitar<T>("PATCH", caminho, corpo, undefined, signal),
+  del: (caminho: string, signal?: AbortSignal) => requisitar<void>("DELETE", caminho, undefined, undefined, signal),
+  enviar: <T>(caminho: string, arquivo: File, signal?: AbortSignal) =>
+    requisitar<T>("POST", caminho, undefined, arquivo, signal),
 };
 
 export function query(params: Record<string, string | number | boolean | null | undefined>): string {
