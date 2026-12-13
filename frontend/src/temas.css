@@ -95,6 +95,13 @@
   font-weight: 600;
 }
 
+.aparencia-descricao {
+  min-height: 2.4em;
+  color: var(--sutil);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
 .aparencia-paleta {
   display: flex;
   height: 12px;

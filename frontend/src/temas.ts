@@ -3,6 +3,7 @@ import { useSyncExternalStore, type CSSProperties } from "react";
 export type Modo = "light" | "dark";
 export interface Paleta {
   nome: string;
+  descricao?: string;
   background: string;
   surface: string;
   sidebar: string;
@@ -13,6 +14,15 @@ export interface Paleta {
 
 export const themes = {
   light: {
+    clareza: {
+      nome: "Clareza",
+      descricao: "Template claro para leitura prolongada e análise diária.",
+      background: "#F7F8FC",
+      surface: "#FFFFFF",
+      sidebar: "#18213A",
+      text: "#202A44",
+      accent: "#3F5BD8",
+    },
     classicBlue: { nome: "Clássico Blue", background: "#F5F7FB", surface: "#FFFFFF", sidebar: "#10182E", text: "#18243A", accent: "#4263EB" },
     arctic: { nome: "Arctic", background: "#EEF5FB", surface: "#FFFFFF", sidebar: "#173650", text: "#1C364E", accent: "#1686BF" },
     lavender: { nome: "Lavender", background: "#F7F5FC", surface: "#FFFFFF", sidebar: "#29223F", text: "#302846", accent: "#8061CA" },
@@ -70,6 +80,15 @@ export const themes = {
     },
   },
   dark: {
+    noiteMercado: {
+      nome: "Noite de mercado",
+      descricao: "Template escuro com contraste suave para acompanhar a carteira à noite.",
+      background: "#111525",
+      surface: "#1A2035",
+      sidebar: "#0B0E1A",
+      text: "#EDF0FF",
+      accent: "#8EA3FF",
+    },
     midnight: { nome: "Midnight", background: "#0B1222", surface: "#162035", sidebar: "#080E1C", text: "#EDF2FF", accent: "#6B8DFF" },
     graphite: { nome: "Graphite", background: "#191B20", surface: "#262930", sidebar: "#101217", text: "#F0F2F7", accent: "#B09AF4" },
     deepNavy: { nome: "Deep Navy", background: "#0B1829", surface: "#14263C", sidebar: "#07111E", text: "#E5F1FF", accent: "#52A7E6" },
