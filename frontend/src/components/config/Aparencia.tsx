@@ -53,6 +53,7 @@ export function Aparencia() {
                     {paleta.nome}
                   </span>
                   <Miniatura modo={modo} paleta={paleta} />
+                  {paleta.descricao && <span className="aparencia-descricao">{paleta.descricao}</span>}
                   <span className="aparencia-paleta" aria-hidden="true">
                     {[paleta.background, paleta.surface, paleta.sidebar, paleta.text, paleta.accent].map((cor, i) => <span key={i} style={{ background: cor }} />)}
                   </span>

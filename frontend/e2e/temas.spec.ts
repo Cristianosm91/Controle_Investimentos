@@ -3,6 +3,7 @@ import { expect, semear, test } from "./apoio";
 
 const CHAVE = "investhub:aparencia";
 const TEMAS = [
+  { modo: "light", id: "clareza", nome: "Clareza", fundo: "#F7F8FC", painel: "#FFFFFF", menu: "#18213A", texto: "#202A44", accent: "#3F5BD8" },
   { modo: "light", id: "classicBlue", nome: "Clássico Blue", fundo: "#F5F7FB", painel: "#FFFFFF", menu: "#10182E", texto: "#18243A", accent: "#4263EB" },
   { modo: "light", id: "arctic", nome: "Arctic", fundo: "#EEF5FB", painel: "#FFFFFF", menu: "#173650", texto: "#1C364E", accent: "#1686BF" },
   { modo: "light", id: "lavender", nome: "Lavender", fundo: "#F7F5FC", painel: "#FFFFFF", menu: "#29223F", texto: "#302846", accent: "#8061CA" },
@@ -14,6 +15,7 @@ const TEMAS = [
   { modo: "dark", id: "obsidian", nome: "Obsidian", fundo: "#101116", painel: "#1C1F28", menu: "#090A10", texto: "#F2F0F7", accent: "#B18DF2" },
   { modo: "dark", id: "slate", nome: "Slate", fundo: "#202631", painel: "#2B3441", menu: "#141B25", texto: "#EDF2F8", accent: "#8AB4E8" },
   { modo: "light", id: "originalLight", nome: "Original claro", fundo: "#F8FAFC", painel: "#FFFFFF", menu: "#0F172A", texto: "#1E293B", accent: "#2563EB" },
+  { modo: "dark", id: "noiteMercado", nome: "Noite de mercado", fundo: "#111525", painel: "#1A2035", menu: "#0B0E1A", texto: "#EDF0FF", accent: "#8EA3FF" },
   { modo: "dark", id: "originalDark", nome: "Original escuro", fundo: "#0D1220", painel: "#151B2B", menu: "#0A0E19", texto: "#E6E9F2", accent: "#5B8DEF" },
 ] as const;
 
@@ -29,7 +31,7 @@ test.describe("Aparência", () => {
   for (const tema of TEMAS) {
     test(`${tema.nome}: paleta exata${tema.id.startsWith("original") ? " historica" : " e contraste mínimo de 4.5:1"}`, async ({ page }) => {
       await page.goto("/configuracoes?secao=aparencia");
-      await expect(page.getByRole("radio")).toHaveCount(12);
+      await expect(page.getByRole("radio")).toHaveCount(14);
       await page.getByRole("radio", { name: tema.nome, exact: true }).check();
       await expect(page.locator("html")).toHaveAttribute("data-theme", tema.id);
       await expect(page.locator("html")).toHaveCSS("background-color", rgb(tema.fundo));
@@ -135,7 +137,7 @@ test.describe("Aparência", () => {
     await page.getByRole("radio", { name: "Arctic", exact: true }).check();
     await expect(raiz).toHaveAttribute("data-theme", "arctic");
     expect(await token("--chart-series-6")).toBe("#BD581E");
-    await expect(page.getByRole("radio")).toHaveCount(12);
+    await expect(page.getByRole("radio")).toHaveCount(14);
   });
 
   for (const par of [
