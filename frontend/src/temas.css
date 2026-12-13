@@ -160,15 +160,6 @@
   background: var(--surface);
 }
 
-.aparencia-previa {
-  margin-bottom: 1rem;
-}
-
-.aparencia-previa .aparencia-miniatura {
-  width: min(100%, 360px);
-  height: 160px;
-}
-
 .aparencia-selecionado {
   min-height: 1rem;
   color: var(--primaria);

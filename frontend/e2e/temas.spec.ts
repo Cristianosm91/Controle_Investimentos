@@ -31,8 +31,6 @@ test.describe("Aparência", () => {
       await page.goto("/configuracoes?secao=aparencia");
       await expect(page.getByRole("radio")).toHaveCount(12);
       await page.getByRole("radio", { name: tema.nome, exact: true }).check();
-      await page.getByRole("button", { name: "Salvar preferências" }).click();
-      if (tema.modo === "dark") await page.getByRole("button", { name: "Ativar tema escuro" }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", tema.id);
       await expect(page.locator("html")).toHaveCSS("background-color", rgb(tema.fundo));
       await expect(page.locator(".configuracoes-nav")).toHaveCSS("background-color", rgb(tema.painel));
@@ -81,17 +79,15 @@ test.describe("Aparência", () => {
 
   test("originais preservam cores anteriores e nao contaminam os temas novos", async ({ page }) => {
     await page.goto("/configuracoes?secao=aparencia");
-    const salvar = page.getByRole("button", { name: "Salvar preferências" });
     await page.getByRole("radio", { name: "Original claro", exact: true }).check();
-    await page.getByRole("radio", { name: "Original escuro", exact: true }).check();
-    await salvar.click();
     await page.mouse.move(0, 0);
     const raiz = page.locator("html");
+    const token = (nome: string) => raiz.evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), nome);
     await expect(raiz).toHaveAttribute("data-theme", "originalLight");
     await expect(page.locator(".marca")).toHaveCSS("color", rgb("#FFFFFF"));
     await expect(page.locator(".menu-item.active")).toHaveCSS("color", rgb("#FFFFFF"));
-    await expect(salvar).toHaveCSS("background-color", rgb("#2563EB"));
-    await expect(page.locator("form > p.sutil")).toHaveCSS("color", rgb("#64748B"));
+    expect(await token("--button-background")).toBe("#2563EB");
+    await expect(page.getByText("Escolha um tema para aplicá-lo")).toHaveCSS("color", rgb("#64748B"));
     await page.evaluate(() => {
       const amostra = document.createElement("section");
       amostra.id = "regressao-cores-originais";
@@ -105,17 +101,16 @@ test.describe("Aparência", () => {
     await expect(amostra.locator(".perigo")).toHaveCSS("background-color", rgb("#B91C1C"));
     await expect(amostra.locator(".tabela th")).toHaveCSS("background-color", rgb("#F1F5F9"));
     await expect(amostra.locator(".tabela td")).toHaveCSS("border-bottom-color", rgb("#EDF1F5"));
-    const token = (nome: string) => raiz.evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), nome);
     expect(await token("--chart-gain")).toBe("#7DD3FC");
     expect(await token("--chart-series-6")).toBe("#EA580C");
     expect(await token("--benchmark-ibov")).toBe("#F59E0B");
     expect(await token("--chart-invested")).toBe("#94A3B8");
     expect(await token("--text-muted")).toBe("#94A3B8");
-    await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+    await page.getByRole("radio", { name: "Original escuro", exact: true }).check();
     await expect(raiz).toHaveAttribute("data-theme", "originalDark");
     await expect(page.locator(".menu-item.active")).toHaveCSS("color", rgb("#E6E9F2"));
-    await expect(salvar).toHaveCSS("background-color", rgb("#3B6FD8"));
-    await expect(salvar).toHaveCSS("color", rgb("#FFFFFF"));
+    expect(await token("--button-background")).toBe("#3B6FD8");
+    expect(await token("--button-text")).toBe("#FFFFFF");
     await expect(amostra.locator(".tabela th")).toHaveCSS("background-color", rgb("#151B2B"));
     await expect(amostra.locator(".tabela td")).toHaveCSS("border-bottom-color", rgb("#232C42"));
     expect(await token("--positive")).toBe("#4CC38A");
@@ -128,19 +123,16 @@ test.describe("Aparência", () => {
     expect(await token("--benchmark-ifix")).toBe("#8B5CF6");
     await page.reload();
     await expect(raiz).toHaveAttribute("data-theme", "originalDark");
-    await expect(salvar).toHaveCSS("background-color", rgb("#3B6FD8"));
+    expect(await token("--button-background")).toBe("#3B6FD8");
     await page.getByRole("radio", { name: "Midnight", exact: true }).check();
-    await salvar.click();
     await page.mouse.move(0, 0);
     await expect(raiz).toHaveAttribute("data-theme", "midnight");
-    await expect(salvar).toHaveCSS("background-color", rgb("#6B8DFF"));
+    expect(await token("--button-background")).toBe("#6B8DFF");
     expect(await token("--positive")).toBe("#72D6A1");
     expect(await token("--chart-series-1")).toBe("#6B8DFF");
     expect(await token("--chart-gain")).toBe("#72D6A1");
     expect(await token("--benchmark-ibov")).toBe("#E7B767");
-    await page.getByRole("button", { name: "Ativar tema claro" }).click();
     await page.getByRole("radio", { name: "Arctic", exact: true }).check();
-    await salvar.click();
     await expect(raiz).toHaveAttribute("data-theme", "arctic");
     expect(await token("--chart-series-6")).toBe("#BD581E");
     await expect(page.getByRole("radio")).toHaveCount(12);
@@ -150,23 +142,19 @@ test.describe("Aparência", () => {
     { claro: "Lavender", claroId: "lavender", escuro: "Graphite", escuroId: "graphite" },
     { claro: "Arctic", claroId: "arctic", escuro: "Deep Navy", escuroId: "deepNavy" },
   ]) {
-    test(`${par.claro} ↔ ${par.escuro}: prévia, salvamento, navegação e reload @smoke`, async ({ page }) => {
+    test(`${par.claro} ↔ ${par.escuro}: aplicação imediata, navegação e reload @smoke`, async ({ page }) => {
       await page.goto("/configuracoes?secao=aparencia");
       await expect(page.getByRole("radio", { name: "Clássico Blue", exact: true })).toBeChecked();
       await expect(page.getByRole("radio", { name: "Midnight", exact: true })).toBeChecked();
       await page.getByRole("radio", { name: par.claro, exact: true }).check();
-      await expect(page.getByRole("heading", { name: `Pré-visualização: ${par.claro}` })).toBeVisible();
-      await page.getByRole("radio", { name: par.escuro, exact: true }).check();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "classicBlue");
-      expect(await page.evaluate((chave) => localStorage.getItem(chave), CHAVE)).toBeNull();
-      await page.getByRole("button", { name: "Salvar preferências" }).click();
-      await expect(page.getByRole("status")).toContainText("Preferências de aparência salvas.");
       await expect(page.locator("html")).toHaveAttribute("data-theme", par.claroId);
+      await expect(page.getByRole("status")).toContainText(`Tema ${par.claro} aplicado.`);
+      await page.getByRole("radio", { name: par.escuro, exact: true }).check();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", par.escuroId);
+      await expect(page.getByRole("status")).toContainText(`Tema ${par.escuro} aplicado.`);
       const topo = page.getByRole("banner");
       await expect(topo.locator(".tema-controle")).toHaveCount(1);
       await expect(topo.getByRole("radio")).toHaveCount(0);
-      await topo.getByRole("button", { name: "Ativar tema escuro" }).click();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", par.escuroId);
       await page.getByRole("link", { name: "Portfólio", exact: true }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", par.escuroId);
       await page.reload();
@@ -210,7 +198,7 @@ test.describe("Aparência", () => {
     await page.goto("/configuracoes?secao=aparencia");
     await expect(page.getByRole("alert")).toContainText("Não foi possível restaurar");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "classicBlue");
-    await page.getByRole("button", { name: "Salvar preferências" }).click();
+    await page.getByRole("radio", { name: "Arctic", exact: true }).check();
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 
@@ -223,8 +211,8 @@ test.describe("Aparência", () => {
         return original.call(this, chave, valor);
       };
     });
-    await page.getByRole("radio", { name: "Lavender", exact: true }).check();
-    await page.getByRole("button", { name: "Salvar preferências" }).click();
+    await page.getByRole("radio", { name: "Lavender", exact: true }).click();
+    await expect(page.getByRole("radio", { name: "Clássico Blue", exact: true })).toBeChecked();
     await expect(page.getByRole("alert")).toContainText("Não foi possível salvar");
     await expect(page.getByRole("status")).toBeEmpty();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "classicBlue");
@@ -257,7 +245,7 @@ test.describe("Aparência", () => {
     await primeira.focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("radio", { name: "Arctic", exact: true })).toBeChecked();
-    await expect(page.getByRole("heading", { name: "Pré-visualização: Arctic" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "arctic");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
@@ -266,9 +254,7 @@ test.describe("Aparência", () => {
     const outra = await context.newPage();
     try {
       await outra.goto("/portfolio");
-      await page.getByRole("button", { name: "Ativar tema escuro" }).click();
       await page.getByRole("radio", { name: "Obsidian", exact: true }).check();
-      await page.getByRole("button", { name: "Salvar preferências" }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "obsidian");
       await expect(outra.locator("html")).toHaveAttribute("data-theme", "obsidian");
       await page.getByRole("button", { name: "Ativar tema claro" }).click();
@@ -295,8 +281,6 @@ test.describe("Aparência", () => {
   test("todas as telas herdam o modo escuro salvo", async ({ page }) => {
     await page.goto("/configuracoes?secao=aparencia");
     await page.getByRole("radio", { name: "Slate", exact: true }).check();
-    await page.getByRole("button", { name: "Salvar preferências" }).click();
-    await page.getByRole("button", { name: "Ativar tema escuro" }).click();
     for (const caminho of ["/", "/portfolio", "/dashboard", "/conciliacao", "/proventos", "/aluguel",
       "/renda-fixa", "/operacoes", "/caixa", "/relatorios", "/alocacao", "/metas", "/radar",
       "/cripto", "/status", "/ir", "/novo-valuation", "/meus-valuations", "/configuracoes"]) {
