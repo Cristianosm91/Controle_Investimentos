@@ -1,4 +1,4 @@
----
+﻿---
 name: salvar-senha
 description: 'Use ao implementar "Lembrar senha" / persistência de credencial em apps Windows — salvar, ler e apagar a senha do usuário de forma protegida com a DPAPI do Windows (CryptProtectData/CryptUnprotectData via ctypes), sem bibliotecas externas. Cobre apenas a persistência da senha, não a autenticação. Palavras-gatilho: lembrar senha, salvar senha, persistir credencial, credencial.bin, DPAPI, CryptProtectData, CryptUnprotectData, crypt32, guardar senha.'
 ---
@@ -6,7 +6,7 @@ description: 'Use ao implementar "Lembrar senha" / persistência de credencial e
 # Salvar senha ("Lembrar senha")
 
 Padrão reutilizável para **persistir a credencial do usuário** de forma protegida,
-sem dependências externas. As regras completas ficam em `guia-skills/docs/seguranca/`.
+sem dependências externas. As regras completas ficam em `references/`.
 
 > **Escopo:** trata **apenas de salvar/ler/apagar a senha**. A validação da
 > credencial (autenticar contra o servidor) é responsabilidade de cada app e
@@ -18,7 +18,7 @@ sem dependências externas. As regras completas ficam em `guia-skills/docs/segur
 - Decidir **onde/como** guardar a senha sem vazá-la nem versioná-la.
 
 ## Fonte de verdade (leia antes de aplicar)
-- Salvar senha (DPAPI): [docs/seguranca/salvar-senha.md](../../../guia-skills/docs/seguranca/salvar-senha.md)
+- Salvar senha (DPAPI): [docs/seguranca/salvar-senha.md](../../../references/salvar-senha.md)
 
 ## Regras que NÃO podem ser esquecidas
 1. **DPAPI via `ctypes`**, sem libs externas (`CryptProtectData` / `CryptUnprotectData`).
@@ -35,7 +35,7 @@ sem dependências externas. As regras completas ficam em `guia-skills/docs/segur
 > outros usuários/máquinas, não contra o próprio usuário.
 
 ## Procedimento
-1. Abra [docs/seguranca/salvar-senha.md](../../../guia-skills/docs/seguranca/salvar-senha.md).
+1. Abra [docs/seguranca/salvar-senha.md](../../../references/salvar-senha.md).
 2. Copie o bloco DPAPI (`_dpapi`, `_salvar/_carregar/_apagar_credenciais`) e ajuste
    o nome/caminho do arquivo de credencial.
 3. Ligue o salvar/apagar ao fluxo de login (após validar) e à opção "Lembrar senha".
