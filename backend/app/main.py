@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import IntegrityError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -145,6 +146,16 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.hosts_permitido
 app.add_middleware(CabecalhosSegurancaMiddleware)
 app.add_middleware(RequestIdMiddleware)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+@app.exception_handler(ValueError)
+async def erro_validacao_dominio(_request: Request, erro: ValueError) -> JSONResponse:
+    return JSONResponse({"detail": str(erro)}, status_code=400)
+
+
+@app.exception_handler(IntegrityError)
+async def erro_integridade(_request: Request, _erro: IntegrityError) -> JSONResponse:
+    return JSONResponse({"detail": "Registro duplicado ou violação de integridade."}, status_code=409)
 
 
 @app.exception_handler(Exception)

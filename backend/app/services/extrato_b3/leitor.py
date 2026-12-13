@@ -1,3 +1,4 @@
+# ruff: noqa: F403, F405, E402
 """Importação de relatórios da B3 e de planilhas personalizadas (.xlsx ou TSV colado).
 
 Fluxo: `analisar` monta a prévia (nada é gravado); `importar` reanalisa o mesmo arquivo e grava as linhas novas
@@ -7,26 +8,18 @@ execuções do mesmo dia — e por um hash por linha, que torna a reimportação
 """
 
 import csv
-import hashlib
 import io
 import re
-import unicodedata
 import zipfile
-from collections import defaultdict
-from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from itertools import islice
 
 from openpyxl import load_workbook
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
-from ..dominio import MOEDAS, TIPOS_TESOURO
-from ..models import Ativo, Corretora, Investidor, LoteImportacao, Operacao, Provento
-from ..seguranca import LINHAS_MAXIMAS, tamanho_descompactado_excedido
-from . import corretoras as cadastro_corretoras
-from . import lotes, tesouro
+from ...dominio import MOEDAS, TIPOS_TESOURO
+from ...seguranca import LINHAS_MAXIMAS, tamanho_descompactado_excedido
+from .. import tesouro
 
 ORIGEM_B3 = "b3"
 ORIGEM_PLANILHA_OPERACOES = "planilha_operacoes"
@@ -35,151 +28,17 @@ TAMANHO_MAXIMO = 10 * 1024 * 1024
 _TOLERANCIA_VALOR = Decimal("0.05")
 
 
-class ExtratoInvalido(Exception):
-    pass
-
-
-def _encontrar_corretora(indice, nome):
-    try:
-        return cadastro_corretoras.encontrar(indice, nome)
-    except cadastro_corretoras.CorretoraAmbigua as erro:
-        raise ExtratoInvalido(str(erro)) from erro
-
-
-def _normalizar(texto) -> str:
-    sem_acento = unicodedata.normalize("NFKD", str(texto or "")).encode("ascii", "ignore").decode()
-    return re.sub(r"\s+", " ", sem_acento).strip().lower()
-
-
-# Movimentação → provento (somente créditos).
-_PROVENTOS = {
-    "dividendo": "DIVIDENDO",
-    "juros sobre capital proprio": "JSCP",
-    "rendimento": "RENDIMENTO",
-    # Provento repassado pelo tomador das ações emprestadas (BTC); a planilha usava "Reembolso de JSCP".
-    "reembolso": "REEMBOLSO_JSCP",
-}
-# Movimentação → operação (somente créditos).
-_OPERACOES_MOVIMENTACAO = {
-    "amortizacao": "AMORTIZACAO",
-    "desdobro": "DESDOBRAMENTO",
-    "r.cap": "R_CAP",
-    "restituicao de capital": "R_CAP",
-}
-_MOTIVOS_IGNORADOS = {
-    "transferencia - liquidacao": "Liquidação de compra/venda: use o relatório de Negociação",
-    "emprestimo": "Aluguel de ações (BTC): lance em Proventos → Aluguel",
-    "grupamento": "Grupamento: lance manualmente (Desdobramento/Grupamento com quantidade negativa)",
-    "bonificacao em ativos": "Bonificação: lance manualmente com o custo informado pela empresa",
-    "fracao em ativos": "Fração de ativos: lance manualmente",
-    "leilao de fracao": "Leilão de fração: lance manualmente como venda",
-    "incorporacao": "Incorporação: lance manualmente (Transferência/Troca de ticker)",
-    "atualizacao": "Atualização de posição: sem efeito financeiro",
-    "transferencia": "Transferência de custódia: sem efeito financeiro",
-    "cessao de direitos": "Direito de subscrição: lance manualmente",
-    "cessao de direitos - solicitada": "Direito de subscrição: lance manualmente",
-    "direito de subscricao": "Direito de subscrição: lance manualmente",
-    "direitos de subscricao - exercido": "Subscrição: lance a compra manualmente",
-    "direitos de subscricao - nao exercido": "Direito de subscrição não exercido: sem efeito",
-    "recibo de subscricao": "Subscrição: lance a compra manualmente",
-}
-_MERCADOS_ACEITOS = {"mercado a vista", "mercado fracionario", "opcao de compra", "opcao de venda"}
-
-_COLUNAS_NEGOCIACAO = {
-    "data do negocio": "data", "tipo de movimentacao": "tipo", "mercado": "mercado", "instituicao": "instituicao",
-    "codigo de negociacao": "codigo", "quantidade": "quantidade", "preco": "preco", "valor": "valor",
-}
-_COLUNAS_MOVIMENTACAO = {
-    "entrada/saida": "sentido", "data": "data", "movimentacao": "movimentacao", "produto": "produto",
-    "instituicao": "instituicao", "quantidade": "quantidade", "preco unitario": "preco", "valor da operacao": "valor",
-}
-# Relatório "Proventos recebidos": só créditos; o valor já é líquido.
-_COLUNAS_PROVENTOS = {
-    "produto": "produto", "pagamento": "data", "tipo de evento": "movimentacao", "instituicao": "instituicao",
-    "quantidade": "quantidade", "preco unitario": "preco", "valor liquido": "valor",
-}
-_COLUNAS_PLANILHA_OPERACOES = {
-    "ativo": "ticker", "classe": "classe", "date": "data", "evento": "evento", "qtd": "quantidade",
-    "preco": "preco", "taxas": "taxas", "corretora": "instituicao", "irrf": "irrf", "moeda": "moeda",
-}
-_COLUNAS_OPCIONAIS = {"classe"}
-_COLUNAS_PLANILHA_PROVENTOS = {
-    "ativo": "ticker", "date": "data", "evento": "evento", "valor": "valor", "irrf": "irrf",
-    "taxas": "taxas", "moeda": "moeda", "corretora": "instituicao", "date_com": "data_com",
-    "observacao": "observacao",
-}
-_RELATORIOS = (
-    ("NEGOCIACAO", _COLUNAS_NEGOCIACAO), ("MOVIMENTACAO", _COLUNAS_MOVIMENTACAO), ("PROVENTOS", _COLUNAS_PROVENTOS),
-    ("PLANILHA_OPERACOES", _COLUNAS_PLANILHA_OPERACOES), ("PLANILHA_PROVENTOS", _COLUNAS_PLANILHA_PROVENTOS),
+from .modelos import *  # noqa: F403, F405
+from .modelos import (
+    _COLUNAS_OPCIONAIS,
+    _EVENTOS_PLANILHA_PROVENTOS,
+    _MERCADOS_ACEITOS,
+    _MOTIVOS_IGNORADOS,
+    _OPERACOES_MOVIMENTACAO,
+    _PROVENTOS,
+    _RELATORIOS,
+    _normalizar,
 )
-_EVENTOS_PLANILHA_PROVENTOS = {
-    "dividendo": "DIVIDENDO",
-    "jscp": "JSCP",
-    "rendimento": "RENDIMENTO",
-    "bonificacao": "BONIFICACAO",
-    "btc": "ALUGUEL",
-    "v.sob(bn)": "VENDA_BONIFICACAO",
-    "reembolso": "REEMBOLSO",
-    "cred.nao pago( jscp)": "CREDITO_NAO_PAGO_JSCP",
-    "v.fracao": "VENDA_FRACAO",
-}
-
-
-@dataclass
-class Linha:
-    numero: int
-    relatorio: str  # NEGOCIACAO | MOVIMENTACAO | PROVENTOS | PLANILHA_OPERACOES
-    descricao: str
-    data: date | None
-    ticker: str | None
-    tipo: str  # OPERACAO | PROVENTO | IGNORADA
-    evento: str | None = None
-    quantidade: Decimal = Decimal(0)
-    preco: Decimal = Decimal(0)
-    valor: Decimal = Decimal(0)
-    taxas: Decimal = Decimal(0)
-    irrf: Decimal = Decimal(0)
-    moeda: str = "BRL"
-    origem: str = ORIGEM_B3
-    instituicao: str | None = None
-    nome_produto: str | None = None
-    classe: str | None = None
-    daytrade: bool = False
-    status: str = "novo"  # novo | duplicado | verificar | ignorado
-    motivo: str | None = None
-    hash: str | None = None
-    evento_original: str | None = None
-    campos: dict[str, str] = field(default_factory=dict)
-    data_com: date | None = None
-    observacao: str | None = None
-    tesouro: tuple[str, date] | None = None  # (tipo, vencimento) de título do Tesouro Direto
-
-
-@dataclass
-class Previa:
-    relatorio: str
-    linhas: list[Linha]
-    ativos_novos: dict[str, str] = field(default_factory=dict)
-    corretoras_novas: list[str] = field(default_factory=list)
-    comparacoes: list["Comparacao"] = field(default_factory=list)
-
-
-@dataclass
-class Comparacao:
-    ticker: str
-    data: date
-    evento: str
-    tipo: str
-    status: str
-    moeda: str | None
-    quantidade_extrato: Decimal | None
-    quantidade_existente: Decimal | None
-    diferenca_quantidade: Decimal | None
-    valor_extrato: Decimal | None
-    valor_existente: Decimal | None
-    diferenca_valor: Decimal | None
-    observacao: str
-
 
 # ---------- Leitura do arquivo ----------
 
@@ -379,7 +238,7 @@ def _linha_negociacao(numero, dia, valor, qtd, preco, total, instituicao) -> Lin
 
 def _linha_planilha_operacoes(numero, dia, valor, qtd, preco, instituicao) -> Linha:
     """Lê o layout simples: ativo, date, evento, qtd, preco, taxas, corretora, irrf, moeda."""
-    from ..dominio import EVENTOS_PLANILHA_NAO_SUPORTADOS, EVENTOS_PLANILHA_OPERACOES
+    from ...dominio import EVENTOS_PLANILHA_NAO_SUPORTADOS, EVENTOS_PLANILHA_OPERACOES
 
     ticker = str(valor["ticker"] or "").strip().upper()
     classe = str(valor.get("classe") or "").strip().upper()
@@ -642,308 +501,3 @@ def _linha_tesouro(linha: Linha, movimentacao: str, credito: bool, produto: str,
     return linha
 
 
-# ---------- Análise contra o banco ----------
-
-def _nome_corretora(instituicao: str) -> str:
-    palavras = [p for p in re.split(r"[\s\-/.]+", _normalizar(instituicao).upper()) if p]
-    while palavras and palavras[0] in ("BANCO", "BCO"):
-        palavras.pop(0)
-    return (palavras[0] if palavras else instituicao.strip().upper())[:60]
-
-
-def _hash(investidor_id: int, linha: Linha, ocorrencia: int) -> str:
-    base = "|".join(
-        str(x) for x in (
-            linha.origem, investidor_id, linha.relatorio, linha.data, linha.ticker, linha.evento,
-            linha.quantidade.normalize(), linha.preco.normalize(), linha.valor.normalize(), linha.taxas.normalize(),
-            linha.irrf.normalize(), linha.moeda, linha.instituicao, linha.data_com, linha.observacao, ocorrencia,
-        )
-    )
-    return hashlib.sha256(base.encode()).hexdigest()
-
-
-def _marcar_daytrade(linhas: list[Linha]) -> None:
-    """Compra e venda do mesmo ativo no dia: quantidades iguais = day trade; diferentes = conferir manualmente."""
-    grupos: dict[tuple, list[Linha]] = defaultdict(list)
-    for linha in linhas:
-        if linha.tipo == "OPERACAO" and linha.evento in ("C", "V"):
-            grupos[(linha.data, linha.ticker)].append(linha)
-    for grupo in grupos.values():
-        compras = sum(lin.quantidade for lin in grupo if lin.evento == "C")
-        vendas = -sum(lin.quantidade for lin in grupo if lin.evento == "V")
-        if not compras or not vendas:
-            continue
-        for lin in grupo:
-            if compras == vendas:
-                lin.daytrade = True
-            elif lin.status == "novo":
-                lin.status = "verificar"
-                lin.motivo = "Compra e venda no mesmo dia com quantidades diferentes: confira a parte em day trade"
-
-
-def analisar(
-    sessao: Session, investidor_id: int, conteudo: bytes, correcoes: dict[int, dict[str, str]] | None = None,
-) -> Previa:
-    relatorio, linhas = ler(conteudo, correcoes)
-    validas = [lin for lin in linhas if lin.tipo != "IGNORADA"]
-
-    ocorrencias: dict[tuple, int] = defaultdict(int)
-    for linha in validas:
-        chave = (linha.relatorio, linha.data, linha.ticker, linha.evento, linha.quantidade, linha.preco, linha.valor)
-        ocorrencias[chave] += 1
-        linha.hash = _hash(investidor_id, linha, ocorrencias[chave])
-
-    origens = (ORIGEM_B3, ORIGEM_PLANILHA_OPERACOES, ORIGEM_PLANILHA_PROVENTOS)
-    hashes = set(sessao.scalars(select(Operacao.hash_origem).where(Operacao.origem.in_(origens))))
-    hashes |= set(sessao.scalars(select(Provento.hash_origem).where(Provento.origem.in_(origens))))
-    for linha in validas:
-        if linha.hash in hashes:
-            linha.status, linha.motivo = "duplicado", "Já importado anteriormente"
-    # Título do Tesouro já cadastrado: usa o código atual (pode ter sido renomeado). Só depois do hash, que usa o
-    # código estável do título para a reimportação continuar idempotente.
-    titulos: dict[tuple[str, date], Ativo | None] = {}
-    for linha in validas:
-        if linha.tesouro:
-            if linha.tesouro not in titulos:
-                titulos[linha.tesouro] = tesouro.ativo_do_titulo(sessao, *linha.tesouro, criar=False)
-            if titulos[linha.tesouro] is not None:
-                linha.ticker = titulos[linha.tesouro].ticker
-
-    _marcar_daytrade(validas)
-    comparacoes = _comparar_existentes(sessao, investidor_id, validas)
-
-    ativos = {a.ticker: a for a in sessao.scalars(select(Ativo).where(Ativo.ticker.in_({lin.ticker for lin in validas})))}
-    corretoras = cadastro_corretoras.indice(sessao)
-    previa = Previa(relatorio, linhas, comparacoes=comparacoes)
-    for linha in validas:
-        if linha.status in ("novo", "verificar"):
-            if linha.ticker not in ativos:
-                previa.ativos_novos.setdefault(linha.ticker, linha.classe or "AÇÃO")
-            if linha.instituicao:
-                nome = _nome_corretora(linha.instituicao)
-                if not _encontrar_corretora(corretoras, nome) and nome not in previa.corretoras_novas:
-                    previa.corretoras_novas.append(nome)
-    return previa
-
-
-def _comparar_existentes(sessao: Session, investidor_id: int, linhas: list[Linha]) -> list[Comparacao]:
-    """Compara valores agregados apenas para relatório, sem alterar as linhas de importação."""
-    datas = [lin.data for lin in linhas if lin.data]
-    if not datas:
-        return []
-    inicio, fim = min(datas), max(datas)
-    existentes_op: dict[tuple, tuple[Decimal, Decimal, set[str]]] = defaultdict(
-        lambda: (Decimal(0), Decimal(0), set())
-    )
-    for ticker, dia, evento, qtd, preco, moeda in sessao.execute(
-        select(Ativo.ticker, Operacao.data, Operacao.evento, Operacao.quantidade, Operacao.preco, Operacao.moeda)
-        .join(Ativo, Ativo.id == Operacao.ativo_id)
-        .where(Operacao.investidor_id == investidor_id, Operacao.data.between(inicio, fim))
-    ):
-        chave = (ticker, dia, evento)
-        quantidade, valor, moedas = existentes_op[chave]
-        valor_operacao = abs(preco) if evento == "R_CAP" else abs(qtd * preco)
-        existentes_op[chave] = (quantidade + abs(qtd), valor + valor_operacao, moedas | {moeda})
-    existentes_prov: dict[tuple, tuple[Decimal, Decimal, set[str]]] = defaultdict(
-        lambda: (Decimal(0), Decimal(0), set())
-    )
-    for ticker, dia, evento, valor, irrf, taxas, moeda in sessao.execute(
-        select(
-            Ativo.ticker, Provento.data_pagamento, Provento.evento, Provento.valor, Provento.irrf, Provento.taxas,
-            Provento.moeda,
-        )
-        .join(Ativo, Ativo.id == Provento.ativo_id)
-        .where(Provento.investidor_id == investidor_id, Provento.data_pagamento.between(inicio, fim))
-    ):
-        bruto, liquido, moedas = existentes_prov[(ticker, dia, evento)]
-        existentes_prov[(ticker, dia, evento)] = (
-            bruto + valor, liquido + valor - irrf - taxas, moedas | {moeda}
-        )
-
-    grupos: dict[tuple, list[Linha]] = defaultdict(list)
-    for linha in linhas:
-        grupos[(linha.tipo, linha.ticker, linha.data, linha.evento)].append(linha)
-    comparacoes = []
-    for (tipo, ticker, dia, evento), grupo in grupos.items():
-        moedas_importadas = {lin.moeda for lin in grupo}
-        existentes = existentes_op if tipo == "OPERACAO" else existentes_prov
-        registro_existente = existentes.get((ticker, dia, evento), (Decimal(0), Decimal(0), set()))
-        moeda = (
-            next(iter(moedas_importadas))
-            if len(moedas_importadas) == 1 and moedas_importadas == registro_existente[2]
-            else None
-        )
-        if tipo == "OPERACAO":
-            existente, valor_existente, moedas_existentes = existentes_op.get(
-                (ticker, dia, evento), (Decimal(0), Decimal(0), set())
-            )
-            total = sum((abs(lin.quantidade) for lin in grupo), Decimal(0))
-            valor_total = sum((abs(lin.valor) for lin in grupo), Decimal(0))
-            igual_valor = (
-                valor_total == 0 and valor_existente == 0
-                or moeda is not None and abs(valor_total - valor_existente) <= _TOLERANCIA_VALOR
-            )
-            igual = existente == total and igual_valor
-            tipo_comparacao = "OPERACAO"
-            compara_liquido = False
-        else:
-            bruto, liquido, moedas_existentes = existentes_prov.get(
-                (ticker, dia, evento), (Decimal(0), Decimal(0), set())
-            )
-            existente = bruto
-            total = sum((lin.valor for lin in grupo), Decimal(0))
-            valor_total = total
-            tolerancia = max(_TOLERANCIA_VALOR, total * Decimal("0.005"))
-            compara_liquido = abs(liquido - total) < abs(bruto - total)
-            valor_existente = liquido if compara_liquido else bruto
-            igual = moeda is not None and min(abs(bruto - total), abs(liquido - total)) <= tolerancia
-            tipo_comparacao = "PROVENTO"
-        if existente or valor_existente:
-            valor_importado_comparavel = valor_total if moeda else None
-            valor_existente_comparavel = valor_existente if moeda else None
-            comparacoes.append(
-                Comparacao(
-                    ticker=ticker,
-                    data=dia,
-                    evento=evento,
-                    tipo=tipo_comparacao,
-                    status="duplicado" if igual else "verificar",
-                    moeda=moeda,
-                    quantidade_extrato=total if tipo == "OPERACAO" else None,
-                    quantidade_existente=existente if tipo == "OPERACAO" else None,
-                    diferenca_quantidade=total - existente if tipo == "OPERACAO" else None,
-                    valor_extrato=valor_importado_comparavel,
-                    valor_existente=valor_existente_comparavel,
-                    diferenca_valor=(
-                        valor_importado_comparavel - valor_existente_comparavel
-                        if valor_importado_comparavel is not None and valor_existente_comparavel is not None
-                        else None
-                    ),
-                    observacao=(
-                        (
-                            "Valor líquido do app (valor menos IRRF e taxas) comparado ao valor da linha."
-                            if compara_liquido
-                            else "Valor bruto do app comparado ao valor da linha."
-                        )
-                        if moeda and tipo == "PROVENTO"
-                        else "Valor bruto na moeda da linha; taxas e IRRF não entram nesta comparação."
-                        if moeda
-                        else "Valores monetários não comparados porque há mais de uma moeda ou as moedas divergem."
-                    ),
-                )
-            )
-    return sorted(comparacoes, key=lambda item: (item.data, item.ticker, item.evento))
-
-
-# ---------- Gravação ----------
-
-@dataclass
-class Resultado:
-    operacoes: int = 0
-    proventos: int = 0
-    ativos_criados: list[str] = field(default_factory=list)
-    corretoras_criadas: list[str] = field(default_factory=list)
-    lote_id: int | None = None
-
-
-def importar(
-    sessao: Session, investidor_id: int, conteudo: bytes, incluir: set[int], arquivo: str | None = None,
-    correcoes: dict[int, dict[str, str]] | None = None,
-) -> Resultado:
-    """Grava as linhas "novo" e as "verificar" cujo número está em `incluir`, num lote que pode ser desfeito."""
-    if sessao.get(Investidor, investidor_id) is None:
-        raise ExtratoInvalido("Investidor não encontrado")
-    previa = analisar(sessao, investidor_id, conteudo, correcoes)
-    resultado = Resultado()
-    ativos = {a.ticker: a for a in sessao.scalars(select(Ativo))}
-    corretoras = cadastro_corretoras.indice(sessao)
-    lote: LoteImportacao | None = None
-    titulos_tesouro: list[Ativo] = []
-
-    def lote_id() -> int:
-        nonlocal lote
-        if lote is None:
-            tipo_lote = {
-                "PLANILHA_OPERACOES": "PLANILHA_OPERACOES",
-                "PLANILHA_PROVENTOS": "PLANILHA_PROVENTOS",
-            }.get(previa.relatorio, "EXTRATO_B3")
-            lote = lotes.novo(sessao, tipo_lote, investidor_id, arquivo)
-        return lote.id
-
-    def ativo(linha: Linha) -> Ativo:
-        if linha.ticker not in ativos:
-            if linha.tesouro:
-                novo = tesouro.ativo_do_titulo(sessao, *linha.tesouro)
-                titulos_tesouro.append(novo)
-                resultado.ativos_criados.append(novo.ticker)
-                ativos[linha.ticker] = novo
-                return novo
-            novo = Ativo(
-                ticker=linha.ticker, nome=linha.nome_produto, classe=previa.ativos_novos.get(linha.ticker, "AÇÃO"),
-                moeda=linha.moeda, mercado="BVMF", cotacao_automatica=True,
-            )
-            sessao.add(novo)
-            ativos[linha.ticker] = novo
-            resultado.ativos_criados.append(linha.ticker)
-        return ativos[linha.ticker]
-
-    def corretora(linha: Linha) -> Corretora | None:
-        if not linha.instituicao:
-            return None
-        nome = _nome_corretora(linha.instituicao)
-        existente = _encontrar_corretora(corretoras, nome)
-        if existente is None:
-            existente = Corretora(nome=nome)
-            sessao.add(existente)
-            corretoras[cadastro_corretoras.normalizar(nome)] = {-1: existente}
-            resultado.corretoras_criadas.append(nome)
-        return existente
-
-    for linha in previa.linhas:
-        if linha.status != "novo" and not (linha.status == "verificar" and linha.numero in incluir):
-            continue
-        if linha.tipo == "OPERACAO":
-            observacao = (
-                "Importado do extrato B3"
-                if linha.origem == ORIGEM_B3
-                else "Importado de planilha de operações"
-            )
-            if linha.evento_original and linha.evento_original != linha.evento:
-                observacao += f" · sigla informada: {linha.evento_original}"
-            sessao.add(Operacao(
-                investidor_id=investidor_id, ativo=ativo(linha), corretora=corretora(linha), data=linha.data,
-                evento=linha.evento, quantidade=linha.quantidade, preco=linha.preco, taxas=linha.taxas, irrf=linha.irrf,
-                moeda=linha.moeda, cambio=Decimal(1), daytrade=linha.daytrade,
-                observacao=observacao,
-                origem=linha.origem,
-                hash_origem=linha.hash, lote_id=lote_id(),
-            ))
-            resultado.operacoes += 1
-        elif linha.tipo == "PROVENTO":
-            observacao = "Importado do extrato B3"
-            if linha.origem == ORIGEM_PLANILHA_PROVENTOS:
-                observacao = f"Tipo informado: {linha.evento_original or linha.evento}"
-                if linha.observacao:
-                    observacao += f" · {linha.observacao}"
-            sessao.add(Provento(
-                investidor_id=investidor_id, ativo=ativo(linha), corretora=corretora(linha),
-                data_pagamento=linha.data, data_com=linha.data_com, evento=linha.evento, valor=linha.valor,
-                irrf=linha.irrf, taxas=linha.taxas, moeda=linha.moeda, cambio=Decimal(1),
-                observacao=observacao[:200], origem=linha.origem, hash_origem=linha.hash,
-                lote_id=lote_id(),
-            ))
-            resultado.proventos += 1
-    if lote is not None:
-        lotes.contar(sessao, lote)
-        resultado.lote_id = lote.id
-    sessao.commit()
-    titulos_tesouro += [
-        ativos[lin.ticker] for lin in previa.linhas
-        if lin.tesouro and lin.ticker in ativos and ativos[lin.ticker] not in titulos_tesouro
-    ]
-    if titulos_tesouro:
-        try:
-            tesouro.gravar_cotacoes(sessao, titulos_tesouro)
-        except tesouro.TesouroIndisponivel:
-            pass  # a cotação entra na próxima atualização do Tesouro
-    return resultado
