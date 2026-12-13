@@ -1,4 +1,4 @@
----
+﻿---
 name: git-workflow
 description: 'Use ao escrever ou validar commits, criar branches, fazer merge/push/MR/PR e definir versões, changelog e tags. Cobre Conventional Commits, fluxo feature/refactor/fix/docs → homolog → main no GitLab ou GitHub, proteção de homolog/main feita pelo próprio agente (sem hook local), exceção por operação após confirmação explícita e a release no merge na main (versão, CHANGELOG e tag vX.Y.Z). Palavras-gatilho: commit, branch, homolog, main, merge, push, proteção, confirmação, Merge Request, Pull Request, GitLab, GitHub, versionamento, versão, tag, changelog, semver, release, produção.'
 ---
@@ -6,7 +6,7 @@ description: 'Use ao escrever ou validar commits, criar branches, fazer merge/pu
 # Git / Fluxo de trabalho
 
 Padrões de commits, branches e versionamento dos projetos.
-As regras completas ficam em `guia-skills/docs/git/`.
+As regras completas ficam em `references/`.
 
 ## Quando usar
 - Escrever, gerar ou **validar mensagem de commit** (título e corpo).
@@ -15,11 +15,11 @@ As regras completas ficam em `guia-skills/docs/git/`.
 - Definir a **próxima versão**, atualizar o **CHANGELOG** e criar a **tag** ao integrar na `main`.
 
 ## Fontes de verdade (leia antes de aplicar)
-- Commits: [docs/git/commits.md](../../../guia-skills/docs/git/commits.md)
-- Branches: [docs/git/branches.md](../../../guia-skills/docs/git/branches.md)
-- Proteção de `homolog`/`main`: [docs/git/protecao-main.md](../../../guia-skills/docs/git/protecao-main.md)
-- Versionamento: [docs/git/versionamento.md](../../../guia-skills/docs/git/versionamento.md)
-- Tag / Release: [docs/git/tag-release.md](../../../guia-skills/docs/git/tag-release.md)
+- Commits: [docs/git/commits.md](../../../references/commits.md)
+- Branches: [docs/git/branches.md](../../../references/branches.md)
+- Proteção de `homolog`/`main`: [docs/git/protecao-main.md](../../../references/protecao-main.md)
+- Versionamento: [docs/git/versionamento.md](../../../references/versionamento.md)
+- Tag / Release: [docs/git/tag-release.md](../../../references/tag-release.md)
 
 ## Resumo de bolso
 - **Commit:** `tipo(escopo): descrição no imperativo, minúsculas, sem ponto final`
@@ -37,8 +37,8 @@ As regras completas ficam em `guia-skills/docs/git/`.
 
 ## Regras obrigatórias de fluxo
 
-1. Leia [docs/git/branches.md](../../../guia-skills/docs/git/branches.md) e
-   [docs/git/protecao-main.md](../../../guia-skills/docs/git/protecao-main.md) antes de
+1. Leia [docs/git/branches.md](../../../references/branches.md) e
+   [docs/git/protecao-main.md](../../../references/protecao-main.md) antes de
    orientar ou executar operações de branch/MR.
 2. Crie branches de desenvolvimento a partir da `homolog` atualizada. Se a
    branch remota `homolog` não existir, crie-a a partir da `main` atual e
@@ -58,7 +58,7 @@ As regras completas ficam em `guia-skills/docs/git/`.
 ## Plataforma: GitLab ou GitHub
 
 As regras desta skill valem para as duas plataformas. Identifique a plataforma pelo remoto
-(`git remote -v`) e use o termo equivalente — os guias em `guia-skills/docs/git/` usam a
+(`git remote -v`) e use o termo equivalente — os guias em `references/` usam a
 nomenclatura do GitLab:
 
 | GitLab | GitHub |
@@ -149,7 +149,7 @@ Regras:
 
 ## Procedimento
 1. Identifique a tarefa (commit, branch/merge/push/MR ou versão).
-2. Abra o documento correspondente em `guia-skills/docs/git/`.
+2. Abra o documento correspondente em `references/`.
 3. Para fluxo de branch/MR, confira o destino e aplique as regras de confirmação
    de exceções acima.
 4. Aplique o padrão e valide contra os exemplos do guia.

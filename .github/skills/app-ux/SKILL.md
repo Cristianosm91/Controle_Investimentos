@@ -1,4 +1,4 @@
----
+﻿---
 name: app-ux
 description: 'Use ao criar ou editar a interface (UI) de apps desktop em Python — pywebview, PyQt5 com QWebEngine ou widgets nativos. Abrange barra de título frameless, ícone .ico, controles de janela, cantos arredondados, redimensionamento, responsividade e escala DPI, versão no header, padrão visual, design tokens, tema claro/escuro, layout, cards e botões. Gatilhos: barra de título, titlebar, frameless, ícone .ico, WM_SETICON, QSizeGrip, AppUserModelID, DPI, design tokens, tema, dark mode, layout, cards, botões, versão no header.'
 ---
@@ -7,7 +7,7 @@ description: 'Use ao criar ou editar a interface (UI) de apps desktop em Python 
 
 Use estas regras para criar ou editar interfaces desktop em pywebview, PyQt5 com
 QWebEngine ou PyQt5 de widgets nativos. Consulte as fontes de verdade em
-`guia-skills/docs/ux/` antes de implementar.
+`references/` antes de implementar.
 
 ## Quando não usar
 
@@ -18,10 +18,10 @@ QWebEngine ou PyQt5 de widgets nativos. Consulte as fontes de verdade em
 
 ## Fontes de verdade
 
-- Tokens visuais e temas: [docs/ux/design-tokens.md](../../../guia-skills/docs/ux/design-tokens.md)
-- Barra de título e ícone: [docs/ux/barra-de-titulo.md](../../../guia-skills/docs/ux/barra-de-titulo.md)
-- Versão no header: [docs/ux/versao-header.md](../../../guia-skills/docs/ux/versao-header.md)
-- Responsividade e DPI: [docs/ux/responsividade-dpi.md](../../../guia-skills/docs/ux/responsividade-dpi.md)
+- Tokens visuais e temas: [docs/ux/design-tokens.md](../../../references/design-tokens.md)
+- Barra de título e ícone: [docs/ux/barra-de-titulo.md](../../../references/barra-de-titulo.md)
+- Versão no header: [docs/ux/versao-header.md](../../../references/versao-header.md)
+- Responsividade e DPI: [docs/ux/responsividade-dpi.md](../../../references/responsividade-dpi.md)
 
 ## Regra 0 — Escopo (prioridade máxima)
 
@@ -39,7 +39,7 @@ QWebEngine ou PyQt5 de widgets nativos. Consulte as fontes de verdade em
 - Centralize cores, tipografia, espaçamento, raios, sombras e estados em
   variáveis CSS ou em `theme.py` no Qt. Não use valores hexadecimais soltos nos
   componentes; consuma os tokens definidos em
-  [design-tokens.md](../../../guia-skills/docs/ux/design-tokens.md).
+  [design-tokens.md](../../../references/design-tokens.md).
 - Use a mesma escala de tokens nos temas claro e escuro, variando somente seus
   valores.
 - Use Segoe UI Variable, com fallback para Segoe UI, e escala tipográfica de
@@ -165,7 +165,7 @@ para escolher. Nunca fixe um ícone por conta própria.
 
 ## Procedimento
 
-1. Leia os documentos relevantes de `guia-skills/docs/ux/` antes de implementar.
+1. Leia os documentos relevantes de `references/` antes de implementar.
 2. Reutilize os tokens e padrões existentes; adapte o layout ao app sem
    introduzir valores de estilo avulsos.
 3. Para mudança visual ampla, apresente a crítica e as opções, e aguarde
