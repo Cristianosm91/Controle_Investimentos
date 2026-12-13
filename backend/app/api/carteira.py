@@ -41,12 +41,14 @@ def listar_posicoes(
     linhas = montar_carteira(sessao, investidores, consolidado=agrupar == "ativo", somente_abertas=somente_abertas)
     investimento = caixa.calcular_valor_investido(sessao, investidores)
 
+    capital_por_chave: dict[int | tuple[int, int], Decimal] = {}
+    for (investidor_id, ativo_id), capital in investimento.capital_por_posicao.items():
+        chave = ativo_id if agrupar == "ativo" else (investidor_id, ativo_id)
+        capital_por_chave[chave] = capital_por_chave.get(chave, Decimal(0)) + capital
+
     def capital_investido(linha: LinhaCarteira) -> Decimal:
-        return sum(
-            capital
-            for (investidor_id, ativo_id), capital in investimento.capital_por_posicao.items()
-            if ativo_id == linha.ativo.id and (agrupar == "ativo" or investidor_id == linha.investidor_id)
-        )
+        chave = linha.ativo.id if agrupar == "ativo" else (linha.investidor_id, linha.ativo.id)
+        return capital_por_chave.get(chave, Decimal(0))
 
     classificacao = configuracao.carregar(sessao)
     segmentos = segmentos_fii(sessao, {linha.ativo.id for linha in linhas})
