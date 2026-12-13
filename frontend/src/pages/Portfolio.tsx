@@ -82,12 +82,24 @@ function colunas(
   const botaoCalculo = (p: Posicao) => (
     <button
       type="button"
-      className="link botao-calculo"
-      aria-label={`Como chegamos no preço médio de ${p.ticker}`}
-      title="Ver o cálculo passo a passo"
+      className="botao-calculo"
+      aria-label="Ver cálculo do preço médio"
+      title="Ver cálculo"
       onClick={() => abrirMemoria(p)}
     >
-      ver cálculo
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <line x1="8" y1="6" x2="16" y2="6" />
+        <line x1="8" y1="10" x2="8.01" y2="10" />
+        <line x1="12" y1="10" x2="12.01" y2="10" />
+        <line x1="16" y1="10" x2="16.01" y2="10" />
+        <line x1="8" y1="14" x2="8.01" y2="14" />
+        <line x1="12" y1="14" x2="12.01" y2="14" />
+        <line x1="16" y1="14" x2="16.01" y2="14" />
+        <line x1="8" y1="18" x2="8.01" y2="18" />
+        <line x1="12" y1="18" x2="12.01" y2="18" />
+        <line x1="16" y1="18" x2="16.01" y2="18" />
+      </svg>
     </button>
   );
   const lista: Coluna[] = [
@@ -116,21 +128,12 @@ function colunas(
       titulo: "PM contábil",
       numerica: true,
       valor: (p) => p.preco_medio,
-      render: (p) => {
-        return (
-          <>
-            <ValorComConta
-              rotulo={`Preço médio contábil ${moeda(p.preco_medio)}`}
-              formula="PM contábil = custo da posição ÷ quantidade"
-              conta={`${moeda(p.custo)} ÷ ${numero(p.quantidade, 8)} = ${moeda(p.preco_medio)} (${numero(p.preco_medio, 6)})`}
-              nota="Usado na declaração de IR; bonificações entram pelo custo atribuído."
-            >
-              <strong>{moeda(p.preco_medio)}</strong>
-            </ValorComConta>
-            {botaoCalculo(p)}
-          </>
-        );
-      },
+      render: (p) => (
+        <span className="ativo-ticker-linha">
+          <strong>{moeda(p.preco_medio)}</strong>
+          {botaoCalculo(p)}
+        </span>
+      ),
     },
     {
       chave: "pm_real",
@@ -364,7 +367,6 @@ function colunas(
           >
             <strong>{moeda(resultadoEncerrada(p))}</strong>
           </ValorComConta>
-          <div>{botaoCalculo(p)}</div>
         </Sinal>
       ),
     },
@@ -382,7 +384,7 @@ function colunas(
 
 type AbaPortfolio = "Resumo" | "Rentabilidade" | "Proventos" | "Valuation" | "Encerradas";
 const COLUNAS_ABAS: Record<Exclude<AbaPortfolio, "Valuation">, string[]> = {
-  Resumo: ["ticker", "investidor", "classe", "setor", "peso", "quantidade", "cotacao", "investido", "valor_mercado", "lucro_aberto"],
+  Resumo: ["ticker", "investidor", "classe", "setor", "peso", "quantidade", "pm_contabil", "cotacao", "investido", "valor_mercado", "lucro_aberto"],
   Rentabilidade: ["ticker", "investidor", "classe", "quantidade", "pm_contabil", "pm_real", "pm_ajustado", "custo_contabil", "custo_real", "valor_mercado", "lucro_dia", "lucro_aberto", "tir_aa"],
   Proventos: ["ticker", "investidor", "classe", "quantidade", "proventos", "proventos_12m", "aluguel", "aluguel_12m", "yoc_12m"],
   Encerradas: ["ticker", "investidor", "classe", "data_inicio", "data_encerramento", "lucro_realizado", "lucro_daytrade", "proventos", "aluguel", "resultado_total"],
