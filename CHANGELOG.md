@@ -6,6 +6,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Corrigido
+- Os backups voltam a ser um arquivo único: deixam de sobrar arquivos `*.parcial-wal` e `*.parcial-shm` na pasta de backups e na pasta secundária a cada cópia gerada.
+
 ## [1.12.2] - 2026-12-11
 
 ### Corrigido

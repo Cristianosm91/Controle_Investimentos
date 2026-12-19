@@ -50,6 +50,16 @@ def test_gerar_listar_e_limpar_automaticos(banco):
     assert not list(backup.pasta_backups(banco).glob("*.parcial"))
 
 
+def test_backup_de_banco_wal_e_arquivo_unico(banco):
+    with closing(sqlite3.connect(banco)) as con:
+        assert con.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+    arquivo = backup.gerar(banco, "manual")
+    backup.validar(arquivo)
+    assert sorted(p.name for p in backup.pasta_backups(banco).iterdir()) == [arquivo.name]
+    with closing(sqlite3.connect(arquivo)) as con:
+        assert con.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+
+
 def test_caminho_nao_sai_da_pasta(banco):
     backup.gerar(banco)
     for nome in ("../investhub.db", "..\\investhub.db", "outro.db", "investhub-x-manual.txt"):

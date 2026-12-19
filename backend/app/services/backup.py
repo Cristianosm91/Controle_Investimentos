@@ -102,6 +102,9 @@ def _tipo(nome: str) -> str | None:
 def _copiar(origem: sqlite3.Connection, destino: Path) -> None:
     with closing(sqlite3.connect(destino)) as alvo:
         origem.backup(alvo)
+        # A cópia herda o modo WAL do banco; sem voltar ao modo padrão, cada abertura somente leitura
+        # deixaria arquivos -wal/-shm órfãos ao lado do backup.
+        alvo.execute("PRAGMA journal_mode=DELETE")
 
 
 def verificar_integridade(arquivo: Path) -> None:
