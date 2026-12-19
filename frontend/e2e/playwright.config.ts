@@ -14,7 +14,11 @@ if (!existsSync(path.join(FRONTEND, "dist", "index.html"))) {
   throw new Error("E2E: frontend/dist não encontrado. Rode `npm --prefix frontend run build` (ou e2e.bat) antes dos testes.");
 }
 
-const python = process.env.E2E_PYTHON ?? path.join(RAIZ, ".venv", "Scripts", "python.exe");
+const pythonLocal =
+  process.platform === "win32"
+    ? path.join(RAIZ, ".venv", "Scripts", "python.exe")
+    : path.join(RAIZ, ".venv", "bin", "python");
+const python = process.env.E2E_PYTHON ?? (existsSync(pythonLocal) ? pythonLocal : "python");
 
 /**
  * E2E_CHANNEL: "chromium" (navegador do Playwright), "msedge" ou "chrome" (instalados na máquina).

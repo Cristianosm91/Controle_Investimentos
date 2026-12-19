@@ -933,6 +933,10 @@ e2e.bat                 :: suíte completa
 e2e.bat --grep @smoke   :: só o smoke
 ```
 
+Os mesmos fluxos podem ser executados sem os arquivos `.bat`: use `make verify` para as
+verificações completas ou `make e2e-smoke` para o smoke (com GNU Make, Node.js e Python
+disponíveis; ative o ambiente virtual antes).
+
 - Cada execução sobe a API em `127.0.0.1:8765` com um **banco SQLite descartável** (`frontend/.e2e-dados/`, ou
   `E2E_DADOS_DIR`), jobs desligados, **dados fictícios** e acesso à rede externa bloqueado no navegador e no backend.
 - Não rode o `lint.bat` ao mesmo tempo: o build recria `frontend/dist`, que o servidor de testes usa.
