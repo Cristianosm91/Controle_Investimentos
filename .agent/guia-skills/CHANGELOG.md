@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes deste repositório. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento conforme
-[docs/git/versionamento.md](docs/git/versionamento.md).
+[docs/git/versionamento.md](../skills/git-workflow/references/versionamento.md).
 
 ## [Não publicado]
 

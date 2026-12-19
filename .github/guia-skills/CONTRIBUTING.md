@@ -34,9 +34,9 @@ consumidora e ajusta os links para os documentos e recursos em `Guia/`.
 
 ## Fluxo de alteração
 
-1. Crie uma branch conforme [docs/git/branches.md](docs/git/branches.md).
-2. Faça commits no padrão de [docs/git/commits.md](docs/git/commits.md).
+1. Crie uma branch conforme [docs/git/branches.md](../skills/git-workflow/references/branches.md).
+2. Faça commits no padrão de [docs/git/commits.md](../skills/git-workflow/references/commits.md).
 3. Atualize o [CHANGELOG.md](CHANGELOG.md) na seção `[Não publicado]`.
-4. Abra o Merge Request; após o merge, crie a tag conforme [docs/git/tag-release.md](docs/git/tag-release.md).
+4. Abra o Merge Request; após o merge, crie a tag conforme [docs/git/tag-release.md](../skills/git-workflow/references/tag-release.md).
 5. Verifique se nenhum link relativo quebrou após mover/renomear arquivos.
 6. Replique para as cópias nos projetos com `scripts/atualizar_skills.py` (rode antes com `--simular`).

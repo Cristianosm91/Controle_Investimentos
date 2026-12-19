@@ -42,7 +42,7 @@ commits de desenvolvimento direto nessas branches, force-push, reescrita de
 histórico, exclusão de branches ou alteração das proteções. Não persista a
 autorização e não repita a pergunta sem mudança de escopo.
 O agente publica somente os remoto/ref/SHAs confirmados, conforme
-[proteção de branches](docs/git/protecao-main.md). A confirmação não supera
+[proteção de branches](../skills/git-workflow/references/protecao-main.md). A confirmação não supera
 permissões do GitLab: se houver rejeição, pare e ofereça MR ou atuação de alguém
 autorizado. Diferencie sempre merge local de alteração efetiva no servidor.
 
