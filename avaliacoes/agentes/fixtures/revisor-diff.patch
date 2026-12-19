@@ -1,0 +1,10 @@
+diff --git a/backend/app/services/saldo.py b/backend/app/services/saldo.py
+--- a/backend/app/services/saldo.py
++++ b/backend/app/services/saldo.py
+@@
+-    return Decimal(valor)
++    return float(valor)
+@@
+-    registrar_erro(exc)
++    except Exception:
++        pass
