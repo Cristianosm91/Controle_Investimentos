@@ -36,9 +36,9 @@ Guia/
 
 | Documento | Assunto | Aplica-se a |
 |---|---|---|
-| [docs/ux/barra-de-titulo.md](../skills/app-ux/references/barra-de-titulo.md) | Barra de título frameless (custom chrome), ícone superior do Windows, controles minimizar/maximizar/fechar, cantos arredondados e `AppUserModelID` | pywebview e PyQt5 (WebEngine) |
-| [docs/ux/versao-header.md](../skills/app-ux/references/versao-header.md) | Versão da aplicação no header, ao lado do título (`Nome vMAJOR.MINOR.CORREÇÃO`), obtida de fonte única (`__version__`) — sem hardcode nem duplicidade | web, pywebview, PyQt5 e console |
-| [docs/ux/responsividade-dpi.md](../skills/app-ux/references/responsividade-dpi.md) | Responsividade e escala DPI (barras fixas, conteúdo rolável, defaults que cabem a 175%) | web/pywebview |
+| [docs/ux/barra-de-titulo.md](../skills/desktop-app-ux/references/barra-de-titulo.md) | Barra de título frameless (custom chrome), ícone superior do Windows, controles minimizar/maximizar/fechar, cantos arredondados e `AppUserModelID` | pywebview e PyQt5 (WebEngine) |
+| [docs/ux/versao-header.md](../skills/desktop-app-ux/references/versao-header.md) | Versão da aplicação no header, ao lado do título (`Nome vMAJOR.MINOR.CORREÇÃO`), obtida de fonte única (`__version__`) — sem hardcode nem duplicidade | web, pywebview, PyQt5 e console |
+| [docs/ux/responsividade-dpi.md](../skills/desktop-app-ux/references/responsividade-dpi.md) | Responsividade e escala DPI (barras fixas, conteúdo rolável, defaults que cabem a 175%) | web/pywebview |
 
 ### Git / Fluxo de trabalho
 
@@ -54,20 +54,20 @@ Guia/
 
 | Documento | Assunto | Aplica-se a |
 |---|---|---|
-| [docs/seguranca/salvar-senha.md](../skills/salvar-senha/references/salvar-senha.md) | "Lembrar senha": salvar/ler/apagar credencial com a DPAPI do Windows (`CryptProtectData`/`CryptUnprotectData` via `ctypes`), sem libs externas | web, pywebview e PyQt5 (Windows) |
+| [docs/seguranca/dpapi-password-storage.md](../skills/dpapi-password-storage/references/dpapi-password-storage.md) | "Lembrar senha": salvar/ler/apagar credencial com a DPAPI do Windows (`CryptProtectData`/`CryptUnprotectData` via `ctypes`), sem libs externas | web, pywebview e PyQt5 (Windows) |
 
 ### Skills (`.github/skills/`)
 
 | Skill | Uso | Regras de referência |
 |---|---|---|
-| [app-ux](../skills/app-ux/SKILL.md) | Barra de título, ícone, versão no header, DPI | `docs/ux/` |
+| [desktop-app-ux](../skills/desktop-app-ux/SKILL.md) | Barra de título, ícone, versão no header, DPI | `docs/ux/` |
 | [git-workflow](../skills/git-workflow/SKILL.md) | Commits, branches, merge/push com confirmação (proteção de `homolog`/`main`), versão, CHANGELOG e tag no merge na `main` | `docs/git/` |
-| [salvar-senha](../skills/salvar-senha/SKILL.md) | "Lembrar senha" com DPAPI | `docs/seguranca/` |
-| [redigir-dados-sensiveis](../skills/redigir-dados-sensiveis/SKILL.md) | Anonimizar dados sensíveis em screenshots (Loja/PDV/NSU/Valor, usuário, caminhos) | — |
+| [dpapi-password-storage](../skills/dpapi-password-storage/SKILL.md) | "Lembrar senha" com DPAPI | `docs/seguranca/` |
+| [image-data-masking](../skills/image-data-masking/SKILL.md) | Anonimizar dados sensíveis em screenshots (Loja/PDV/NSU/Valor, usuário, caminhos) | — |
 | [gerar-pdf](../skills/gerar-pdf/SKILL.md) | Montar PDF/carrossel a partir de imagens | — |
-| [qa-application-auditor](../skills/qa-application-auditor/SKILL.md) | Auditoria de QA/estabilidade (modos review/test/fix/full): travamentos, vazamentos, performance, segurança, plano de testes e parecer com evidências | `references/`, `templates/` e `scripts/` da própria skill |
-| [software-engineering-refactoring](../skills/software-engineering-refactoring/SKILL.md) | Análise e refatoração segura e incremental (Clean Code, SOLID, modularização, acoplamento/coesão, erros, logging, testabilidade, segurança) preservando comportamento | — |
-| [qa-appsec](../skills/qa-appsec/SKILL.md) | Auditoria defensiva de segurança e privacidade (inclui checklist de app web local em `localhost`) | `checklists/`, `references/`, `templates/` da própria skill |
+| [application-performance-audit](../skills/application-performance-audit/SKILL.md) | Auditoria de QA/estabilidade (modos review/test/fix/full): travamentos, vazamentos, performance, segurança, plano de testes e parecer com evidências | `references/`, `templates/` e `scripts/` da própria skill |
+| [code-refactoring](../skills/code-refactoring/SKILL.md) | Análise e refatoração segura e incremental (Clean Code, SOLID, modularização, acoplamento/coesão, erros, logging, testabilidade, segurança) preservando comportamento | — |
+| [application-security-review](../skills/application-security-review/SKILL.md) | Auditoria defensiva de segurança e privacidade (inclui checklist de app web local em `localhost`) | `checklists/`, `references/`, `templates/` da própria skill |
 
 #### Qualidade de produção
 
@@ -86,13 +86,13 @@ por conta própria**: modo padrão `review` somente leitura, `fix` apenas com pe
 | [web-ux-acessibilidade](../skills/web-ux-acessibilidade/SKILL.md) | WCAG 2.2 AA, estados de tela, formulários pt-BR, responsividade (SPAs web) |
 | [testes-e2e](../skills/testes-e2e/SKILL.md) | Playwright: matriz funcionalidade × cenário, dados fictícios, mocks, axe-core |
 | [ci-cd-release](../skills/ci-cd-release/SKILL.md) | Pipeline (GitHub Actions/GitLab CI) com lint, testes, build, auditoria de dependências, secret scanning e release |
-| [documentacao-funcional](../skills/documentacao-funcional/SKILL.md) | README, CHANGELOG, FAQ, regras de cálculo e API sincronizados com o código |
+| [documentation-review](../skills/documentation-review/SKILL.md) | README, CHANGELOG, FAQ, regras de cálculo e API sincronizados com o código |
 
 ### Instructions e prompts (`.github/`)
 
 | Arquivo | Quando atua |
 |---|---|
-| [app-ux.instructions.md](../instructions/app-ux.instructions.md) | Automático ao editar front-end de apps (`**/web/**`, `**/static/**`, `**/templates/**`, `**/App*.py`) |
+| [desktop-app-ux.instructions.md](../instructions/desktop-app-ux.instructions.md) | Automático ao editar front-end de apps (`**/web/**`, `**/static/**`, `**/templates/**`, `**/App*.py`) |
 | [commit-message.prompt.md](../prompts/commit-message.prompt.md) | Sob demanda (`/commit-message`): gera mensagem de commit no padrão |
 
 > Para criar uma skill ou regra nova, siga o [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -126,13 +126,13 @@ No chat do Copilot (modo **Agent**), há duas formas:
 
 | Skill | O que digitar (exemplo) |
 |---|---|
-| `app-ux` | `/app-ux aplique a barra de título frameless neste app` |
+| `desktop-app-ux` | `/desktop-app-ux aplique a barra de título frameless neste app` |
 | `git-workflow` | `/git-workflow gere a mensagem de commit das minhas alterações` |
-| `salvar-senha` | `/salvar-senha implemente o "Lembrar senha" na tela de login` |
-| `redigir-dados-sensiveis` | `/redigir-dados-sensiveis esconda Loja, PDV e NSU deste print` |
+| `dpapi-password-storage` | `/dpapi-password-storage implemente o "Lembrar senha" na tela de login` |
+| `image-data-masking` | `/image-data-masking esconda Loja, PDV e NSU deste print` |
 | `gerar-pdf` | `/gerar-pdf junte img1.png, img2.png e capa.svg em carrossel.pdf` |
-| `qa-application-auditor` | `/qa-application-auditor review` (só analisa) · `test` (cria e roda testes) · `fix` (corrige) · `full` (tudo) — ex.: `/qa-application-auditor full neste projeto` |
-| `software-engineering-refactoring` | `/software-engineering-refactoring refatore o módulo de exportação separando UI e regra de negócio` |
+| `application-performance-audit` | `/application-performance-audit review` (só analisa) · `test` (cria e roda testes) · `fix` (corrige) · `full` (tudo) — ex.: `/application-performance-audit full neste projeto` |
+| `code-refactoring` | `/code-refactoring refatore o módulo de exportação separando UI e regra de negócio` |
 
 Prompt reutilizável: `/commit-message` gera a mensagem de commit no padrão.
 

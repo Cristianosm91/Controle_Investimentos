@@ -22,7 +22,7 @@ funcionalidades nem regras de negócio: o pipeline apenas **verifica** o que já
 ## Quando NÃO usar
 - Escrever mensagens de commit, nomear branches ou executar merge/push → `git-workflow` (mensagem pronta: prompt `/commit-message`).
 - Deploy em infraestrutura de terceiros, publicação em lojas, licenciamento ou distribuição comercial.
-- Corrigir falhas funcionais apontadas pelo pipeline → `qa-application-auditor` (modo `fix`).
+- Corrigir falhas funcionais apontadas pelo pipeline → `application-performance-audit` (modo `fix`).
 
 ---
 
@@ -98,7 +98,7 @@ Para cada funcionalidade nova ou alterada, confirme antes do merge:
 - Mudança de esquema tem migração e o job de migrações passa em banco limpo.
 - Fluxo principal tem cenário no smoke E2E (`testes-e2e`) quando houver UI.
 - Dependência nova está no manifesto **e** no lockfile, sem vulnerabilidade conhecida aberta.
-- CHANGELOG tem entrada em `Unreleased` (`documentacao-funcional`).
+- CHANGELOG tem entrada em `Unreleased` (`documentation-review`).
 - Nenhum segredo, dado real ou caminho pessoal introduzido (gitleaks + revisão).
 
 ## Entregáveis
@@ -122,11 +122,11 @@ paridade local × CI; evidências em `qa-report/ci-cd-release/evidencias/`.
 |---|---|
 | `prontidao-producao` | Orquestrador: consome o parecer desta skill como portão de CI/release |
 | `git-workflow` + prompt `/commit-message` | Fluxo de branches, tags e commits — esta skill **não altera** essas regras |
-| `qa-application-auditor` | Corrige falhas funcionais/estabilidade reveladas pelo pipeline |
-| `qa-appsec` | Aprofunda achados de dependências, segredos e cadeia de suprimentos |
+| `application-performance-audit` | Corrige falhas funcionais/estabilidade reveladas pelo pipeline |
+| `application-security-review` | Aprofunda achados de dependências, segredos e cadeia de suprimentos |
 | `testes-e2e` | Fornece a suíte smoke executada no pipeline |
 | `migracoes-banco` | Define a verificação de migrações usada no job |
-| `documentacao-funcional` | CHANGELOG e notas de release |
-| `software-engineering-refactoring` | Ajustes estruturais para tornar o build reprodutível |
+| `documentation-review` | CHANGELOG e notas de release |
+| `code-refactoring` | Ajustes estruturais para tornar o build reprodutível |
 | `web-ux-acessibilidade` | Checagens de a11y automatizadas que podem virar job |
 | `observabilidade-logs`, `backup-recuperacao`, `privacidade-dados` | Checks adicionais quando aplicáveis |

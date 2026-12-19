@@ -56,19 +56,19 @@ Escopos: `app` (aplicação inteira), `funcionalidade <nome>` (só o que a funci
 
 | # | Pilar | Skill | Perguntas-chave |
 |---|---|---|---|
-| 1 | Estabilidade, performance, recursos | `qa-application-auditor` | Trava? Vaza memória/threads? Escala com o volume real? |
-| 2 | Segurança da aplicação | `qa-appsec` | Superfície, entradas, uploads, dependências, segredos, cabeçalhos |
+| 1 | Estabilidade, performance, recursos | `application-performance-audit` | Trava? Vaza memória/threads? Escala com o volume real? |
+| 2 | Segurança da aplicação | `application-security-review` | Superfície, entradas, uploads, dependências, segredos, cabeçalhos |
 | 3 | Privacidade de dados | `privacidade-dados` | Dados pessoais mínimos, mascarados, fora de logs, apagáveis |
 | 4 | Correção de cálculos | `calculos-financeiros-fiscais` | Precisão, arredondamento, vigência de regras, casos de referência |
 | 5 | Banco e migrações | `migracoes-banco` | Toda mudança de esquema tem migração testada (upgrade/downgrade) |
 | 6 | Backup e recuperação | `backup-recuperacao` | RPO/RTO, restauração testada, integridade |
 | 7 | Integrações externas | `integracoes-externas` | Timeouts, retries, cache, dado desatualizado sinalizado, mocks |
 | 8 | Observabilidade e erros | `observabilidade-logs` | Logs úteis sem dados pessoais, healthcheck, erros tratados |
-| 9 | UX e acessibilidade | `web-ux-acessibilidade` (web) / `app-ux` (desktop) | WCAG 2.2 AA, estados de tela, formatos pt-BR |
+| 9 | UX e acessibilidade | `web-ux-acessibilidade` (web) / `desktop-app-ux` (desktop) | WCAG 2.2 AA, estados de tela, formatos pt-BR |
 | 10 | Testes ponta a ponta | `testes-e2e` | Fluxos críticos cobertos, isolados e estáveis |
 | 11 | CI/CD e release | `ci-cd-release` + `git-workflow` | Pipeline roda lint/testes/build; versão, changelog e tag |
-| 12 | Documentação | `documentacao-funcional` | Docs refletem o código; changelog e FAQ atualizados |
-| 13 | Manutenibilidade | `software-engineering-refactoring` (só diagnóstico) | Acoplamento, duplicação, testabilidade |
+| 12 | Documentação | `documentation-review` | Docs refletem o código; changelog e FAQ atualizados |
+| 13 | Manutenibilidade | `code-refactoring` (só diagnóstico) | Acoplamento, duplicação, testabilidade |
 
 Pilares que não se aplicam (ex.: sem banco, sem integração externa) são marcados **N/A com
 justificativa**, nunca omitidos.

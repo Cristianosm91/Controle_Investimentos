@@ -22,7 +22,7 @@ segurança, prevenção, transparência) estão dentro.
 ## Quando NÃO usar
 - Parecer jurídico, políticas de privacidade, termos de uso, bases legais ou relação com titulares (fora de escopo).
 - Autenticação, autorização, multiusuário/multi-tenant (fora de escopo desta skill).
-- Pentest, exploração de vazamento ou varredura de segredos com validação ativa → `qa-appsec`.
+- Pentest, exploração de vazamento ou varredura de segredos com validação ativa → `application-security-review`.
 - Redigir dados em screenshots já existentes → skill dedicada de redação de imagens, se houver.
 
 ---
@@ -57,7 +57,7 @@ Sem modo informado, use **`review`**. Pedido de "corrigir" sem modo → confirme
 ## Fluxo de trabalho
 
 1. **Inventário de dados** — a partir de models, schemas, importadores e telas: quais dados pessoais/financeiros existem, classificação (identificador, pessoal, financeiro, de terceiros/familiares), onde são armazenados (tabelas, arquivos, cache, localStorage), finalidade e quem os lê.
-2. **Fluxo de dados** — origem → coleta/importação → processamento → armazenamento → exibição/exportação → envio externo → retenção → descarte. Use o mapa de [data-leakage-prevention](../qa-appsec/checklists/data-leakage-prevention.md).
+2. **Fluxo de dados** — origem → coleta/importação → processamento → armazenamento → exibição/exportação → envio externo → retenção → descarte. Use o mapa de [data-leakage-prevention](../application-security-review/checklists/data-leakage-prevention.md).
 3. **Canais de saída** — UI, exportações (CSV/XLSX/PDF), relatórios, logs, mensagens de erro, pacote de diagnóstico, área de transferência, impressão, chamadas externas, backups, temporários.
 4. **Capacidade de exclusão** — o que acontece ao apagar uma pessoa: cascata, órfãos, arquivos, backups.
 5. **Repouso e repositório** — local do banco, criptografia, `.gitignore`, segredos, histórico Git, fixtures e seeds.
@@ -70,8 +70,8 @@ Sem modo informado, use **`review`**. Pedido de "corrigir" sem modo → confirme
 
 Checklist completo: [references/checklist.md](references/checklist.md).
 Não duplicar — referenciar:
-[qa-appsec/checklists/data-leakage-prevention.md](../qa-appsec/checklists/data-leakage-prevention.md) (canais de vazamento) e
-[qa-appsec/checklists/secrets-and-data-protection.md](../qa-appsec/checklists/secrets-and-data-protection.md) (segredos e proteção de dados).
+[application-security-review/checklists/data-leakage-prevention.md](../application-security-review/checklists/data-leakage-prevention.md) (canais de vazamento) e
+[application-security-review/checklists/secrets-and-data-protection.md](../application-security-review/checklists/secrets-and-data-protection.md) (segredos e proteção de dados).
 
 Achados mais comuns:
 - Documento completo exibido em listas/exportações sem necessidade; dado pessoal em log.
@@ -112,14 +112,14 @@ Severidade de referência: **Crítica** = dado pessoal real versionado/enviado a
 | Skill | Relação |
 |---|---|
 | `prontidao-producao` | Orquestrador/gate: consome o relatório desta skill no parecer de prontidão |
-| `qa-appsec` | Segredos, vazamento, varredura de histórico Git e proteção de dados (checklists referenciados) |
-| `qa-application-auditor` | Temporários e arquivos crescendo em disco |
+| `application-security-review` | Segredos, vazamento, varredura de histórico Git e proteção de dados (checklists referenciados) |
+| `application-performance-audit` | Temporários e arquivos crescendo em disco |
 | `observabilidade-logs` | Mascaramento em logs e pacote de diagnóstico sem dados pessoais |
 | `integracoes-externas` | Confirmar que só identificadores públicos saem para provedores |
 | `backup-recuperacao` | Local, proteção e retenção de backups; limitação de expurgo |
 | `migracoes-banco` | Cascatas/`ON DELETE` e anonimização em migrações |
 | `testes-e2e` | Fluxos de exclusão e exportação com dados fictícios |
 | `web-ux-acessibilidade` | Avisos, confirmações e mascaramento visual |
-| `documentacao-funcional` | Inventário de dados, limitações de exclusão e orientações ao usuário |
+| `documentation-review` | Inventário de dados, limitações de exclusão e orientações ao usuário |
 | `ci-cd-release` | Secret scanning e bloqueio de arquivos de dados no pipeline |
-| `software-engineering-refactoring` | Centralizar mascaramento/formatadores quando houver duplicação |
+| `code-refactoring` | Centralizar mascaramento/formatadores quando houver duplicação |

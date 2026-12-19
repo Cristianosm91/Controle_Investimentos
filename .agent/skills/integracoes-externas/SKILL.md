@@ -21,7 +21,7 @@ Aplica-se a integrações existentes e a toda nova integração ou alteração d
 ## Quando NÃO usar
 - Escolher, contratar ou avaliar termos de uso/licenciamento de provedores (fora de escopo).
 - Teste de carga ou de indisponibilidade contra o serviço real de terceiros (proibido).
-- Pentest de APIs → `qa-appsec`. Desempenho geral da aplicação → `qa-application-auditor`.
+- Pentest de APIs → `application-security-review`. Desempenho geral da aplicação → `application-performance-audit`.
 
 ---
 
@@ -68,9 +68,9 @@ Sem modo informado, use **`review`**. Pedido de "corrigir" sem modo → confirme
 
 Checklist completo e critérios de aceite: [references/checklist.md](references/checklist.md).
 Itens genéricos de resiliência já cobertos em
-[qa-appsec/checklists/resilience-and-availability.md](../qa-appsec/checklists/resilience-and-availability.md)
+[application-security-review/checklists/resilience-and-availability.md](../application-security-review/checklists/resilience-and-availability.md)
 e de rede/concorrência em
-[qa-application-auditor/references/performance-checklist.md](../qa-application-auditor/references/performance-checklist.md) — não duplicar, referenciar.
+[application-performance-audit/references/performance-checklist.md](../application-performance-audit/references/performance-checklist.md) — não duplicar, referenciar.
 
 Pontos que mais geram defeito em produção:
 - Chamada sem **timeout explícito** (connect e read) ou biblioteca sem timeout configurável usada sem proteção.
@@ -112,8 +112,8 @@ Severidade de referência: **Crítica** = dado falso exibido como verdadeiro (ze
 | Skill | Relação |
 |---|---|
 | `prontidao-producao` | Orquestrador/gate: consome o relatório desta skill no parecer de prontidão |
-| `qa-application-auditor` | Travamentos, consumo de rede/CPU, concorrência e carga **local** |
-| `qa-appsec` | Segredos, TLS, SSRF, dependências e cadeia de suprimentos |
+| `application-performance-audit` | Travamentos, consumo de rede/CPU, concorrência e carga **local** |
+| `application-security-review` | Segredos, TLS, SSRF, dependências e cadeia de suprimentos |
 | `observabilidade-logs` | Logs, métricas de duração de chamadas externas, status de jobs e health check |
 | `privacidade-dados` | Garantir que nenhum dado pessoal sai para provedores externos |
 | `calculos-financeiros-fiscais` | Impacto de dado ausente/antigo/zerado em cálculos |
@@ -121,5 +121,5 @@ Severidade de referência: **Crítica** = dado falso exibido como verdadeiro (ze
 | `testes-e2e` | Fluxos de atualização e telas de status com backend mockado |
 | `web-ux-acessibilidade` | Exibição de avisos de dado desatualizado e estados de erro |
 | `ci-cd-release` | Garantir que a suíte de contrato roda sem rede no pipeline |
-| `software-engineering-refactoring` | Extrair cliente HTTP comum/adaptadores quando a duplicação justificar |
-| `documentacao-funcional` | Documentar fontes, frequência e significado dos avisos ao usuário |
+| `code-refactoring` | Extrair cliente HTTP comum/adaptadores quando a duplicação justificar |
+| `documentation-review` | Documentar fontes, frequência e significado dos avisos ao usuário |

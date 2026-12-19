@@ -66,19 +66,20 @@ Carregue a skill correspondente antes de iniciar trabalho especializado.
 
 | Tarefa | Skill |
 |---|---|
-| Refatoração, arquitetura ou revisão técnica | `software-engineering-refactoring` |
+| Refatoração, arquitetura ou revisão técnica | `code-refactoring` |
 | Cálculos financeiros, fiscais ou arredondamento | `calculos-financeiros-fiscais` |
 | Schema, Alembic e migrações | `migracoes-banco` |
 | APIs externas, cotações e scraping | `integracoes-externas` |
-| Segurança, privacidade ou AppSec | `qa-appsec`, `privacidade-dados` |
+| Segurança, privacidade ou AppSec | `application-security-review`, `privacidade-dados` |
 | Logs, erros ou observabilidade | `observabilidade-logs` |
 | Backup, restauração ou integridade | `backup-recuperacao` |
-| Estabilidade, carga ou memória | `qa-application-auditor` |
+| Estabilidade, carga ou memória | `application-performance-audit` |
 | Prontidão para produção | `prontidao-producao` |
 | CI/CD, dependências ou release | `ci-cd-release` |
 | E2E com Playwright | `testes-e2e` |
-| UI web, acessibilidade e UX | `web-ux-acessibilidade`, `ux-produto-real`, `ux-ui-skill-consolidada` |
-| UI desktop Python ou titlebar | `app-ux` |
-| Documentação funcional | `documentacao-funcional` |
-| PDF, credenciais Windows ou redação de screenshots | `gerar-pdf`, `salvar-senha`, `redigir-dados-sensiveis` |
+| Design e implementação de UI web/mobile | `product-ui-design` |
+| Auditoria de acessibilidade e WCAG em SPA | `web-ux-acessibilidade` |
+| UI desktop Python ou titlebar | `desktop-app-ux` |
+| Documentação funcional | `documentation-review` |
+| PDF, credenciais Windows ou redação de screenshots | `gerar-pdf`, `dpapi-password-storage`, `image-data-masking` |
 | Git, commits, branches, merge ou tag | `git-workflow` |

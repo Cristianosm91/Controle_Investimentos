@@ -14,7 +14,7 @@ Complementa `git-workflow` (fluxo de branches e release no merge na `main`). Est
 - Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/): `Unreleased` no topo,
   seções `Adicionado`, `Alterado`, `Corrigido`, `Removido`, `Obsoleto`, `Segurança`.
 - Na release: mover `Unreleased` para `## [X.Y.Z] - AAAA-MM-DD`.
-- Toda funcionalidade visível ao usuário tem entrada (ver `documentacao-funcional`).
+- Toda funcionalidade visível ao usuário tem entrada (ver `documentation-review`).
 - Sem dados internos, nomes pessoais, caminhos de máquina ou valores reais.
 
 ## 3. Sequência (respeitando `git-workflow`)

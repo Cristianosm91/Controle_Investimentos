@@ -21,7 +21,7 @@ funcionalidades ou dados por iniciativa própria**.
 ## Quando NÃO usar
 - Desenho de modelo de dados novo ou mudança de regra de negócio (decisão do usuário).
 - Estratégia de backup/restauração em si → `backup-recuperacao`.
-- Tuning geral de consultas → `qa-application-auditor`.
+- Tuning geral de consultas → `application-performance-audit`.
 - Licenciamento, autenticação, multi-tenant, aspectos regulatórios/comerciais (fora de escopo).
 
 ---
@@ -122,10 +122,10 @@ convenção de nomes, mensagens; **Informativa** — melhoria.
 - `prontidao-producao` — gate orquestrador que aciona esta skill e consolida o parecer.
 - `backup-recuperacao` — backup antes de migrar; restauração de backups antigos migrando para `head`.
 - `calculos-financeiros-fiscais` — tipo/escala de colunas monetárias, tabelas de regras com vigência.
-- `qa-application-auditor` — duração e bloqueios de migrações longas.
-- `qa-appsec` — SQL dinâmico em migrações, permissões de arquivo do banco.
-- `software-engineering-refactoring` — organização de modelos sem alterar schema efetivo.
+- `application-performance-audit` — duração e bloqueios de migrações longas.
+- `application-security-review` — SQL dinâmico em migrações, permissões de arquivo do banco.
+- `code-refactoring` — organização de modelos sem alterar schema efetivo.
 - `ci-cd-release` — testes de migração e checagem de drift obrigatórios no pipeline.
 - `observabilidade-logs` — registro de versão de schema e de falhas de migração.
 - `privacidade-dados` — dados fictícios em cópias de teste.
-- `documentacao-funcional` — procedimento de atualização para o usuário.
+- `documentation-review` — procedimento de atualização para o usuário.

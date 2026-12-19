@@ -16,19 +16,19 @@ Justificativa objetiva (3–5 linhas).
 
 | # | Pilar | Skill | Status | Evidência | Achados abertos |
 |---|---|---|---|---|---|
-| 1 | Estabilidade e performance | qa-application-auditor | OK / Ressalva / Falha / N/A | [EXECUTADO] link | |
-| 2 | Segurança | qa-appsec | | | |
+| 1 | Estabilidade e performance | application-performance-audit | OK / Ressalva / Falha / N/A | [EXECUTADO] link | |
+| 2 | Segurança | application-security-review | | | |
 | 3 | Privacidade | privacidade-dados | | | |
 | 4 | Cálculos | calculos-financeiros-fiscais | | | |
 | 5 | Banco e migrações | migracoes-banco | | | |
 | 6 | Backup e recuperação | backup-recuperacao | | | |
 | 7 | Integrações externas | integracoes-externas | | | |
 | 8 | Observabilidade | observabilidade-logs | | | |
-| 9 | UX e acessibilidade | web-ux-acessibilidade / app-ux | | | |
+| 9 | UX e acessibilidade | web-ux-acessibilidade / desktop-app-ux | | | |
 | 10 | Testes E2E | testes-e2e | | | |
 | 11 | CI/CD e release | ci-cd-release / git-workflow | | | |
-| 12 | Documentação | documentacao-funcional | | | |
-| 13 | Manutenibilidade | software-engineering-refactoring | | | |
+| 12 | Documentação | documentation-review | | | |
+| 13 | Manutenibilidade | code-refactoring | | | |
 
 ## Achados consolidados
 

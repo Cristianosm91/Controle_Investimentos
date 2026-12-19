@@ -119,12 +119,12 @@ criptografia onde necessário; **Baixa** — documentação incompleta; **Inform
 - `prontidao-producao` — gate orquestrador que aciona esta skill e consolida o parecer.
 - `migracoes-banco` — backup antes de migrar; backups antigos migrando para `head`.
 - `calculos-financeiros-fiscais` — somatórios financeiros como critério de validação pós-restauração.
-- `qa-application-auditor` — disco cheio, concorrência, tempo de backup em volume.
-- `qa-appsec` — criptografia, permissões e local dos arquivos de backup.
+- `application-performance-audit` — disco cheio, concorrência, tempo de backup em volume.
+- `application-security-review` — criptografia, permissões e local dos arquivos de backup.
 - `privacidade-dados` — retenção, descarte e exposição de dados pessoais em backups.
 - `observabilidade-logs` — registro de sucesso/falha de backups e alertas.
 - `ci-cd-release` — teste de restauração automatizado no pipeline.
 - `testes-e2e` — fluxo de backup/restauração pela interface.
 - `web-ux-acessibilidade` — confirmação clara antes de restaurar e feedback de progresso.
-- `documentacao-funcional` — procedimento de backup/restauração para o usuário.
-- `software-engineering-refactoring` — isolar rotina de backup testável.
+- `documentation-review` — procedimento de backup/restauração para o usuário.
+- `code-refactoring` — isolar rotina de backup testável.

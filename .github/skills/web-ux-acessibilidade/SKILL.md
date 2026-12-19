@@ -10,7 +10,7 @@ Avalia se a interface web é **utilizável por qualquer pessoa, previsível e co
 conformidade WCAG 2.2 nível AA, estados de tela coerentes, formulários adequados ao pt-BR,
 responsividade e desempenho percebido. A skill **propõe**; não redesenha. Textos de domínio,
 decisões de layout e fluxos só mudam com confirmação explícita do usuário. Para apps desktop
-(PyQt/pywebview: barra de título, ícone, DPI) use `app-ux`.
+(PyQt/pywebview: barra de título, ícone, DPI) use `desktop-app-ux`.
 
 ## Quando usar
 - Revisar acessibilidade e UX de uma SPA antes de homologação/release.
@@ -19,7 +19,7 @@ decisões de layout e fluxos só mudam com confirmação explícita do usuário.
 - Configurar verificações automatizadas (axe-core, Lighthouse, eslint-plugin-jsx-a11y).
 
 ## Quando NÃO usar
-- Janela desktop, barra de título frameless, ícone `.ico`, DPI do Windows → `app-ux`.
+- Janela desktop, barra de título frameless, ícone `.ico`, DPI do Windows → `desktop-app-ux`.
 - Criar identidade visual/marca ou redesenhar telas sem pedido.
 - Testes funcionais de fluxo completo → `testes-e2e` (que reutiliza os checks desta skill).
 
@@ -36,7 +36,7 @@ decisões de layout e fluxos só mudam com confirmação explícita do usuário.
    verificadas antes/depois.
 4. **Diferenciar análise teórica de teste executado**: leitura de código ≠ teste com teclado,
    leitor de tela ou ferramenta. Ferramentas automáticas cobrem só parte do WCAG — declare isso.
-5. **Nunca usar dados reais/pessoais** em screenshots e testes (ver `redigir-dados-sensiveis`).
+5. **Nunca usar dados reais/pessoais** em screenshots e testes (ver `image-data-masking`).
 6. **ARIA só quando o HTML nativo não resolve** (primeira regra do ARIA).
 7. **Reutilizar o que existe**: tokens, componentes e padrões da própria app antes de propor novos.
 8. **Informar limitações** (sem leitor de tela, sem browser, app não sobe, dados indisponíveis).
@@ -58,7 +58,7 @@ decisões de layout e fluxos só mudam com confirmação explícita do usuário.
 1. **Descoberta** — framework, roteamento, biblioteca de componentes, tokens (CSS vars/tema),
    formatação (`Intl`, utilitários de moeda/data), gráficos, modais, tabelas, toasts.
 2. **Inventário de telas** — rotas/páginas e componentes compartilhados (reutilize o inventário
-   de `testes-e2e`/`documentacao-funcional` se existir).
+   de `testes-e2e`/`documentation-review` se existir).
 3. **Padrões de referência** — identifique como a app **já** faz: loading, vazio, erro, confirmação,
    máscara, botão primário. Inconsistência = desvio desse padrão dominante.
 4. **Revisão por área** — acessibilidade, estados, formulários, responsividade, desempenho
@@ -117,13 +117,13 @@ Relatório em `qa-report/web-ux-acessibilidade/` (não comitar sem pedido) com
 | Skill | Relação |
 |---|---|
 | `prontidao-producao` | Orquestrador: usa o parecer de UX/a11y como portão |
-| `app-ux` | UX de apps **desktop** (frameless, ícone, DPI) — complementar, não sobreposta |
+| `desktop-app-ux` | UX de apps **desktop** (frameless, ícone, DPI) — complementar, não sobreposta |
 | `testes-e2e` | Executa axe-core dentro dos cenários e valida estados de tela |
 | `ci-cd-release` | Inclui jsx-a11y/axe/Lighthouse CI como checks |
-| `documentacao-funcional` | Textos de ajuda in-app e consistência com a documentação |
+| `documentation-review` | Textos de ajuda in-app e consistência com a documentação |
 | `calculos-financeiros-fiscais` | Formatação e arredondamento exibidos devem refletir a regra de cálculo |
-| `qa-application-auditor` | Lentidão real de renderização, vazamentos no front-end |
-| `qa-appsec` / `privacidade-dados` | Exposição de dados na UI, mascaramento |
-| `redigir-dados-sensiveis` | Screenshots de evidência com dados fictícios |
-| `software-engineering-refactoring` | Extração de componentes compartilhados sem mudar comportamento |
+| `application-performance-audit` | Lentidão real de renderização, vazamentos no front-end |
+| `application-security-review` / `privacidade-dados` | Exposição de dados na UI, mascaramento |
+| `image-data-masking` | Screenshots de evidência com dados fictícios |
+| `code-refactoring` | Extração de componentes compartilhados sem mudar comportamento |
 | `git-workflow` + prompt `/commit-message` | Commits `fix(a11y)`/`style(...)` e fluxo de branches |

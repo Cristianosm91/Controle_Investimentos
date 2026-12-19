@@ -3,8 +3,8 @@
 Cada item reprovado vira achado `PRIV-XXX` com evidência (`arquivo:linha`, caminho, tipo de arquivo,
 saída de teste com dados fictícios) e proposta. Marque cada item como **OK · Achado · N/A · Não
 verificado** (com motivo). Canais de vazamento genéricos:
-[data-leakage-prevention](../../qa-appsec/checklists/data-leakage-prevention.md); segredos e proteção:
-[secrets-and-data-protection](../../qa-appsec/checklists/secrets-and-data-protection.md).
+[data-leakage-prevention](../../application-security-review/checklists/data-leakage-prevention.md); segredos e proteção:
+[secrets-and-data-protection](../../application-security-review/checklists/secrets-and-data-protection.md).
 
 > Escopo: práticas técnicas alinhadas aos princípios da LGPD. Processo jurídico/formal de
 > conformidade está fora de escopo e não deve ser afirmado pelo relatório.
@@ -53,7 +53,7 @@ verificado** (com motivo). Canais de vazamento genéricos:
 - [ ] Recomendação de criptografia de disco do SO (BitLocker/FileVault/LUKS) documentada.
 - [ ] Criptografia do banco (ex.: SQLCipher) apenas como **opção** avaliada, com impacto em backup/restauração.
 - [ ] Backups e exportações automáticas com retenção definida e no mesmo nível de proteção do banco.
-- [ ] Segredos da aplicação protegidos (ver checklist de segredos do `qa-appsec`).
+- [ ] Segredos da aplicação protegidos (ver checklist de segredos do `application-security-review`).
 
 ## 7. Fixtures, seeds e dados de teste
 - [ ] Fixtures, seeds, exemplos de documentação e dados de demo **somente fictícios**.
@@ -65,7 +65,7 @@ verificado** (com motivo). Canais de vazamento genéricos:
 ## 8. Higiene do repositório
 - [ ] `.gitignore` cobre: bancos (`*.db`, `*.sqlite*`, `*-wal`, `*-shm`), planilhas/extratos (`*.xlsx`, `*.xls`, `*.csv` de dados, `*.pdf` de extratos), backups (`*.bak`, `*.zip` de backup, pasta de backups), `.env*` (exceto exemplo sem valores), logs, exportações, `qa-report/`.
 - [ ] Verificar se algum desses arquivos **já está versionado** (`git ls-files` por extensão) e no histórico — sem abrir o conteúdo.
-- [ ] Secret scanning disponível (pre-commit/CI: `gitleaks`, `detect-secrets` ou equivalente) — detalhes no `qa-appsec`.
+- [ ] Secret scanning disponível (pre-commit/CI: `gitleaks`, `detect-secrets` ou equivalente) — detalhes no `application-security-review`.
 - [ ] Artefatos de build/instalador não embutem banco, planilhas ou configuração local.
 
 ## 9. Envio a serviços externos

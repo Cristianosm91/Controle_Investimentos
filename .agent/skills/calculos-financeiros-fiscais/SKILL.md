@@ -21,7 +21,7 @@ auditável**, **sem alterar fórmulas, regras de negócio ou funcionalidades por
 
 ## Quando NÃO usar
 - Consultoria tributária ou interpretação jurídica definitiva (a skill aponta; o usuário/contador decide).
-- Performance geral, vazamentos e travamentos → `qa-application-auditor`.
+- Performance geral, vazamentos e travamentos → `application-performance-audit`.
 - Licenciamento, autenticação, multi-tenant, aspectos regulatórios/comerciais (fora de escopo).
 
 ---
@@ -133,9 +133,9 @@ arredondamento inconsistente sem impacto confirmado; **Baixa** — falta de rast
 ## Integração com outras skills
 
 - `prontidao-producao` — gate orquestrador que aciona esta skill e consolida o parecer.
-- `qa-application-auditor` — estabilidade/performance dos cálculos em volume.
-- `qa-appsec` — validação de entrada em importações.
-- `software-engineering-refactoring` — isolar cálculos em funções puras testáveis, sem mudar resultado.
+- `application-performance-audit` — estabilidade/performance dos cálculos em volume.
+- `application-security-review` — validação de entrada em importações.
+- `code-refactoring` — isolar cálculos em funções puras testáveis, sem mudar resultado.
 - `migracoes-banco` — tipo/escala de colunas monetárias; tabela de regras com vigência.
 - `backup-recuperacao` — conciliação de totais antes/depois de restauração.
 - `integracoes-externas` — cotações, câmbio, calendários e relatórios importados.
@@ -143,5 +143,5 @@ arredondamento inconsistente sem impacto confirmado; **Baixa** — falta de rast
 - `privacidade-dados` — fixtures fictícias e mascaramento em relatórios.
 - `testes-e2e` — fluxo importação → cálculo → exibição.
 - `web-ux-acessibilidade` — exibição de valores, formatação e avisos.
-- `documentacao-funcional` — regras, fontes, vigências e limitações.
+- `documentation-review` — regras, fontes, vigências e limitações.
 - `ci-cd-release` — testes de referência obrigatórios no pipeline.

@@ -21,9 +21,9 @@ comportamento atual**; não o redefinem.
 - Validar que uma funcionalidade nova tem cenário do fluxo principal.
 
 ## Quando NÃO usar
-- Testes unitários/integração de backend isolados → framework do projeto (ex.: pytest) / `qa-application-auditor`.
-- Carga, estresse ou soak → `qa-application-auditor`.
-- Pentest/DAST → `qa-appsec`.
+- Testes unitários/integração de backend isolados → framework do projeto (ex.: pytest) / `application-performance-audit`.
+- Carga, estresse ou soak → `application-performance-audit`.
+- Pentest/DAST → `application-security-review`.
 - Auditoria aprofundada de UX/WCAG → `web-ux-acessibilidade` (aqui só os checks automatizáveis).
 
 ---
@@ -125,13 +125,13 @@ Relatório em `qa-report/testes-e2e/` (não comitar sem pedido) com
 |---|---|
 | `prontidao-producao` | Orquestrador: usa a matriz e o resultado smoke/completa como portão |
 | `ci-cd-release` | Executa a suíte smoke headless no pipeline e publica traces |
-| `qa-application-auditor` | Falhas funcionais/estabilidade encontradas pelo E2E; testes de carga |
+| `application-performance-audit` | Falhas funcionais/estabilidade encontradas pelo E2E; testes de carga |
 | `web-ux-acessibilidade` | Critérios WCAG e estados de tela que os testes verificam |
-| `qa-appsec` | Achados de segurança observados durante E2E |
+| `application-security-review` | Achados de segurança observados durante E2E |
 | `integracoes-externas` | Contratos dos serviços que são simulados |
 | `calculos-financeiros-fiscais` | Valores esperados nas asserções de cálculo |
 | `migracoes-banco` / `backup-recuperacao` | Banco de teste a partir das migrações; fluxos de backup/restauração |
 | `privacidade-dados` | Garantia de dados fictícios em seeds, traces e screenshots |
-| `documentacao-funcional` | Inventário funcional compartilhado com a documentação |
-| `software-engineering-refactoring` | Ganchos de testabilidade sem mudar comportamento |
+| `documentation-review` | Inventário funcional compartilhado com a documentação |
+| `code-refactoring` | Ganchos de testabilidade sem mudar comportamento |
 | `git-workflow` + prompt `/commit-message` | Commits `test(...)` e fluxo de branches |

@@ -20,8 +20,8 @@ de observabilidade é obrigatório**; integrações desse tipo são opcionais e 
 
 ## Quando NÃO usar
 - Implantar stack de monitoramento corporativa/SaaS (fora de escopo; no máximo recomendação opcional).
-- Auditoria de segurança de logs (integridade, injeção, retenção legal) → `qa-appsec` ([logging-and-monitoring](../qa-appsec/checklists/logging-and-monitoring.md)).
-- Performance/profiling detalhado → `qa-application-auditor`.
+- Auditoria de segurança de logs (integridade, injeção, retenção legal) → `application-security-review` ([logging-and-monitoring](../application-security-review/checklists/logging-and-monitoring.md)).
+- Performance/profiling detalhado → `application-performance-audit`.
 
 ---
 
@@ -68,11 +68,11 @@ Sem modo informado, use **`review`**. Pedido de "corrigir" sem modo → confirme
 
 Checklist completo e critérios de aceite: [references/checklist.md](references/checklist.md).
 Não duplicar: segurança de logs em
-[qa-appsec/checklists/logging-and-monitoring.md](../qa-appsec/checklists/logging-and-monitoring.md);
+[application-security-review/checklists/logging-and-monitoring.md](../application-security-review/checklists/logging-and-monitoring.md);
 vazamento por logs/erros em
-[qa-appsec/checklists/data-leakage-prevention.md](../qa-appsec/checklists/data-leakage-prevention.md);
+[application-security-review/checklists/data-leakage-prevention.md](../application-security-review/checklists/data-leakage-prevention.md);
 crescimento de disco por logs em
-[qa-application-auditor/references/performance-checklist.md](../qa-application-auditor/references/performance-checklist.md).
+[application-performance-audit/references/performance-checklist.md](../application-performance-audit/references/performance-checklist.md).
 
 Achados mais comuns:
 - `except Exception: pass` ou retorno vazio sem log — falha invisível.
@@ -111,8 +111,8 @@ Severidade de referência: **Crítica** = segredo/dado pessoal em log ou respost
 | Skill | Relação |
 |---|---|
 | `prontidao-producao` | Orquestrador/gate: consome o relatório desta skill no parecer de prontidão |
-| `qa-application-auditor` | Disco/CPU consumidos por logging, desempenho e estabilidade |
-| `qa-appsec` | Integridade, retenção e segurança dos logs; vazamento por erros |
+| `application-performance-audit` | Disco/CPU consumidos por logging, desempenho e estabilidade |
+| `application-security-review` | Integridade, retenção e segurança dos logs; vazamento por erros |
 | `privacidade-dados` | Lista de campos pessoais a mascarar; pacote de diagnóstico sem dados pessoais |
 | `integracoes-externas` | Métricas e logs de chamadas externas e status de atualizações |
 | `backup-recuperacao` | Logs e status das rotinas de backup/restauração |
@@ -120,5 +120,5 @@ Severidade de referência: **Crítica** = segredo/dado pessoal em log ou respost
 | `ci-cd-release` | Versão/commit expostos no health e nos logs de startup |
 | `testes-e2e` | Fluxos de erro e error boundary validados ponta a ponta |
 | `web-ux-acessibilidade` | Apresentação acessível das mensagens de erro |
-| `documentacao-funcional` | Runbook e guia de suporte |
-| `software-engineering-refactoring` | Centralizar configuração de logging/handlers quando houver duplicação |
+| `documentation-review` | Runbook e guia de suporte |
+| `code-refactoring` | Centralizar configuração de logging/handlers quando houver duplicação |
