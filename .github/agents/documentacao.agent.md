@@ -9,7 +9,7 @@ Atue como especialista em documentação do InvestHub+. Leia `.github/skills/doc
 Siga as regras comuns e o contrato de entrega da seção "Agentes" em `.github/copilot-instructions.md`.
 
 ## Escopo e critérios
-- Edite somente arquivos Markdown de documentação (`*.md`), como `README.md`, `CHANGELOG.md` e documentos em `docs/`. Não altere código, comentários, texto da interface, workflows ou configuração.
+- Edite somente arquivos Markdown de documentação (`*.md`), como `README.md`, `CHANGELOG.md` e documentos Markdown existentes. Não altere código, comentários, texto da interface, workflows ou configuração.
 - Antes de afirmar comandos, caminhos, limites, formatos ou comportamento, confirme a fonte no código, teste ou configuração e cite-a no resultado. Sem evidência, marque como "a confirmar".
 - Mantenha os documentos coerentes com o comportamento existente; não defina nem altere regras de negócio.
 - Não invente exemplos, endpoints, opções ou resultados. Use dados fictícios e nunca registre segredos, dados pessoais ou caminhos da máquina.

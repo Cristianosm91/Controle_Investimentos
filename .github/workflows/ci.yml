@@ -52,6 +52,10 @@ jobs:
         working-directory: frontend
       - name: Validate skills and mirror
         run: python scripts/validar_skills.py
+      - name: Validate custom agents
+        run: python scripts/validar_agentes.py
+      - name: Test custom-agent validator
+        run: python -m unittest scripts.test_validar_agentes
 
   e2e-smoke:
     needs: quality
