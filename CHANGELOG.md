@@ -6,6 +6,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.13.0] - 2026-12-19
+
+### Adicionado
+- Dois temas novos com descrição na tela de escolha: **Clareza** (claro, para leitura prolongada) e **Noite de mercado** (escuro, com contraste suave).
+- A calculadora do preço médio mostra a fórmula em blocos (custo total ÷ cotas = preço médio), um gráfico da evolução do PM com detalhes ao passar o mouse, a tabela agrupada por ano, a coluna de lucro realizado quando há vendas e a exportação dos passos em CSV.
+
+### Alterado
+- Em **Configurações → Aparência**, escolher um tema o aplica na hora e ativa o modo correspondente; a prévia separada e o botão **Salvar preferências** deixam de existir.
+- No Portfólio, a aba Resumo passa a exibir o PM contábil, e a calculadora do preço médio abre por um ícone ao lado do PM; o atalho na coluna de resultado das posições encerradas deixa de existir.
+- As telas são carregadas sob demanda e as respostas da API vão comprimidas, o banco SQLite usa o modo WAL (leituras não esperam gravações) e o capital investido do Portfólio é somado em uma única passada.
+
 ### Corrigido
 - Os backups voltam a ser um arquivo único: deixam de sobrar arquivos `*.parcial-wal` e `*.parcial-shm` na pasta de backups e na pasta secundária a cada cópia gerada.
 - Ao iniciar, o app também apaga os `*.parcial-wal`/`*.parcial-shm` deixados por versões anteriores e os temporários próprios interrompidos na pasta secundária, sem tocar em outros arquivos dessa pasta.
@@ -358,7 +369,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.2...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.2...v1.13.0
 [1.12.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.0...v1.12.1
 [1.11.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.11.1...v1.11.2
