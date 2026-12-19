@@ -34,6 +34,7 @@
 | Validar tipos E2E | `npm --prefix frontend run e2e:tipos` |
 | Sincronizar e validar skills | `.\.venv\Scripts\python.exe scripts\sincronizar_skills.py` e depois `.\.venv\Scripts\python.exe scripts\validar_skills.py` |
 | Iniciar uso normal / desenvolvimento | `.\iniciar.bat` / `.\dev.bat` |
+| Criar migração (em `backend`) | `..\.venv\Scripts\python.exe -m alembic revision --autogenerate -m "descricao"` |
 | Aplicar migrações (em `backend`) | `..\.venv\Scripts\python.exe -m alembic upgrade head` |
 
 Para criar uma migração, execute Alembic a partir de `backend` e revise manualmente
