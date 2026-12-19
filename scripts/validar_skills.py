@@ -1,8 +1,9 @@
-"""Valida as skills de .github/skills e o espelho .agent (cópia fiel de .github).
+"""Valida as skills de .github/skills, os demais .md de .github e o espelho .agent (cópia fiel de .github).
 
-Regras: SKILL.md presente, sem BOM, `name` igual ao nome da pasta, `description` preenchida com até
-1024 caracteres, SKILL.md com menos de 500 linhas, links relativos dos .md resolvendo e espelho idêntico
-à fonte. Uso: python scripts/validar_skills.py (sai com código 1 se houver problema).
+Regras: SKILL.md presente, `name` igual ao nome da pasta, `description` preenchida com até 1024
+caracteres e SKILL.md com menos de 500 linhas; todo .md de .github sem BOM e com links relativos
+resolvendo; espelho idêntico à fonte. Uso: python scripts/validar_skills.py (sai com código 1 se houver
+problema).
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-from sincronizar_skills import ESPELHO, IGNORADOS, RAIZ, SKILLS, diferencas
+from sincronizar_skills import ESPELHO, FONTE, IGNORADOS, RAIZ, SKILLS, diferencas
 
 BOM = b"\xef\xbb\xbf"
 LIMITE_DESCRICAO = 1024
@@ -72,6 +73,18 @@ def links_relativos(texto: str) -> list[tuple[int, str]]:
     return encontrados
 
 
+def _validar_markdown(md: Path, rotulo: str) -> list[str]:
+    """BOM e links relativos de um .md; `rotulo` identifica o arquivo nas mensagens."""
+    erros: list[str] = []
+    conteudo = md.read_bytes()
+    if conteudo.startswith(BOM):
+        erros.append(f"{rotulo}: começa com BOM")
+    for linha, destino in links_relativos(conteudo.decode("utf-8-sig")):
+        if not (md.parent / destino).exists():
+            erros.append(f"{rotulo}:{linha}: link quebrado -> {destino}")
+    return erros
+
+
 def validar_skill(pasta: Path) -> list[str]:
     erros: list[str] = []
     skill = pasta / "SKILL.md"
@@ -94,15 +107,8 @@ def validar_skill(pasta: Path) -> list[str]:
     if len(texto.splitlines()) >= LIMITE_LINHAS:
         erros.append(f"{pasta.name}/SKILL.md: {len(texto.splitlines())} linhas (deve ter menos de {LIMITE_LINHAS})")
     for md in sorted(pasta.rglob("*.md")):
-        if IGNORADOS.intersection(md.relative_to(pasta).parts):
-            continue
-        relativo = md.relative_to(SKILLS).as_posix()
-        conteudo = md.read_bytes()
-        if conteudo.startswith(BOM):
-            erros.append(f"{relativo}: começa com BOM")
-        for linha, destino in links_relativos(conteudo.decode("utf-8-sig")):
-            if not (md.parent / destino).exists():
-                erros.append(f"{relativo}:{linha}: link quebrado -> {destino}")
+        if not IGNORADOS.intersection(md.relative_to(pasta).parts):
+            erros.extend(_validar_markdown(md, md.relative_to(SKILLS).as_posix()))
     return erros
 
 
@@ -112,6 +118,10 @@ def validar() -> list[str]:
     erros: list[str] = []
     for pasta in sorted(p for p in SKILLS.iterdir() if p.is_dir()):
         erros.extend(validar_skill(pasta))
+    for md in sorted(FONTE.rglob("*.md")):
+        relativo = md.relative_to(FONTE)
+        if relativo.parts[0] != SKILLS.name and not IGNORADOS.intersection(relativo.parts):
+            erros.extend(_validar_markdown(md, md.relative_to(RAIZ).as_posix()))
     faltando, divergentes, sobrando = diferencas()
     espelho = ESPELHO.relative_to(RAIZ).as_posix()
     erros.extend(f"{espelho}: falta {r.as_posix()}" for r in faltando)
