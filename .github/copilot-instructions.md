@@ -96,6 +96,9 @@ Agentes especializados do Copilot ficam em `.github/agents/<nome>.agent.md` e de
 | Revisão | `revisor` | read, search | Depois da implementação, para revisar diff e evidências sem alterar arquivos |
 | Segurança | `seguranca-appsec` | read, search | Para revisão defensiva de segurança e privacidade, sem exploração nem correções |
 | Domínio financeiro | `dominio-financeiro` | read, search | Para validar cálculos financeiros ou fiscais contra referências independentes |
+| UX e acessibilidade | `ux-acessibilidade` | read, search, execute | Para auditar estados, teclado, contraste e consistência da interface sem alterar arquivos |
+| Release e CI | `release-devops` | read, search, edit, execute | Para revisar ou alterar automação de build, CI e release dentro do escopo aprovado |
+| Documentação | `documentacao` | read, search, edit | Para revisar ou atualizar documentação com base em evidência do código |
 
 No Copilot, `tools` aceita apenas aliases (`read`, `search`, `edit`, `execute`…): não há restrição por caminho nem allowlist de comandos. Os limites de escopo de cada agente são instruções; a garantia vem da confirmação de comandos no editor, dos testes e da CI.
 
