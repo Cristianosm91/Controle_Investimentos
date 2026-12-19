@@ -1,6 +1,6 @@
 ---
 name: testes-e2e
-description: 'Use para inventariar as funcionalidades de uma aplicação web (rotas, páginas, menus, ações) e criar, revisar ou executar testes end-to-end com Playwright (Python ou Node) dos fluxos críticos — dados fictícios isolados, serviços externos simulados, seletores estáveis, sem sleeps, trace/screenshot em falha, suítes smoke e completa, acessibilidade com axe-core, execução headless em CI, política de testes instáveis e matriz funcionalidade × cenário — sem alterar regras de negócio. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: E2E, end-to-end, Playwright, teste de interface, teste de fluxo, smoke, regressão visual, axe-core, data-testid, getByRole, flaky, teste instável, trace, headless, matriz de cobertura, cenário E2E.'
+description: 'Use para inventariar as funcionalidades de uma aplicação web e criar, revisar ou executar testes end-to-end com Playwright (Python ou Node) dos fluxos críticos: dados fictícios isolados, serviços externos simulados, seletores estáveis, sem sleeps, trace em falha, suítes smoke e completa, axe-core e execução headless em CI. Modos review (padrão, somente leitura), test e fix, sem alterar regras de negócio. Gatilhos: E2E, end-to-end, Playwright, smoke, data-testid, getByRole, flaky, matriz de cobertura.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 
@@ -134,4 +134,4 @@ Relatório em `qa-report/testes-e2e/` (não comitar sem pedido) com
 | `privacidade-dados` | Garantia de dados fictícios em seeds, traces e screenshots |
 | `documentacao-funcional` | Inventário funcional compartilhado com a documentação |
 | `software-engineering-refactoring` | Ganchos de testabilidade sem mudar comportamento |
-| `git-workflow` / `commit-message` | Commits `test(...)` e fluxo de branches |
+| `git-workflow` + prompt `/commit-message` | Commits `test(...)` e fluxo de branches |

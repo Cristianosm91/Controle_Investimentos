@@ -1,6 +1,6 @@
 ---
 name: qa-application-auditor
-description: 'Use ao auditar, revisar, testar ou corrigir aplicações (principalmente criadas/modificadas com IA) para achar falhas que causem travamento, congelamento, lentidão, vazamento de memória/threads/handles, consumo excessivo de CPU/disco/rede ou impacto no notebook/servidor — preservando 100% das funcionalidades e regras de negócio. Atua como equipe virtual (Arquiteto, QA, Automação de Testes, Performance, SRE, AppSec, Chaos). Modos review (padrão, não destrutivo), test, fix e full; gera qa-report/ com evidências e parecer APROVADO / APROVADO COM RESSALVAS / REPROVADO / INCONCLUSIVO. Palavras-gatilho: auditar aplicação, QA, testar app, revisão de código, plano de testes, teste de carga, estresse, soak, concorrência, memory leak, vazamento, travamento, congelamento, lentidão, performance, estabilidade, regressão, resiliência, chaos, segurança, parecer de qualidade.'
+description: 'Use ao auditar, testar ou corrigir aplicações (sobretudo feitas ou alteradas com IA) para achar travamento, congelamento, lentidão, vazamento de memória/threads/handles e consumo excessivo de CPU, disco ou rede, preservando funcionalidades e regras de negócio. Modos review (padrão), test, fix e full; gera qa-report/ com evidências e parecer APROVADO / APROVADO COM RESSALVAS / REPROVADO / INCONCLUSIVO. Gatilhos: QA, auditar aplicação, teste de carga, estresse, soak, concorrência, memory leak, performance, estabilidade, regressão.'
 argument-hint: '[modo: review | test | fix | full] [caminho do projeto] [foco opcional]'
 ---
 

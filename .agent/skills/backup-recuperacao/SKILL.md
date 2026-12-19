@@ -1,6 +1,6 @@
 ---
 name: backup-recuperacao
-description: 'Use ao auditar, testar ou validar backup e recuperação de dados de uma aplicação — definição de RPO/RTO, backups automáticos e manuais, retenção, verificação de integridade (PRAGMA integrity_check, pg_restore --list), testes periódicos de restauração em ambiente isolado, cópia antes de restaurar, restauração de backups de versões antigas do schema, criptografia e local de armazenamento, regra 3-2-1, backup de configuração, validação pós-restauração por contagens/somatórios, concorrência durante backup/restore e cenários de desastre — sem alterar regras de negócio por conta própria. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: backup, cópia de segurança, restauração, restore, recuperação, RPO, RTO, retenção, integrity_check, pg_dump, pg_restore, VACUUM INTO, sqlite backup API, 3-2-1, disaster recovery, desastre, banco corrompido, disco cheio, teste de restauração.'
+description: 'Use ao auditar, testar ou validar backup e restauração de dados: RPO/RTO, backups automáticos e manuais, retenção, verificação de integridade, teste de restauração isolado, restauração de backups de schema antigo e regra 3-2-1. Modos review (padrão, somente leitura), test e fix, sem alterar regras de negócio. Gatilhos: backup, restore, restauração, recuperação, integrity_check, pg_dump, VACUUM INTO, banco corrompido, disaster recovery.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 

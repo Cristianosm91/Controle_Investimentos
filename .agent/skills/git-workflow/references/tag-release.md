@@ -2,15 +2,23 @@
 
 ## Objetivo
 
-Padronizar como publicamos uma versão: validar em `homolog` → integrar em
-`main` → **no merge na `main`**: definir a versão, atualizar a fonte da versão e o
+Padronizar como publicamos uma versão: integrar em `main` (direto ou depois de
+validar em `homolog`, conforme o fluxo do projeto) → **no merge na `main` com
+mudança visível ao usuário**: definir a versão, atualizar a fonte da versão e o
 `CHANGELOG.md` e criar a tag `vX.Y.Z` → publicar a Release (opcional).
+
+### Quando há release
+
+| Merge na `main` contém | Resultado |
+|---|---|
+| `feat`, `fix`, `perf` ou `BREAKING CHANGE` | Nova versão: fonte da versão, `CHANGELOG.md` e tag `vX.Y.Z` no mesmo ciclo |
+| Só `docs`, `test`, `refactor`, `chore`, `ci`, `build` ou `style` | Sem versão nem tag; o que for relevante ao usuário fica em `## [Não lançado]` e sai na próxima release |
 
 Este guia conecta três peças:
 
 - [versionamento.md](versionamento.md) — decide qual é a próxima versão.
 - [commits.md](commits.md) — os `feat`/`fix` viram as linhas do changelog.
-- Este guia — leva a versão pelo fluxo de homologação até a Release.
+- Este guia — leva a versão do merge na `main` até a Release.
 
 ## 1. Definir a próxima versão
 
@@ -75,12 +83,18 @@ Dica para levantar o que entrou desde a última tag:
 git log v1.1.0..HEAD --pretty=format:"- %s"
 ```
 
-## 3. Validar em `homolog`
+## 3. Desenvolver e validar
 
 Desenvolva na branch correspondente à mudança (`feature/`, `refactor/`, `fix/`
-ou `docs/`) e faça o MR para `homolog` conforme [branches.md](branches.md).
-Durante o desenvolvimento, registre as mudanças em `## [Não lançado]` no
-`CHANGELOG.md`; a versão só é definida no merge para a `main`.
+ou `docs/`), conforme [branches.md](branches.md). Durante o desenvolvimento,
+registre as mudanças em `## [Não lançado]` no `CHANGELOG.md`; a versão só é
+definida no merge para a `main`.
+
+**Fluxo direto (padrão):** a branch nasce da `main` atualizada; rode os testes
+do projeto, publique a branch e integre-a na `main` por merge local
+fast-forward e push normal ([branches.md](branches.md#fluxo-direto-padrão)).
+
+**Fluxo com homologação (opcional):** a branch nasce da `homolog` e segue por MR:
 
 ```bash
 git checkout homolog
@@ -101,8 +115,10 @@ desenvolvimento e percorra novamente o fluxo até `homolog`.
 
 ## 4. Integrar na `main` e preparar a versão
 
-Com a homologação concluída, abra o MR `homolog` → `main`, com pelo menos
-**2 aprovações**. O merge na `main` é a release; no mesmo ciclo:
+Integre na `main` conforme o fluxo do projeto: no fluxo direto, merge local
+fast-forward e push normal; no fluxo com homologação, MR `homolog` → `main` com
+pelo menos **2 aprovações**, depois da homologação. Se o merge trouxer mudança
+visível ao usuário (ver "Quando há release"), no mesmo ciclo:
 
 1. Defina `X.Y.Z` (seção 1) a partir do que entrou desde a última tag.
 2. Atualize a fonte da versão (`__version__` e, se houver,
@@ -138,8 +154,9 @@ git ls-remote --tags origin v1.2.0
 ```
 
 Use sempre o prefixo `v` (ex.: `v1.2.0`), conforme
-[versionamento.md](versionamento.md). Não mova, recrie nem exclua uma tag já
-publicada sem autorização.
+[versionamento.md](versionamento.md). A tag deve apontar para um commit contido
+na `main` (`git merge-base --is-ancestor v1.2.0 main`). Não mova, recrie nem
+exclua uma tag já publicada sem autorização.
 
 ## 6. Publicar a Release (opcional)
 
@@ -178,9 +195,9 @@ release_job:
 
 ## Checklist de release
 
-- [ ] MR de desenvolvimento integrado em `homolog`.
-- [ ] Homologação realizada por 2 ou 3 pessoas, sem falhas pendentes.
-- [ ] MR `homolog` → `main` aprovado por pelo menos 2 pessoas e integrado.
+- [ ] Merge na `main` traz mudança visível ao usuário (senão, sem versão: fica em `[Não lançado]`).
+- [ ] Fluxo direto: branch integrada na `main` por merge fast-forward e push normal, com os testes passando.
+- [ ] Fluxo com homologação: MR de desenvolvimento integrado em `homolog`, homologação por 2 ou 3 pessoas sem falhas pendentes e MR `homolog` → `main` aprovado por pelo menos 2 pessoas e integrado.
 - [ ] Versão decidida conforme [versionamento.md](versionamento.md).
 - [ ] Fonte da versão atualizada (`__version__`, `package.json`, …) sem sobras da versão antiga.
 - [ ] `CHANGELOG.md` com a nova seção (data + itens), `[Não lançado]` vazio e links atualizados.

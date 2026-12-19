@@ -1,0 +1,71 @@
+/* tokens.css: esqueleto de tokens SEMÂNTICOS.
+   Não define paleta. Os fallbacks usam cores de sistema do navegador (Canvas, CanvasText,
+   AccentColor), que funcionam em claro e escuro, só para a interface renderizar.
+   Troque os valores de cor pela paleta do projeto; mantenha os NOMES dos papéis. */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Cor: papéis ───────────────────────────────────────────── */
+  --superficie-1: Canvas;                                       /* fundo da página */
+  --superficie-2: color-mix(in srgb, Canvas 96%, CanvasText);   /* cabeçalho de tabela, hover, painel recuado */
+  --superficie-sobreposta: Canvas;                              /* menu, diálogo (sempre opaca) */
+  --texto: CanvasText;
+  --texto-suave: color-mix(in srgb, CanvasText 68%, Canvas);    /* rótulos, apoio (manter contraste AA) */
+  --borda: color-mix(in srgb, CanvasText 16%, Canvas);          /* divisórias de 1px */
+  --borda-forte: color-mix(in srgb, CanvasText 38%, Canvas);    /* campos e controles */
+  --acao: AccentColor;                                          /* ação primária, seleção, foco */
+  --acao-texto: AccentColorText;
+  /* Feedback: definir na paleta. Nunca use só cor; sempre texto ou símbolo junto. */
+  --erro: CanvasText;
+  --aviso: CanvasText;
+  --sucesso: CanvasText;
+  --info: CanvasText;
+
+  /* ── Espaçamento (múltiplos de 4 px) ───────────────────────── */
+  --esp-1: 0.25rem;  --esp-2: 0.5rem;  --esp-3: 0.75rem;
+  --esp-4: 1rem;     --esp-5: 1.5rem;  --esp-6: 2rem;  --esp-7: 3rem;
+
+  /* ── Raio por papel (nunca um único valor para tudo) ───────── */
+  --raio-controle: 4px;      /* botão, campo, tag retangular */
+  --raio-painel: 6px;        /* tabela, painel, card */
+  --raio-sobreposto: 8px;    /* menu, diálogo */
+  --raio-pilula: 999px;      /* somente tag/status curto */
+
+  /* ── Tipografia ────────────────────────────────────────────── */
+  --fonte-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --texto-xs: 0.75rem;   --texto-sm: 0.8125rem;  --texto-md: 0.875rem;  /* base operacional */
+  --texto-lg: 1rem;      --titulo-sm: 1.125rem;  --titulo-md: 1.375rem; --titulo-lg: 1.75rem;
+  --lh-denso: 1.3;       /* tabelas, controles, rótulos */
+  --lh-corrido: 1.55;    /* texto corrido */
+  --peso-normal: 400;  --peso-medio: 500;  --peso-forte: 600;
+
+  /* ── Densidade e alvos ─────────────────────────────────────── */
+  --altura-linha-compacta: 1.75rem;   /* 28 px */
+  --altura-linha-padrao: 2.25rem;     /* 36 px */
+  --altura-controle: 2rem;            /* 32 px */
+  --alvo-toque: 2.75rem;              /* 44 px */
+
+  /* ── Elevação e movimento ──────────────────────────────────── */
+  --sombra-sobreposicao: 0 4px 12px rgb(0 0 0 / 0.14);  /* só menu e diálogo */
+  --dur-rapida: 120ms;
+}
+
+/* Telas de toque: controles com alvo maior */
+@media (pointer: coarse) {
+  :root { --altura-controle: var(--alvo-toque); }
+}
+
+/* Utilitários mínimos */
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--fonte-mono); font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

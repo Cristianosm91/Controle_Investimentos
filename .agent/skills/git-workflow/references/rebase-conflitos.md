@@ -3,8 +3,11 @@
 ## Objetivo
 
 Manter o histórico limpo e a sua branch de desenvolvimento sempre atualizada
-com `homolog` antes de abrir o Merge Request, sabendo resolver conflitos com
-segurança.
+com a branch base antes de integrá-la, sabendo resolver conflitos com segurança.
+
+> A branch base é a `main` no **fluxo direto** (padrão deste repositório) e a
+> `homolog` no **fluxo com homologação**. Os exemplos abaixo usam `homolog`; no
+> fluxo direto, troque `homolog` por `main` nos comandos.
 
 ---
 
@@ -18,9 +21,10 @@ avançou. Para incorporar o que mudou, há dois caminhos:
 - **Rebase** (`git rebase homolog`): **reaplica** os seus commits por cima de `homolog`
   atualizada, como se você tivesse começado agora. Histórico **linear e limpo**.
 
-> Regra da equipe: use **rebase para atualizar a sua branch** antes do MR.
-> **Nunca** faça rebase de uma branch compartilhada/já publicada que outra
-> pessoa esteja usando.
+> Regra da equipe: use **rebase para atualizar a sua branch** enquanto ela ainda
+> não foi publicada. Depois do push, prefira `git merge homolog`, que dispensa
+> force push (ver seção 4). **Nunca** faça rebase de uma branch
+> compartilhada/já publicada que outra pessoa esteja usando.
 
 ---
 
@@ -105,15 +109,22 @@ git rebase --abort
 
 ## 4. Publicar a branch após o rebase
 
-Como o rebase **reescreve** os commits, o push normal é recusado. Use o
-force **seguro**, que só sobrescreve se ninguém mais tiver empurrado nada:
+Como o rebase **reescreve** os commits, o push normal de uma branch que já
+estava publicada é recusado. Escolha, nesta ordem:
 
-```bash
-git push --force-with-lease
-```
+1. **Preferido — não reescrever:** se a branch já foi publicada, desfaça o
+   rebase (`git rebase --abort`, se ainda estiver em andamento) e atualize com
+   `git merge homolog`; depois, push normal.
+2. **Somente com autorização explícita** do responsável pelo repositório para
+   aquela operação, e apenas na sua branch de desenvolvimento não compartilhada:
 
-> ⚠️ Use `--force-with-lease`, **nunca** `--force` puro. O `--force` pode apagar
-> o trabalho de outra pessoa; o `--force-with-lease` aborta se o remoto mudou.
+   ```bash
+   git push --force-with-lease
+   ```
+
+> ⚠️ **Nunca** use `--force` puro e nunca force push em `main` ou `homolog`. O
+> `--force` pode apagar o trabalho de outra pessoa; o `--force-with-lease`
+> aborta se o remoto mudou, mas ainda reescreve o histórico publicado.
 
 ---
 
@@ -127,9 +138,11 @@ git push --force-with-lease
 
 ---
 
-## Checklist antes de abrir o Merge Request
+## Checklist antes de integrar (merge fast-forward ou Merge Request)
 
-- [ ] `git pull --rebase origin homolog` executado (branch atualizada).
+- [ ] Branch atualizada com a base (`main` ou `homolog`): rebase antes do
+      primeiro push ou `git merge` depois dele.
 - [ ] Conflitos resolvidos e testados.
-- [ ] Histórico limpo (sem commits de "merge homolog" desnecessários).
-- [ ] `git push --force-with-lease` feito (se houve rebase).
+- [ ] Histórico limpo (sem commits de merge desnecessários).
+- [ ] Branch publicada com push normal; `--force-with-lease` só se houve rebase
+      de branch já publicada **e** com autorização explícita.

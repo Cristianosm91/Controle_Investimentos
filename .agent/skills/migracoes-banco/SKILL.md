@@ -1,6 +1,6 @@
 ---
 name: migracoes-banco
-description: 'Use ao auditar, testar ou validar migrações de banco de dados (Alembic ou equivalente) de uma aplicação — cobertura de toda mudança de schema, upgrade/downgrade em banco vazio e em cópia com dados, migrações de dados idempotentes, operações destrutivas, limitações do SQLite (batch mode) × PostgreSQL, constraints, índices, chaves estrangeiras, defaults de colunas NOT NULL, drift entre modelos e migrações, convenções de nomes, backup antes de migrar, testes em CI e restauração de backups antigos — sem alterar regras de negócio por conta própria. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: migração, migration, Alembic, autogenerate, upgrade, downgrade, revision, head, schema, drift, DDL, ALTER TABLE, batch_alter_table, SQLite, PostgreSQL, constraint, índice, foreign key, NOT NULL, server_default, migração de dados, rollback de schema.'
+description: 'Use ao auditar, testar ou validar migrações de banco (Alembic ou equivalente): cobertura de toda mudança de schema, upgrade/downgrade em banco vazio e com dados, migrações de dados idempotentes, operações destrutivas, SQLite batch mode × PostgreSQL, constraints, defaults NOT NULL e drift entre modelos e migrações. Modos review (padrão, somente leitura), test e fix, sem alterar regras de negócio. Gatilhos: migração, Alembic, autogenerate, upgrade, downgrade, revision, schema, drift, ALTER TABLE, batch_alter_table.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 

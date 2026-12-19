@@ -1,4 +1,4 @@
-﻿---
+---
 name: app-ux
 description: 'Use ao criar ou editar a interface (UI) de apps desktop em Python — pywebview, PyQt5 com QWebEngine ou widgets nativos. Abrange barra de título frameless, ícone .ico, controles de janela, cantos arredondados, redimensionamento, responsividade e escala DPI, versão no header, padrão visual, design tokens, tema claro/escuro, layout, cards e botões. Gatilhos: barra de título, titlebar, frameless, ícone .ico, WM_SETICON, QSizeGrip, AppUserModelID, DPI, design tokens, tema, dark mode, layout, cards, botões, versão no header.'
 ---
@@ -18,10 +18,10 @@ QWebEngine ou PyQt5 de widgets nativos. Consulte as fontes de verdade em
 
 ## Fontes de verdade
 
-- Tokens visuais e temas: [docs/ux/design-tokens.md](../../../references/design-tokens.md)
-- Barra de título e ícone: [docs/ux/barra-de-titulo.md](../../../references/barra-de-titulo.md)
-- Versão no header: [docs/ux/versao-header.md](../../../references/versao-header.md)
-- Responsividade e DPI: [docs/ux/responsividade-dpi.md](../../../references/responsividade-dpi.md)
+- Tokens visuais e temas: [references/design-tokens.md](references/design-tokens.md)
+- Barra de título e ícone: [references/barra-de-titulo.md](references/barra-de-titulo.md)
+- Versão no header: [references/versao-header.md](references/versao-header.md)
+- Responsividade e DPI: [references/responsividade-dpi.md](references/responsividade-dpi.md)
 
 ## Regra 0 — Escopo (prioridade máxima)
 
@@ -39,7 +39,7 @@ QWebEngine ou PyQt5 de widgets nativos. Consulte as fontes de verdade em
 - Centralize cores, tipografia, espaçamento, raios, sombras e estados em
   variáveis CSS ou em `theme.py` no Qt. Não use valores hexadecimais soltos nos
   componentes; consuma os tokens definidos em
-  [design-tokens.md](../../../references/design-tokens.md).
+  [design-tokens.md](references/design-tokens.md).
 - Use a mesma escala de tokens nos temas claro e escuro, variando somente seus
   valores.
 - Use Segoe UI Variable, com fallback para Segoe UI, e escala tipográfica de

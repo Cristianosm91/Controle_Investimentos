@@ -1,6 +1,6 @@
 ---
 name: ci-cd-release
-description: 'Use ao criar, revisar ou validar pipeline de CI/CD como código (GitHub Actions ou GitLab CI) e o processo de release de uma aplicação — lint, checagem de tipos, testes unitários/integração, verificação de migrações, build do frontend, smoke E2E, auditoria de dependências, varredura de segredos, SBOM, dependências fixadas, checks obrigatórios antes do merge, versão em fonte única, CHANGELOG, tag vX.Y.Z, artefatos e notas de release — sem alterar regras de negócio. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: CI, CD, pipeline, GitHub Actions, GitLab CI, workflow, .gitlab-ci.yml, required checks, pip-audit, npm audit, gitleaks, SBOM, cyclonedx, Dependabot, Renovate, lockfile, hashes, cache, release, tag, changelog, notas de release, artefato.'
+description: 'Use ao criar, revisar ou validar pipeline de CI/CD (GitHub Actions ou GitLab CI) e o processo de release: lint, tipos, testes, migrações, build, smoke E2E, auditoria de dependências, varredura de segredos, SBOM, checks obrigatórios, versão em fonte única, CHANGELOG e tag. Modos review (padrão, somente leitura), test e fix, sem alterar regras de negócio. Gatilhos: CI, pipeline, workflow, required checks, pip-audit, npm audit, gitleaks, Dependabot, lockfile, release, artefato.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 
@@ -20,7 +20,7 @@ funcionalidades nem regras de negócio: o pipeline apenas **verifica** o que já
 - Validar se uma nova funcionalidade está coberta pelos portões do pipeline.
 
 ## Quando NÃO usar
-- Escrever mensagens de commit, nomear branches ou executar merge/push → `git-workflow` / `commit-message`.
+- Escrever mensagens de commit, nomear branches ou executar merge/push → `git-workflow` (mensagem pronta: prompt `/commit-message`).
 - Deploy em infraestrutura de terceiros, publicação em lojas, licenciamento ou distribuição comercial.
 - Corrigir falhas funcionais apontadas pelo pipeline → `qa-application-auditor` (modo `fix`).
 
@@ -121,7 +121,7 @@ paridade local × CI; evidências em `qa-report/ci-cd-release/evidencias/`.
 | Skill | Relação |
 |---|---|
 | `prontidao-producao` | Orquestrador: consome o parecer desta skill como portão de CI/release |
-| `git-workflow` / `commit-message` | Fluxo de branches, tags e commits — esta skill **não altera** essas regras |
+| `git-workflow` + prompt `/commit-message` | Fluxo de branches, tags e commits — esta skill **não altera** essas regras |
 | `qa-application-auditor` | Corrige falhas funcionais/estabilidade reveladas pelo pipeline |
 | `qa-appsec` | Aprofunda achados de dependências, segredos e cadeia de suprimentos |
 | `testes-e2e` | Fornece a suíte smoke executada no pipeline |

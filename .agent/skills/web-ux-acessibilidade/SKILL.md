@@ -1,6 +1,6 @@
 ---
 name: web-ux-acessibilidade
-description: 'Use para revisar, testar ou (com confirmação) ajustar UX e acessibilidade de aplicações web SPA (React, Vue, Angular etc.) — WCAG 2.2 AA (teclado, foco visível, foco preso em modais, rótulos, contraste, ARIA só quando necessário, tabelas com cabeçalhos, gráficos com alternativa textual, não depender só de cor), estados de carregamento/vazio/erro/dados desatualizados, mensagens de erro acionáveis, confirmação de ações destrutivas, formulários com formatos pt-BR (vírgula decimal, moeda, data), responsividade, zoom 200%, desempenho percebido, consistência de componentes e microtextos — sem alterar textos de domínio, layout ou fluxos sem confirmação. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: acessibilidade, a11y, WCAG, axe, Lighthouse, jsx-a11y, contraste, foco, teclado, leitor de tela, ARIA, estado vazio, skeleton, loading, mensagem de erro, confirmação, formulário, máscara, vírgula decimal, responsividade, zoom, microtexto, UX web.'
+description: 'Use para revisar, testar ou (com confirmação) ajustar UX e acessibilidade de SPAs web (React, Vue, Angular): WCAG 2.2 AA (teclado, foco, rótulos, contraste, ARIA, tabelas e gráficos acessíveis), estados de carregamento/vazio/erro, mensagens acionáveis, confirmação de ações destrutivas, formulários pt-BR, responsividade e zoom 200%. Modos review (padrão, somente leitura), test e fix, sem alterar textos de domínio, layout ou fluxos sem confirmação. Gatilhos: acessibilidade, a11y, WCAG, axe, contraste, foco, leitor de tela, estado vazio, vírgula decimal, microtexto.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 
@@ -126,4 +126,4 @@ Relatório em `qa-report/web-ux-acessibilidade/` (não comitar sem pedido) com
 | `qa-appsec` / `privacidade-dados` | Exposição de dados na UI, mascaramento |
 | `redigir-dados-sensiveis` | Screenshots de evidência com dados fictícios |
 | `software-engineering-refactoring` | Extração de componentes compartilhados sem mudar comportamento |
-| `git-workflow` / `commit-message` | Commits `fix(a11y)`/`style(...)` e fluxo de branches |
+| `git-workflow` + prompt `/commit-message` | Commits `fix(a11y)`/`style(...)` e fluxo de branches |

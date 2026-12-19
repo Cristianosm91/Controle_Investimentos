@@ -1,6 +1,6 @@
 ---
 name: calculos-financeiros-fiscais
-description: 'Use ao auditar, testar ou validar cálculos financeiros e fiscais de uma aplicação (existentes ou novos) — precisão Decimal × float, arredondamento, câmbio, preço médio, eventos corporativos, rentabilidade (TWR, TIR/XIRR), taxas, regras tributárias com vigência, isenções, compensação de prejuízo, acúmulo de valor mínimo, calendário de dias úteis, testes de referência, testes de propriedade, conciliação e rastreabilidade — sem alterar fórmulas ou regras de negócio por conta própria. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: cálculo financeiro, cálculo fiscal, imposto, IR, alíquota, isenção, prejuízo a compensar, DARF, preço médio, rentabilidade, TWR, TIR, XIRR, arredondamento, Decimal, float, câmbio, cotação, desdobramento, bonificação, grupamento, dias úteis, feriados, vigência, teste de referência, golden test, hypothesis, conciliação.'
+description: 'Use ao auditar, testar ou validar cálculos financeiros e fiscais: preço médio, eventos corporativos, IR, DARF, isenções, prejuízo a compensar, rentabilidade (TWR, XIRR), câmbio, dias úteis e vigência de regras, com Decimal e arredondamento corretos. Modos review (padrão, somente leitura), test e fix, sem alterar fórmulas ou regras de negócio por conta própria. Gatilhos: imposto, alíquota, preço médio, rentabilidade, arredondamento, Decimal × float, golden test, conciliação.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 

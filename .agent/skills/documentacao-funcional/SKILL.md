@@ -1,6 +1,6 @@
 ---
 name: documentacao-funcional
-description: 'Use para revisar, validar ou (com confirmação) atualizar a documentação de uma aplicação para que acompanhe as funcionalidades reais — README (instalação, configuração, uso), CHANGELOG no estilo Keep a Changelog, FAQ/solução de problemas, regras de cálculo, documentação de API (OpenAPI com descrições e exemplos), textos de ajuda na interface, ADRs, runbook de operação (iniciar, parar, atualizar, backup, restaurar), limitações e avisos — com verificação de divergência documentação × código, sem inventar comportamento. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: documentação, README, CHANGELOG, Keep a Changelog, FAQ, troubleshooting, solução de problemas, regras de cálculo, OpenAPI, Swagger, docstring, ajuda in-app, tooltip, ADR, decisão de arquitetura, runbook, operação, limitações, aviso, drift, documentação desatualizada.'
+description: 'Use para revisar, validar ou (com confirmação) atualizar a documentação para que acompanhe o código real: README, CHANGELOG (Keep a Changelog), FAQ, regras de cálculo, OpenAPI, ajuda na interface, ADRs, runbook e limitações, sem inventar comportamento. Modos review (padrão, somente leitura), test e fix. Gatilhos: documentação, README, CHANGELOG, FAQ, troubleshooting, OpenAPI, Swagger, tooltip, ADR, runbook, documentação desatualizada.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 
@@ -19,7 +19,7 @@ documentação de comportamento inexistente ou diferente — e propõe atualiza�
 - Melhorar descrições/exemplos do OpenAPI sem alterar contratos.
 
 ## Quando NÃO usar
-- Mensagens de commit, branches e tags → `git-workflow` / `commit-message`.
+- Mensagens de commit, branches e tags → `git-workflow` (mensagem pronta: prompt `/commit-message`).
 - Termos legais, licenciamento, contratos ou material comercial (fora do escopo).
 - Definir/alterar regra de negócio — aqui só se documenta o que existe.
 
@@ -124,7 +124,7 @@ Relatório em `qa-report/documentacao-funcional/` (não comitar sem pedido) com
 |---|---|
 | `prontidao-producao` | Orquestrador: usa a matriz de documentação como portão |
 | `ci-cd-release` | CHANGELOG e notas de release; versão em fonte única |
-| `git-workflow` / `commit-message` | Commits `docs(...)`, branch `docs/...`, tag e changelog |
+| `git-workflow` + prompt `/commit-message` | Commits `docs(...)`, branch `docs/...`, tag e changelog |
 | `testes-e2e` | Inventário funcional compartilhado; comportamento confirmado por execução |
 | `calculos-financeiros-fiscais` | Fonte das regras de cálculo documentadas |
 | `backup-recuperacao` / `migracoes-banco` | Procedimentos do runbook |

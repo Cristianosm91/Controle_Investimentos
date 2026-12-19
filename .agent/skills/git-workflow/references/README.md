@@ -1,8 +1,8 @@
 # Git / GitLab — Fluxo de trabalho da equipe
 
 Pasta com as regras relacionadas a **branches, commits, versionamento
-e integração via GitLab**. É a fonte única desses guias em `Guia/`; a skill
-correspondente fica em [.github/skills/git-workflow](../../.github/skills/git-workflow/SKILL.md).
+e integração via GitLab ou GitHub**. É a fonte única desses guias; a skill
+correspondente fica em [git-workflow](../SKILL.md).
 
 > **Usa GitHub?** As regras são as mesmas; troque MR por Pull Request e "protected branches" por
 > branch protection rules/rulesets. A tabela de equivalência está na skill `git-workflow`.
@@ -35,18 +35,32 @@ Se você já conhece Git, pule direto para o [Índice](#conteúdo).
 | **Repositório** (repo) | A pasta do projeto inteira, com todo o histórico. |
 | **Commit** | Um "ponto de salvamento" com uma mensagem explicando o que mudou. |
 | **Branch** | Uma "linha do tempo paralela" para você mexer sem quebrar a dos outros. |
-| **`homolog`** | A branch de homologação, destino dos MRs de desenvolvimento. |
-| **`main`** | A branch **oficial**, protegida e destino somente do MR de `homolog`. |
+| **`homolog`** | A branch de homologação, destino dos MRs de desenvolvimento (só no fluxo com homologação). |
+| **`main`** | A branch **oficial**: recebe a branch da tarefa (fluxo direto) ou o MR de `homolog` (fluxo com homologação). |
 | **Push** | Enviar seus commits da máquina para o GitLab (a nuvem). |
 | **Merge Request (MR)** | Pedido para revisar e integrar uma mudança em `homolog` ou `main`, conforme o fluxo. |
 
 ### Por que não trabalhar direto na `main`?
 
-Porque `homolog` e `main` são branches compartilhadas e protegidas. Cada tarefa
-ganha uma branch própria; o MR leva a mudança para homologação e, depois dos
-testes e aprovações, outro MR leva `homolog` para `main`.
+Porque a `main` é a linha oficial: cada tarefa ganha uma branch própria e só
+entra na `main` depois de testada. No **fluxo direto** (padrão deste
+repositório), a branch é integrada na `main` por merge fast-forward. No **fluxo
+com homologação**, o MR leva a mudança para `homolog` e, depois dos testes e
+aprovações, outro MR leva `homolog` para `main`.
 
 ### O fluxo do dia a dia (a rotina que se repete)
+
+Fluxo direto (padrão):
+
+```text
+Atualizo main
+  → crio feature/ | refactor/ | fix/ | docs/
+  → desenvolvo, commito, testo e recebo revisão do agente
+  → publico a branch e faço merge fast-forward na main + push
+  → se houver feat/fix/perf: versão, CHANGELOG e tag vX.Y.Z
+```
+
+Fluxo com homologação (opcional):
 
 ```text
 Atualizo homolog
@@ -55,7 +69,7 @@ Atualizo homolog
   → MR para homolog
   → 2 ou 3 pessoas testam (homologação)
   → MR homolog → main (mínimo de 2 aprovações)
-  → no merge na main: versão, CHANGELOG e tag vX.Y.Z
+  → no merge na main com feat/fix/perf: versão, CHANGELOG e tag vX.Y.Z
 ```
 
 Consulte [branches.md](branches.md) para o fluxo completo e as exceções.
@@ -109,18 +123,41 @@ git push origin feature/x  # envio para o GitLab
 
 | Documento | Assunto |
 |---|---|
-| [branches.md](branches.md) | Nomenclatura (`feature/`, `refactor/`, `fix/`, `docs/`) e fluxo `homolog` → `main` |
+| [branches.md](branches.md) | Nomenclatura (`feature/`, `refactor/`, `fix/`, `docs/`) e fluxos direto e `homolog` → `main` |
 | [commits.md](commits.md) | Mensagens no padrão Conventional Commits (tipos, escopo, corpo, exemplos) |
 | [versionamento.md](versionamento.md) | Versionamento `MAJOR.MINOR.CORREÇÃO`, tags e changelog |
 | [protecao-main.md](protecao-main.md) | Bloqueio de push em `homolog` e `main` (GitLab + confirmação pela skill) |
 | [rebase-conflitos.md](rebase-conflitos.md) | Atualizar branch com rebase e resolver conflitos com segurança |
 | [autenticacao.md](autenticacao.md) | Autenticação por SSH/PAT e commits assinados (selo *Verified*) |
 | [tag-release.md](tag-release.md) | Fluxo de tag `vX.Y.Z` e Release ligado ao `CHANGELOG.md` e ao versionamento |
-| [.github/skills/git-workflow/SKILL.md](../../.github/skills/git-workflow/SKILL.md) | Skill de commits (gerar/validar mensagem) + branches + versão |
+| [SKILL.md](../SKILL.md) | Skill de commits (gerar/validar mensagem) + branches + versão |
 
 ---
 
-## Fluxo resumido (desenvolvimento → homologação → produção)
+## Fluxo resumido — direto (padrão)
+
+```bash
+# 1. Atualizar a main
+git checkout main
+git pull --ff-only origin main
+
+# 2. Criar a branch da tarefa
+git checkout -b feature/exportacao-csv
+
+# 3. Desenvolver, testar e commitar no padrão
+git add .
+git commit -m "feat(export): adiciona exportação para CSV"
+
+# 4. Publicar a branch e integrá-la na main (fast-forward)
+git push -u origin feature/exportacao-csv
+git checkout main
+git merge --ff-only feature/exportacao-csv
+git push origin main
+
+# 5. Com feat/fix/perf: atualizar versão e CHANGELOG e criar a tag vX.Y.Z
+```
+
+## Fluxo resumido — com homologação (opcional)
 
 ```bash
 # 1. Atualizar homolog
@@ -140,7 +177,7 @@ git push origin feature/exportacao-csv
 # 5. Abrir MR feature/... -> homolog
 # 6. Após merge em homolog, 2 ou 3 pessoas testam e aprovam
 # 7. Abrir MR homolog -> main (mínimo de 2 aprovações)
-# 8. No merge na main: atualizar versão e CHANGELOG e criar a tag vX.Y.Z
+# 8. No merge na main com feat/fix/perf: atualizar versão e CHANGELOG e criar a tag vX.Y.Z
 ```
 
 ---

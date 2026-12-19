@@ -126,8 +126,11 @@ CHANGELOG.md
 
 # Publicação de uma versão
 
-A versão publicada é identificada pela tag `vX.Y.Z`. Todo merge na `main` é
-uma release e, no mesmo ciclo:
+A versão publicada é identificada pela tag `vX.Y.Z`. Todo merge na `main` com
+mudança visível ao usuário (`feat`, `fix`, `perf` ou `BREAKING CHANGE`) é uma
+release. Merges só de manutenção (`docs`, `test`, `refactor`, `chore`, `ci`,
+`build`, `style`) não geram versão: o que for relevante fica em
+`## [Não lançado]` até a próxima release. Quando há release, no mesmo ciclo:
 
 1. a versão é definida pela regra `MAJOR.MINOR.CORREÇÃO` acima;
 2. a fonte da versão é atualizada (`__version__` e, se houver, `package.json`);
