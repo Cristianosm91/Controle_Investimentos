@@ -231,17 +231,23 @@ def _limpar(banco: Path, tipo: str, manter: int, preservar: Path | None = None) 
 
 
 def limpar_parciais(banco: Path) -> int:
-    """Remove restos (`*.parcial`) de backups/envios interrompidos pelo encerramento do app."""
-    pasta = pasta_backups(banco)
-    if not pasta.is_dir():
-        return 0
+    """Remove restos de backups/envios interrompidos e os -wal/-shm órfãos deixados por versões anteriores."""
+    pastas = [(pasta_backups(banco), ("*.parcial", "*.parcial-wal", "*.parcial-shm"))]
+    secundaria = pasta_copia()
+    if secundaria is not None:
+        # A pasta secundária é escolhida pelo usuário: só toca nos temporários que o próprio app cria.
+        pastas.append((secundaria, tuple(f"{PREFIXO}*.db.parcial{s}" for s in ("", "-wal", "-shm"))))
     removidos = 0
-    for arquivo in pasta.glob("*.parcial"):
-        if arquivo.is_file():
-            arquivo.unlink(missing_ok=True)
-            removidos += 1
+    for pasta, padroes in pastas:
+        if not pasta.is_dir():
+            continue
+        for padrao in padroes:
+            for arquivo in pasta.glob(padrao):
+                if arquivo.is_file():
+                    arquivo.unlink(missing_ok=True)
+                    removidos += 1
     if removidos:
-        log.info("%d arquivo(s) .parcial removido(s) de %s", removidos, pasta)
+        log.info("%d arquivo(s) parcial(is) removido(s) das pastas de backup", removidos)
     return removidos
 
 

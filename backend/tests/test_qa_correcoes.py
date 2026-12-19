@@ -183,3 +183,25 @@ def test_limpar_parciais_remove_restos_de_execucao_interrompida(banco):
     assert backup.limpar_parciais(banco) == 2
     assert not any(r.exists() for r in restos)
     assert valido.is_file()
+
+
+def test_limpar_parciais_remove_wal_shm_orfaos_nas_duas_pastas(banco, tmp_path, monkeypatch):
+    secundaria = tmp_path / "secundaria"
+    monkeypatch.setattr(settings, "backup_copia_dir", str(secundaria))
+    valido = backup.gerar(banco, "manual")
+    pasta = backup.pasta_backups(banco)
+    orfaos = [
+        pasta / "investhub-20260101-000000-manual.parcial-wal",
+        pasta / "investhub-20260101-000000-manual.parcial-shm",
+        secundaria / "investhub-20260101-000000-manual.db.parcial",
+        secundaria / "investhub-20260101-000000-manual.db.parcial-wal",
+        secundaria / "investhub-20260101-000000-manual.db.parcial-shm",
+    ]
+    alheio = secundaria / "planilha-do-usuario.parcial-wal"
+    for arquivo in [*orfaos, alheio]:
+        arquivo.write_bytes(b"")
+    assert backup.limpar_parciais(banco) == 5
+    assert not any(o.exists() for o in orfaos)
+    assert alheio.is_file()
+    assert valido.is_file()
+    assert (secundaria / valido.name).is_file()

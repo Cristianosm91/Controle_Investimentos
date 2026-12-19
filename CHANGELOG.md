@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Corrigido
 - Os backups voltam a ser um arquivo único: deixam de sobrar arquivos `*.parcial-wal` e `*.parcial-shm` na pasta de backups e na pasta secundária a cada cópia gerada.
+- Ao iniciar, o app também apaga os `*.parcial-wal`/`*.parcial-shm` deixados por versões anteriores e os temporários próprios interrompidos na pasta secundária, sem tocar em outros arquivos dessa pasta.
 
 ## [1.12.2] - 2026-12-11
 
