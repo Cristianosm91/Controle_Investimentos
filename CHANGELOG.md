@@ -6,6 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.13.1] - 2026-12-19
+
+### Segurança
+- Atualiza o React Router (`react-router-dom`) de 6.30.6 para 7.18.8, corrigindo vulnerabilidades conhecidas da linha 6.x, como a de lentidão por expressão regular (ReDoS, GHSA-x8j4-g9rr-8j87). A navegação e as telas não mudam.
+
 ## [1.13.0] - 2026-12-19
 
 ### Adicionado
@@ -369,7 +374,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.0...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.1...HEAD
+[1.13.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.2...v1.13.0
 [1.12.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.0...v1.12.1
