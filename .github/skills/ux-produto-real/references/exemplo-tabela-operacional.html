@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operações — exemplo de tela operacional</title>
+<style>
+/* Tokens: subconjunto de references/tokens.css. Valores de cor são fallbacks de sistema; use a paleta do projeto. */
+:root {
+  color-scheme: light dark;
+  --superficie-1: Canvas;
+  --superficie-2: color-mix(in srgb, Canvas 96%, CanvasText);
+  --texto: CanvasText;
+  --texto-suave: color-mix(in srgb, CanvasText 68%, Canvas);
+  --borda: color-mix(in srgb, CanvasText 16%, Canvas);
+  --borda-forte: color-mix(in srgb, CanvasText 38%, Canvas);
+  --acao: AccentColor;
+  --acao-texto: AccentColorText;
+  --erro: CanvasText;
+  --sucesso: CanvasText;
+  --aviso: CanvasText;
+  --esp-1: .25rem; --esp-2: .5rem; --esp-3: .75rem; --esp-4: 1rem; --esp-5: 1.5rem; --esp-6: 2rem;
+  --raio-controle: 4px; --raio-painel: 6px;
+  --fonte-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --texto-xs: .75rem; --texto-sm: .8125rem; --texto-md: .875rem; --titulo-sm: 1.125rem; --titulo-md: 1.375rem;
+  --lh-denso: 1.3; --lh-corrido: 1.55;
+  --altura-controle: 2rem;
+}
+@media (pointer: coarse) { :root { --altura-controle: 2.75rem; } }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--superficie-1); color: var(--texto); font: var(--texto-md)/var(--lh-corrido) var(--fonte-ui); }
+:focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.pagina { max-width: 75rem; margin: 0 auto; padding: var(--esp-5) var(--esp-4) var(--esp-6); }
+.cabecalho { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--esp-2) var(--esp-4); margin-bottom: var(--esp-4); }
+h1 { margin: 0; font-size: var(--titulo-md); font-weight: 600; line-height: 1.2; }
+h2 { margin: var(--esp-6) 0 var(--esp-3); font-size: var(--titulo-sm); font-weight: 600; line-height: 1.25; }
+h3 { margin: 0 0 var(--esp-1); font-size: var(--texto-md); font-weight: 600; line-height: var(--lh-denso); }
+.apoio { color: var(--texto-suave); font-size: var(--texto-sm); }
+.sem-margem { margin: 0; }
+.empurra { margin-left: auto; }
+
+/* Controles */
+.campo { display: grid; gap: var(--esp-1); font-size: var(--texto-sm); color: var(--texto-suave); }
+.campo input, .campo select { height: var(--altura-controle); padding: 0 var(--esp-2); font: inherit; color: var(--texto); background: var(--superficie-1); border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); }
+.btn { height: var(--altura-controle); padding: 0 var(--esp-3); font: inherit; font-weight: 500; line-height: var(--lh-denso); color: var(--texto); background: transparent; border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); cursor: pointer; }
+.btn:disabled { color: var(--texto-suave); border-color: var(--borda); cursor: not-allowed; }
+.btn-primario { color: var(--acao-texto); background: var(--acao); border-color: transparent; }
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: var(--esp-3); padding-bottom: var(--esp-3); margin-bottom: var(--esp-3); border-bottom: 1px solid var(--borda); }
+
+/* Tabela densa */
+.rolagem { overflow-x: auto; border: 1px solid var(--borda); border-radius: var(--raio-painel); }
+table { width: 100%; border-collapse: collapse; font-size: var(--texto-sm); line-height: var(--lh-denso); }
+th, td { padding: .375rem var(--esp-3); border-bottom: 1px solid var(--borda); text-align: left; vertical-align: middle; }
+thead th { position: sticky; top: 0; background: var(--superficie-2); color: var(--texto-suave); font-weight: 600; white-space: nowrap; }
+tbody tr:hover td { background: var(--superficie-2); }
+tfoot th, tfoot td { border-bottom: 0; font-weight: 600; background: var(--superficie-2); }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--fonte-mono); font-variant-numeric: tabular-nums; }
+.ativo { display: flex; gap: var(--esp-2); align-items: baseline; max-width: 22rem; }
+.ativo .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.neg { color: var(--erro); }
+.status { white-space: nowrap; }
+.rodape-tabela .acoes { display: flex; gap: var(--esp-2); }
+.rodape-tabela { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-2); margin-top: var(--esp-3); }
+
+/* Estados */
+.estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--esp-4); }
+.estado { padding: var(--esp-4); border: 1px solid var(--borda); border-radius: var(--raio-painel); }
+.estado p { margin: 0 0 var(--esp-3); color: var(--texto-suave); font-size: var(--texto-sm); }
+.estado .acoes { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.estado details { margin-top: var(--esp-3); font-size: var(--texto-sm); color: var(--texto-suave); }
+.estado-erro { border-color: var(--borda-forte); }
+.esqueleto { display: grid; gap: var(--esp-2); }
+.esqueleto span { display: block; height: .875rem; border-radius: var(--raio-controle); background: var(--borda); animation: pulso 1.4s ease-in-out infinite alternate; }
+@keyframes pulso { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto span { animation: none; } }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="cabecalho">
+    <h1>Operações</h1>
+    <p class="apoio sem-margem">1.284 operações · atualizado às 14:02</p>
+  </header>
+
+  <form class="filtros" role="search" aria-label="Filtrar operações">
+    <label class="campo">Período
+      <select name="periodo"><option>Últimos 30 dias</option><option>Este ano</option><option>Todo o histórico</option></select>
+    </label>
+    <label class="campo">Tipo
+      <select name="tipo"><option>Todos</option><option>Compra</option><option>Venda</option></select>
+    </label>
+    <label class="campo">Ativo
+      <input type="search" name="ativo" placeholder="Código ou nome">
+    </label>
+    <button class="btn" type="reset">Limpar filtros</button>
+    <button class="btn btn-primario empurra" type="button">Nova operação</button>
+  </form>
+
+  <div class="rolagem" role="region" aria-labelledby="leg-tabela" tabindex="0">
+    <table>
+      <caption id="leg-tabela" class="sr-only">Operações de 1 a 6 de 1.284, ordenadas por data decrescente</caption>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="descending">Data</th>
+          <th scope="col">Ativo</th>
+          <th scope="col">Tipo</th>
+          <th scope="col" class="num">Qtd.</th>
+          <th scope="col" class="num">Preço (R$)</th>
+          <th scope="col" class="num">Total (R$)</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><time datetime="2026-12-15">15/12/2026</time></td>
+          <td><div class="ativo"><span class="mono">ABCD3</span><span class="nome">Empresa Exemplo S.A.</span></div></td>
+          <td>Compra</td><td class="num">100</td><td class="num">12,34</td>
+          <td class="num neg">−1.234,00</td>
+          <td class="status"><span aria-hidden="true">●</span> Liquidada</td>
+        </tr>
+        <tr>
+          <td><time datetime="2026-12-14">14/12/2026</time></td>
+          <td><div class="ativo"><span class="mono">EFGH11</span><span class="nome" title="Fundo de Investimento Imobiliário Exemplo Logística e Renda Setor Corporativo">Fundo de Investimento Imobiliário Exemplo Logística e Renda Setor Corporativo</span></div></td>
+          <td>Venda</td><td class="num">50</td><td class="num">98,70</td>
+          <td class="num">4.935,00</td>
+          <td class="status"><span aria-hidden="true">◐</span> Pendente</td>
+        </tr>
+        <tr>
+          <td><time datetime="2026-12-12">12/12/2026</time></td>
+          <td><div class="ativo"><span class="mono">IJKL4</span><span class="nome">Companhia Modelo</span></div></td>
+          <td>Compra</td><td class="num">1.250.000</td><td class="num">987,65</td>
+          <td class="num neg">−1.234.567.890,12</td>
+          <td class="status"><span aria-hidden="true">●</span> Liquidada</td>
+        </tr>
+        <tr>
+          <td><time datetime="2026-12-10">10/12/2026</time></td>
+          <td><div class="ativo"><span class="mono">MNOP3</span><span class="nome">Indústria Teste</span></div></td>
+          <td>Venda</td><td class="num">200</td><td class="num">—</td>
+          <td class="num">—</td>
+          <td class="status"><span aria-hidden="true">✕</span> Cancelada</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="5">Total do período</th>
+          <td class="num neg">−1.234.564.189,12</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="rodape-tabela">
+    <span class="apoio">1–4 de 1.284</span>
+    <nav aria-label="Paginação" class="acoes">
+      <button class="btn" type="button" disabled>Anterior</button>
+      <button class="btn" type="button">Próxima</button>
+    </nav>
+  </div>
+
+  <h2>Estados do componente</h2>
+  <div class="estados">
+
+    <section class="estado" aria-labelledby="e-vazio">
+      <h3 id="e-vazio">Vazio: nenhuma operação ainda</h3>
+      <p>Registre a primeira operação ou importe o extrato da corretora para começar o acompanhamento.</p>
+      <div class="acoes">
+        <button class="btn btn-primario" type="button">Nova operação</button>
+        <button class="btn" type="button">Importar extrato</button>
+      </div>
+    </section>
+
+    <section class="estado" aria-labelledby="e-filtro">
+      <h3 id="e-filtro">Vazio: filtro sem resultado</h3>
+      <p>Nenhuma operação corresponde a “Venda” em “Últimos 30 dias”.</p>
+      <div class="acoes"><button class="btn" type="button">Limpar filtros</button></div>
+    </section>
+
+    <section class="estado" aria-labelledby="e-carregando" aria-busy="true">
+      <h3 id="e-carregando">Carregando</h3>
+      <p class="sr-only" role="status">Carregando operações…</p>
+      <div class="esqueleto" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="estado estado-erro" aria-labelledby="e-erro">
+      <h3 id="e-erro">Erro ao carregar</h3>
+      <div role="alert">
+        <p>Não foi possível atualizar as operações. A lista mostra os dados da última atualização, às 14:02.</p>
+      </div>
+      <div class="acoes"><button class="btn btn-primario" type="button">Tentar novamente</button></div>
+      <details><summary>Detalhes técnicos</summary><code class="mono">GET /operacoes → 503 · id 7f3a91</code></details>
+    </section>
+
+    <section class="estado" aria-labelledby="e-permissao">
+      <h3 id="e-permissao">Sem permissão</h3>
+      <p>Seu perfil nesta carteira é Leitor e não permite ver as operações. Peça a um administrador da carteira para liberar o acesso.</p>
+      <div class="acoes"><button class="btn" type="button">Solicitar acesso</button></div>
+    </section>
+
+  </div>
+  <p class="apoio">Overflow: o nome do fundo na 2ª linha é truncado (texto completo no DOM e em <code>title</code>); os números nunca são cortados, e a região rola na horizontal com foco por teclado.</p>
+</main>
+</body>
+</html>
