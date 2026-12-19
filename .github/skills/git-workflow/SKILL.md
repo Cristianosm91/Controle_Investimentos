@@ -1,6 +1,6 @@
-﻿---
+---
 name: git-workflow
-description: 'Use ao escrever ou validar commits, criar branches, fazer merge/push/MR/PR e definir versões, changelog e tags. Cobre Conventional Commits, fluxo feature/refactor/fix/docs → homolog → main no GitLab ou GitHub, proteção de homolog/main feita pelo próprio agente (sem hook local), exceção por operação após confirmação explícita e a release no merge na main (versão, CHANGELOG e tag vX.Y.Z). Palavras-gatilho: commit, branch, homolog, main, merge, push, proteção, confirmação, Merge Request, Pull Request, GitLab, GitHub, versionamento, versão, tag, changelog, semver, release, produção.'
+description: 'Use ao escrever ou validar commits, criar branches, fazer merge/push/MR/PR e definir versão, CHANGELOG e tag. Cobre Conventional Commits, fluxo direto (branch → main por fast-forward) ou com homologação (homolog → main), a proteção da main/homolog feita pelo próprio agente com exceções só após confirmação explícita e a release apenas para mudanças visíveis (feat/fix/perf). Palavras-gatilho: commit, branch, merge, push, MR, PR, homolog, main, versão, semver, tag, changelog, release.'
 ---
 
 # Git / Fluxo de trabalho
@@ -15,45 +15,69 @@ As regras completas ficam em `references/`.
 - Definir a **próxima versão**, atualizar o **CHANGELOG** e criar a **tag** ao integrar na `main`.
 
 ## Fontes de verdade (leia antes de aplicar)
-- Commits: [docs/git/commits.md](../../../references/commits.md)
-- Branches: [docs/git/branches.md](../../../references/branches.md)
-- Proteção de `homolog`/`main`: [docs/git/protecao-main.md](../../../references/protecao-main.md)
-- Versionamento: [docs/git/versionamento.md](../../../references/versionamento.md)
-- Tag / Release: [docs/git/tag-release.md](../../../references/tag-release.md)
+- Commits: [references/commits.md](references/commits.md)
+- Branches e fluxos: [references/branches.md](references/branches.md)
+- Proteção de `homolog`/`main`: [references/protecao-main.md](references/protecao-main.md)
+- Versionamento: [references/versionamento.md](references/versionamento.md)
+- Tag / Release: [references/tag-release.md](references/tag-release.md)
+- Rebase e conflitos: [references/rebase-conflitos.md](references/rebase-conflitos.md)
+
+As instruções do repositório (`.github/copilot-instructions.md`) prevalecem sobre esta skill
+e definem qual fluxo o projeto usa.
 
 ## Resumo de bolso
 - **Commit:** `tipo(escopo): descrição no imperativo, minúsculas, sem ponto final`
   (tipos: `feat | fix | docs | style | refactor | perf | test | chore | build | ci`).
 - **Branches de desenvolvimento:** somente `feature/nome`, `refactor/descricao`,
   `fix/descricao` ou `docs/descricao`.
-- **Fluxo padrão:** branch de desenvolvimento → MR para `homolog` → testes por
-  2 ou 3 pessoas → MR `homolog` → `main` com no mínimo 2 aprovações → no merge
-  na `main`: versão, `CHANGELOG.md` e tag `vX.Y.Z`.
-- Não desenvolver nem commitar diretamente em `homolog` ou `main`. Merge local
-  e push normal são exceções somente após confirmação específica, conforme abaixo.
+- **Fluxo direto (padrão):** branch de desenvolvimento a partir da `main` atualizada →
+  commits → push da branch → merge local fast-forward na `main` → push normal da `main`.
+  Sem `homolog`, MR/PR, aprovações nem proteção na plataforma.
+- **Fluxo com homologação (opcional):** branch a partir da `homolog` → MR para `homolog` →
+  testes por 2 ou 3 pessoas → MR `homolog` → `main` com no mínimo 2 aprovações.
+- Não desenvolver nem commitar diretamente em `main` (nem em `homolog`, quando existir).
 - **Versão:** `MAJOR.MINOR.CORREÇÃO` — funcionalidade nova → MINOR; correção → CORREÇÃO;
-  mudança grande/incompatível → MAJOR. Todo merge na `main` publica uma versão:
-  atualiza a versão e o `CHANGELOG.md` e cria a tag `vX.Y.Z` (ver "Release" abaixo).
+  mudança grande/incompatível → MAJOR. Merge na `main` com mudança visível ao usuário
+  publica uma versão (versão, `CHANGELOG.md` e tag `vX.Y.Z`); merge só de manutenção
+  acumula em `[Não lançado]` (ver "Release" abaixo).
+
+## Qual fluxo usar
+
+1. Siga o fluxo definido nas instruções do repositório. Neste repositório vale o
+   **fluxo direto**.
+2. Use o **fluxo com homologação** somente quando o projeto o adotar (instruções do
+   repositório ou branch `homolog` protegida em uso pela equipe). Não crie `homolog`
+   por iniciativa própria.
+3. Na dúvida sobre qual fluxo vale, pergunte antes de integrar na `main`.
 
 ## Regras obrigatórias de fluxo
 
-1. Leia [docs/git/branches.md](../../../references/branches.md) e
-   [docs/git/protecao-main.md](../../../references/protecao-main.md) antes de
-   orientar ou executar operações de branch/MR.
-2. Crie branches de desenvolvimento a partir da `homolog` atualizada. Se a
-   branch remota `homolog` não existir, crie-a a partir da `main` atual e
-   proteja-a antes do uso, desde que haja acesso e permissão de Maintainer/Owner.
-   Caso contrário, peça que um Maintainer/Owner faça essa configuração e não
-   improvise outro destino.
-3. Direcione MRs de `feature/`, `refactor/`, `fix/` ou `docs/` para `homolog`.
-   Direcione MRs de `homolog` para `main` somente após a homologação; exija
-   pelo menos 2 aprovações no MR para `main`. No merge na `main`, faça a release
-   (versão, CHANGELOG e tag), conforme a seção "Release".
-4. Se o desenvolvedor solicitar explicitamente outro destino ou desvio do
-   fluxo, informe a regra que será contornada e o risco, e peça confirmação
-   explícita antes de criar/alterar o MR, executar o merge local ou fazer push
-   normal. Sem confirmação, mantenha o fluxo padrão. Siga o protocolo abaixo;
-   a exceção não permite commits de desenvolvimento direto nessas branches.
+### Fluxo direto
+1. Atualize a `main` (`git fetch` + `git switch main` + `git merge --ff-only origin/main`)
+   e crie a branch de desenvolvimento a partir dela; uma branch por tarefa.
+2. Faça os commits na branch, rode os testes e a validação do projeto e publique a branch
+   (`git push -u origin <branch>`).
+3. Integre com merge local **somente fast-forward**: confira
+   `git merge-base --is-ancestor origin/main <branch>`, depois `git switch main` e
+   `git merge --ff-only <branch>`. Se não for fast-forward, atualize a branch com a `main`
+   (merge ou rebase local, ver [references/rebase-conflitos.md](references/rebase-conflitos.md))
+   e valide de novo.
+4. Publique a `main` com push normal e confira que `main` e `origin/main` apontam para o
+   mesmo commit. Se a mudança gerar versão, conclua a release no mesmo ciclo.
+
+### Fluxo com homologação
+1. Leia [references/branches.md](references/branches.md) e
+   [references/protecao-main.md](references/protecao-main.md) antes de orientar ou executar
+   operações de branch/MR.
+2. Crie branches de desenvolvimento a partir da `homolog` atualizada. Se a branch remota
+   `homolog` não existir, ela só é criada (a partir da `main` atual) e protegida por um
+   Maintainer/Owner; não improvise outro destino.
+3. Direcione MRs de `feature/`, `refactor/`, `fix/` ou `docs/` para `homolog`. Direcione
+   MRs de `homolog` para `main` somente após a homologação; exija pelo menos 2 aprovações
+   no MR para `main`. No merge na `main`, faça a release conforme a seção "Release".
+4. Se o desenvolvedor solicitar explicitamente outro destino ou desvio do fluxo, informe a
+   regra que será contornada e o risco, e peça confirmação explícita antes de criar/alterar
+   o MR, executar o merge local ou fazer push normal (protocolo abaixo).
 
 ## Plataforma: GitLab ou GitHub
 
@@ -78,20 +102,30 @@ pipeline e as verificações obrigatórias antes do merge, use a skill `ci-cd-re
 
 Não há hook local: **esta skill é a proteção**. Ao executar operações Git:
 
-1. Nunca faça commit, merge local, push ou MR envolvendo `homolog`/`main` fora do
-   fluxo padrão sem o protocolo de exceção abaixo. Recuse `master` como destino.
-2. Antes de qualquer push, confira a branch atual e o destino. Para `homolog`/`main`,
+1. Nunca faça commit de desenvolvimento diretamente em `main`/`homolog`. Recuse `master`
+   como destino.
+2. Antes de qualquer push, confira a branch atual e o destino. Para `main`/`homolog`,
    obtenha a ref remota atual (`git fetch`) e verifique que o push é fast-forward
    (`git merge-base --is-ancestor <remoto> <local>`).
-3. Nunca use `--force`, `--force-with-lease`, `--all`, `--mirror` ou `--no-verify`,
-   nem crie/exclua branches protegidas, sem autorização separada.
-4. Se o projeto ainda tiver `core.hooksPath` apontando para o antigo `hooks/`
+3. Nunca use `--force`, `--all`, `--mirror` ou `--no-verify`. `--force-with-lease` só é
+   permitido com autorização explícita do usuário para aquela operação (por exemplo, após
+   rebase de uma branch de desenvolvimento própria e não compartilhada) e nunca em
+   `main`/`homolog`.
+4. Não crie/exclua branches protegidas nem mova, recrie ou exclua tags publicadas sem
+   autorização separada.
+5. Se o projeto ainda tiver `core.hooksPath` apontando para o antigo `hooks/`
    (`Regras/hooks` ou `guia-skills/hooks`), informe e, com autorização, remova com
    `git config --local --unset core.hooksPath`, preservando hooks personalizados.
-5. Relate se a proteção na plataforma (GitLab/GitHub) foi verificada ou permanece
+6. Relate se a proteção na plataforma (GitLab/GitHub) foi verificada ou permanece
    não verificada. Não peça credenciais nem altere permissões na plataforma.
 
 ## Protocolo de exceção confirmada
+
+Vale para qualquer operação fora do fluxo do projeto: no fluxo com homologação, merge
+local, push ou MR envolvendo `homolog`/`main` fora do caminho padrão; em qualquer fluxo,
+commit direto na `main`, rebase de branch publicada, `--force-with-lease`, exclusão de
+branch ou mudança de tag. No fluxo direto, o merge local fast-forward e o push normal da
+`main` descritos acima **são** o caminho padrão e não exigem este protocolo.
 
 1. Diferencie **MR para main**, **merge local na main** e **push para main**.
    Um pedido inicial como "faça merge na main" não é a confirmação do aviso.
@@ -118,8 +152,11 @@ Não há hook local: **esta skill é a proteção**. Ao executar operações Git
 8. Verifique o resultado e diferencie merge local, push aceito e MR integrado.
    Não diga que a `main` remota mudou se apenas o merge local foi concluído.
 
-## Release: versão, CHANGELOG e tag no merge na `main`
-Todo merge na `main` (MR aprovado ou exceção confirmada) é uma release. No mesmo ciclo:
+## Release: versão, CHANGELOG e tag
+Gera versão o merge na `main` (fluxo direto, MR aprovado ou exceção confirmada) que traga
+mudança visível ao usuário: `feat`, `fix`, `perf` ou `BREAKING CHANGE`. Merges só de
+manutenção (`docs`, `test`, `refactor`, `chore`, `ci`, `build`, `style`) não geram versão:
+o que for relevante ao usuário fica em `## [Não lançado]` e sai na próxima release.
 
 1. **Versão:** defina `X.Y.Z` pelas mudanças desde a última tag (`git log vA.B.C..HEAD`):
    `feat` → MINOR, só `fix`/`perf` → CORREÇÃO, incompatível → MAJOR.
@@ -139,10 +176,11 @@ Todo merge na `main` (MR aprovado ou exceção confirmada) é uma release. No me
    Confira com `git ls-remote --tags origin vX.Y.Z`.
 
 Regras:
-- A tag é criada no próprio merge na `main`; não depende de nenhuma etapa posterior.
-- Ao pedir a confirmação de um merge/push na `main`, inclua no escopo apresentado a
-  atualização de versão/CHANGELOG e a criação/publicação da tag; uma vez confirmado,
-  conclua as três etapas sem deixar a tag pendente.
+- A tag é criada no próprio ciclo do merge na `main`; não depende de nenhuma etapa posterior.
+- A tag deve apontar para um commit contido na `main` (`git merge-base --is-ancestor vX.Y.Z main`).
+- Ao pedir a confirmação de um merge/push na `main` fora do fluxo, inclua no escopo
+  apresentado a atualização de versão/CHANGELOG e a criação/publicação da tag; uma vez
+  confirmado, conclua as três etapas sem deixar a tag pendente.
 - Nunca mova, recrie ou exclua uma tag já publicada sem autorização separada.
 - A Release na plataforma (GitHub/GitLab) é opcional e usa a seção do CHANGELOG como notas.
 - Nunca declare testes, aprovações ou publicações que não foram executados/confirmados.
@@ -150,8 +188,8 @@ Regras:
 ## Procedimento
 1. Identifique a tarefa (commit, branch/merge/push/MR ou versão).
 2. Abra o documento correspondente em `references/`.
-3. Para fluxo de branch/MR, confira o destino e aplique as regras de confirmação
-   de exceções acima.
+3. Para branch/merge/push/MR, identifique o fluxo do projeto, confira o destino e
+   aplique as regras de confirmação de exceções acima.
 4. Aplique o padrão e valide contra os exemplos do guia.
 
 ## Mensagens de commit (detalhe)

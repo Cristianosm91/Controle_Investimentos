@@ -13,6 +13,13 @@ feature/ | refactor/ | fix/ | docs/  →  homolog  →  main
 As proteções no GitLab são obrigatórias. No clone, a skill `git-workflow`
 é a barreira adicional (sem hook local); não substitui as permissões do servidor.
 
+> **Quando se aplica.** Este guia vale para o **fluxo com homologação** (opcional).
+> No **fluxo direto** — o deste repositório, sem `homolog`, MR, aprovações nem
+> proteção na plataforma — a proteção é só a do agente (seção 3): nada de commit
+> direto na `main`, integração apenas por merge local fast-forward com push
+> normal e nunca `--force`/`--force-with-lease` na `main`. As seções 1 e 2 só
+> entram em uso se o projeto adotar o fluxo com homologação.
+
 ## 1. Criar `homolog` se ainda não existir
 
 Um Maintainer/Owner deve criar `homolog` no GitLab a partir da `main` atual
@@ -60,9 +67,10 @@ push direto, mas não necessariamente restringe a origem de todo MR.
 ## 3. Proteção no clone — feita pela skill
 
 Não há hook local. No clone, a proteção é aplicada pelo agente por meio da skill
-`git-workflow`: ele não faz commit, merge local, push nem MR envolvendo
-`homolog`/`main` fora do fluxo padrão sem confirmação explícita, e recusa
-`master` como destino.
+`git-workflow`: ele não faz commit de desenvolvimento direto em `homolog`/`main`,
+não faz merge local, push nem MR envolvendo essas branches fora do fluxo do
+projeto sem confirmação explícita, e recusa `master` como destino. No fluxo
+direto, o merge local fast-forward e o push normal da `main` são o caminho padrão.
 
 ### 3.1. Exceção após confirmação explícita
 
@@ -77,7 +85,8 @@ Não use uma remote-tracking ref desatualizada como prova do estado do servidor.
 Se os SHAs ou o destino mudarem, reavalie e obtenha nova confirmação.
 Publique somente o SHA revisado: `git push origin <sha>:refs/heads/main`.
 
-Não use `--force`, `--force-with-lease`, `--all`, `--mirror` nem `--no-verify`.
+Nessas branches, nunca use `--force`, `--force-with-lease`, `--all`, `--mirror`
+nem `--no-verify`.
 Exclusão ou criação de branch protegida, force-push e reescrita de histórico
 exigem autorização separada. Não desenvolva/commite diretamente na branch
 protegida.
@@ -124,6 +133,16 @@ git config --global init.defaultBranch main
 ```
 
 ## Checklist
+
+Fluxo direto:
+
+- [ ] Branch de desenvolvimento criada a partir da `main` atualizada.
+- [ ] Merge na `main` somente fast-forward (`git merge --ff-only`), seguido de push normal.
+- [ ] Nenhum `--force`/`--force-with-lease` na `main`.
+- [ ] `main` definida como branch padrão.
+- [ ] Não há uma branch `master` concorrente.
+
+Fluxo com homologação:
 
 - [ ] `homolog` criada a partir da `main` se ainda não existia.
 - [ ] `homolog` e `main` protegidas contra push direto e force push.
