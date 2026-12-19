@@ -1,0 +1,1 @@
+import{r as e,j as o,I as a}from"./index-DYWAEFgS.js";const u=e.forwardRef(function({className:n,children:s,...r},t){return o.jsx("button",{...r,ref:t,type:"button",className:`ajuda-info${n?` ${n}`:""}`,children:o.jsx(a,{nome:"info",size:14,"aria-hidden":"true"})})});export{u as A};

@@ -1,0 +1,1 @@
+import{j as e}from"./index-DYWAEFgS.js";function s({modelos:a}){return e.jsxs("p",{className:"modelos-importacao",children:[e.jsx("span",{className:"sutil",children:"Não tem o arquivo? Baixe o modelo para preencher:"}),a.map(o=>e.jsxs("a",{href:`/api/modelos/${o.nome}`,download:!0,children:["⬇ ",o.rotulo]},o.nome))]})}export{s as M};

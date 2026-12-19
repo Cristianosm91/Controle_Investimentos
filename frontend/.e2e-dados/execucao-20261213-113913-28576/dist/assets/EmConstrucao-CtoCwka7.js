@@ -1,0 +1,1 @@
+import{j as s}from"./index-DYWAEFgS.js";function i({titulo:o,fase:n}){return s.jsxs("section",{children:[s.jsx("h1",{children:o}),n!==void 0&&s.jsxs("div",{className:"aviso",children:["Página prevista para a ",s.jsxs("strong",{children:["Fase ",n]})," do plano de desenvolvimento."]})]})}export{i as EmConstrucao};
