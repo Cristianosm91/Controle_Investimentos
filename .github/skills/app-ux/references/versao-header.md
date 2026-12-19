@@ -5,7 +5,7 @@ header principal, imediatamente após o nome da ferramenta, em **todas as telas*
 independente da tecnologia (web/Flask, pywebview, PyQt5 ou console).
 
 > **Numeração da versão:** NÃO é tratada aqui. O formato `MAJOR.MINOR.CORREÇÃO`,
-> tags e changelog ficam em [versionamento.md](../git/versionamento.md). Este documento cobre
+> tags e changelog ficam na skill `git-workflow` (`references/versionamento.md`). Este documento cobre
 > apenas **onde** e **como** a versão aparece na interface.
 >
 > **Barra de título:** ver [barra-de-titulo.md](barra-de-titulo.md). A versão fica
@@ -22,7 +22,7 @@ Meu App v4.0.0
 - Posição: **canto superior esquerdo**, no mesmo container do título, logo após o
   nome da aplicação.
 - Formato: **`vMAJOR.MINOR.CORREÇÃO`** (SemVer completo, sempre 3 dígitos, prefixo
-  `v` — igual às tags Git `v4.0.0`). Conforme [versionamento.md](../git/versionamento.md).
+  `v` — igual às tags Git `v4.0.0`). Conforme a skill `git-workflow`.
 - Visível **sem nenhuma interação**, ao abrir qualquer tela.
 
 ---

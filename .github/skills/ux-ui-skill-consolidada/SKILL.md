@@ -1,5 +1,5 @@
 ---
-name: ux-ui-consolidada
+name: ux-ui-skill-consolidada
 description: Unified UX/UI design, engineering, and audit skill consolidating best practices from Anthropic, Vercel, UI/UX Pro Max, Bencium, Figma, Expo, Better Icons, and Anti-UI-Slop. Use when designing, building, refactoring, or auditing web or mobile interfaces, design systems, typography, icons, or Figma-to-code workflows.
 ---
 
