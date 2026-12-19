@@ -12,7 +12,8 @@ from openpyxl import Workbook
 from alembic import command
 from app.config import settings
 from app.seguranca import CABECALHOS_SEGURANCA, tamanho_descompactado_excedido
-from app.services import aluguel, backup, extrato_b3
+from app.services import aluguel, backup
+from app.services.extrato_b3 import leitor as extrato_b3_leitor
 
 BINARIO = {"content-type": "application/octet-stream"}
 
@@ -95,14 +96,14 @@ def test_tamanho_descompactado_excedido_soma_as_entradas():
     assert not tamanho_descompactado_excedido(conteudo, limite=8000)
 
 
-@pytest.mark.parametrize("modulo, leitor", [(extrato_b3, "_ler_planilha"), (aluguel, "_ler_tabela")])
+@pytest.mark.parametrize("modulo, leitor", [(extrato_b3_leitor, "_ler_planilha"), (aluguel, "_ler_tabela")])
 def test_planilha_que_expande_demais_e_recusada(monkeypatch, modulo, leitor):
     monkeypatch.setattr(modulo, "tamanho_descompactado_excedido", lambda _c: True)
     with pytest.raises(modulo.ExtratoInvalido, match="descompactada"):
         getattr(modulo, leitor)(_xlsx(2))
 
 
-@pytest.mark.parametrize("modulo, leitor", [(extrato_b3, "_ler_planilha"), (aluguel, "_ler_tabela")])
+@pytest.mark.parametrize("modulo, leitor", [(extrato_b3_leitor, "_ler_planilha"), (aluguel, "_ler_tabela")])
 def test_planilha_com_linhas_demais_e_recusada(monkeypatch, modulo, leitor):
     monkeypatch.setattr(modulo, "LINHAS_MAXIMAS", 3)
     assert len(getattr(modulo, leitor)(_xlsx(3))) == 3
@@ -110,7 +111,7 @@ def test_planilha_com_linhas_demais_e_recusada(monkeypatch, modulo, leitor):
         getattr(modulo, leitor)(_xlsx(4))
 
 
-@pytest.mark.parametrize("modulo, leitor", [(extrato_b3, "_ler_planilha"), (aluguel, "_ler_tabela")])
+@pytest.mark.parametrize("modulo, leitor", [(extrato_b3_leitor, "_ler_planilha"), (aluguel, "_ler_tabela")])
 def test_zip_corrompido_vira_erro_de_validacao(monkeypatch, modulo, leitor):
     def corrompido(_c):
         raise zipfile.BadZipFile("diretório central inválido")

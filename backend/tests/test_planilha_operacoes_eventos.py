@@ -6,11 +6,12 @@ import openpyxl
 import pytest
 
 from app.dominio import EVENTOS_PLANILHA_CODIGOS, EVENTOS_PLANILHA_NAO_SUPORTADOS
-from app.services import extrato_b3, modelos
+from app.services import modelos
+from app.services.extrato_b3 import leitor
 
 
 def _linha(evento: str, quantidade: str, preco: str, ticker: str = "PETR4", moeda: str = "BRL"):
-    return extrato_b3._linha_planilha_operacoes(
+    return leitor._linha_planilha_operacoes(
         12,
         date(2026, 1, 5),
         {"ticker": ticker, "evento": evento, "moeda": moeda},
@@ -113,7 +114,7 @@ def test_validacao_exige_sinais_e_campos_compativeis_com_evento():
     assert desdobramento_invalido.tipo == "IGNORADA"
     assert "DESDOBRAMENTO" in desdobramento_invalido.motivo
 
-    taxa_negativa = extrato_b3._linha_planilha_operacoes(
+    taxa_negativa = leitor._linha_planilha_operacoes(
         12,
         date(2026, 1, 5),
         {"ticker": "PETR4", "evento": "C", "moeda": "BRL", "taxas": "-1"},
