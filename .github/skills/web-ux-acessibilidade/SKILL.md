@@ -126,4 +126,4 @@ Relatório em `qa-report/web-ux-acessibilidade/` (não comitar sem pedido) com
 | `qa-appsec` / `privacidade-dados` | Exposição de dados na UI, mascaramento |
 | `redigir-dados-sensiveis` | Screenshots de evidência com dados fictícios |
 | `software-engineering-refactoring` | Extração de componentes compartilhados sem mudar comportamento |
-| `git-workflow` / `commit-message` | Commits `fix(a11y)`/`style(...)` e fluxo de branches |
+| `git-workflow` + prompt `/commit-message` | Commits `fix(a11y)`/`style(...)` e fluxo de branches |

@@ -134,4 +134,4 @@ Relatório em `qa-report/testes-e2e/` (não comitar sem pedido) com
 | `privacidade-dados` | Garantia de dados fictícios em seeds, traces e screenshots |
 | `documentacao-funcional` | Inventário funcional compartilhado com a documentação |
 | `software-engineering-refactoring` | Ganchos de testabilidade sem mudar comportamento |
-| `git-workflow` / `commit-message` | Commits `test(...)` e fluxo de branches |
+| `git-workflow` + prompt `/commit-message` | Commits `test(...)` e fluxo de branches |

@@ -135,4 +135,4 @@ falha de segurança explorável), **Alta** (funcionalidade principal falha ou se
 
 ## Integração com outras skills
 Esta skill **não substitui** as especializadas: ela as chama e consolida. Ao final de uma
-funcionalidade, use também `commit-message` e `git-workflow` para registrar a entrega.
+funcionalidade, use também o prompt `/commit-message` e a skill `git-workflow` para registrar a entrega.

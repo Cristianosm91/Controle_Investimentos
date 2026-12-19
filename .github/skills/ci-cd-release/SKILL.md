@@ -20,7 +20,7 @@ funcionalidades nem regras de negócio: o pipeline apenas **verifica** o que já
 - Validar se uma nova funcionalidade está coberta pelos portões do pipeline.
 
 ## Quando NÃO usar
-- Escrever mensagens de commit, nomear branches ou executar merge/push → `git-workflow` / `commit-message`.
+- Escrever mensagens de commit, nomear branches ou executar merge/push → `git-workflow` (mensagem pronta: prompt `/commit-message`).
 - Deploy em infraestrutura de terceiros, publicação em lojas, licenciamento ou distribuição comercial.
 - Corrigir falhas funcionais apontadas pelo pipeline → `qa-application-auditor` (modo `fix`).
 
@@ -121,7 +121,7 @@ paridade local × CI; evidências em `qa-report/ci-cd-release/evidencias/`.
 | Skill | Relação |
 |---|---|
 | `prontidao-producao` | Orquestrador: consome o parecer desta skill como portão de CI/release |
-| `git-workflow` / `commit-message` | Fluxo de branches, tags e commits — esta skill **não altera** essas regras |
+| `git-workflow` + prompt `/commit-message` | Fluxo de branches, tags e commits — esta skill **não altera** essas regras |
 | `qa-application-auditor` | Corrige falhas funcionais/estabilidade reveladas pelo pipeline |
 | `qa-appsec` | Aprofunda achados de dependências, segredos e cadeia de suprimentos |
 | `testes-e2e` | Fornece a suíte smoke executada no pipeline |

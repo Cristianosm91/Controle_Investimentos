@@ -19,7 +19,7 @@ documentação de comportamento inexistente ou diferente — e propõe atualiza�
 - Melhorar descrições/exemplos do OpenAPI sem alterar contratos.
 
 ## Quando NÃO usar
-- Mensagens de commit, branches e tags → `git-workflow` / `commit-message`.
+- Mensagens de commit, branches e tags → `git-workflow` (mensagem pronta: prompt `/commit-message`).
 - Termos legais, licenciamento, contratos ou material comercial (fora do escopo).
 - Definir/alterar regra de negócio — aqui só se documenta o que existe.
 
@@ -124,7 +124,7 @@ Relatório em `qa-report/documentacao-funcional/` (não comitar sem pedido) com
 |---|---|
 | `prontidao-producao` | Orquestrador: usa a matriz de documentação como portão |
 | `ci-cd-release` | CHANGELOG e notas de release; versão em fonte única |
-| `git-workflow` / `commit-message` | Commits `docs(...)`, branch `docs/...`, tag e changelog |
+| `git-workflow` + prompt `/commit-message` | Commits `docs(...)`, branch `docs/...`, tag e changelog |
 | `testes-e2e` | Inventário funcional compartilhado; comportamento confirmado por execução |
 | `calculos-financeiros-fiscais` | Fonte das regras de cálculo documentadas |
 | `backup-recuperacao` / `migracoes-banco` | Procedimentos do runbook |
