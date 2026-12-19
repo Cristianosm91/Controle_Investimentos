@@ -1,6 +1,6 @@
 ---
 name: ci-cd-release
-description: 'Use ao criar, revisar ou validar pipeline de CI/CD como código (GitHub Actions ou GitLab CI) e o processo de release de uma aplicação — lint, checagem de tipos, testes unitários/integração, verificação de migrações, build do frontend, smoke E2E, auditoria de dependências, varredura de segredos, SBOM, dependências fixadas, checks obrigatórios antes do merge, versão em fonte única, CHANGELOG, tag vX.Y.Z, artefatos e notas de release — sem alterar regras de negócio. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: CI, CD, pipeline, GitHub Actions, GitLab CI, workflow, .gitlab-ci.yml, required checks, pip-audit, npm audit, gitleaks, SBOM, cyclonedx, Dependabot, Renovate, lockfile, hashes, cache, release, tag, changelog, notas de release, artefato.'
+description: 'Use ao criar, revisar ou validar pipeline de CI/CD (GitHub Actions ou GitLab CI) e o processo de release: lint, tipos, testes, migrações, build, smoke E2E, auditoria de dependências, varredura de segredos, SBOM, checks obrigatórios, versão em fonte única, CHANGELOG e tag. Modos review (padrão, somente leitura), test e fix, sem alterar regras de negócio. Gatilhos: CI, pipeline, workflow, required checks, pip-audit, npm audit, gitleaks, Dependabot, lockfile, release, artefato.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: ux-produto-real
-description: Orienta o design e a implementação de interfaces web/desktop com estética autêntica de produto real, sem os padrões genéricos de IA (gradientes roxo/azul/neon, glow, glassmorphism, cards gigantes com 3 bullets, hero vazio, sombras pesadas, raio arredondado uniforme). Exige contexto, restrições de domínio, tokens semânticos e estados (vazio, carregando, erro, sem permissão, overflow) antes de propor UI. Use SEMPRE que o pedido envolver criar, revisar, redesenhar ou auditar telas, dashboards, tabelas, formulários, logs, painéis, componentes React/HTML/CSS, protótipos, mockups ou landing pages, ou frases como "melhorar o visual", "deixar mais profissional", "sem cara de IA", mesmo sem citar UX ou design. Não define paleta de cores; usa a do projeto ou de outra skill.
+description: 'Use ao criar, revisar, redesenhar ou auditar telas, dashboards, tabelas, formulários, painéis e componentes React/HTML/CSS com estética de produto real, sem padrões genéricos de IA (gradiente neon, glow, glassmorphism, cards gigantes, hero vazio), exigindo contexto, restrições de domínio, tokens semânticos e estados (vazio, carregando, erro, sem permissão, overflow). Vale também para pedidos como "melhorar o visual", "deixar mais profissional" ou "sem cara de IA", mesmo sem citar UX. Não define paleta de cores; usa a do projeto.'
 ---
 
 # UX de produto real

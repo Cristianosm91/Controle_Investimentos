@@ -1,6 +1,6 @@
 ---
 name: documentacao-funcional
-description: 'Use para revisar, validar ou (com confirmação) atualizar a documentação de uma aplicação para que acompanhe as funcionalidades reais — README (instalação, configuração, uso), CHANGELOG no estilo Keep a Changelog, FAQ/solução de problemas, regras de cálculo, documentação de API (OpenAPI com descrições e exemplos), textos de ajuda na interface, ADRs, runbook de operação (iniciar, parar, atualizar, backup, restaurar), limitações e avisos — com verificação de divergência documentação × código, sem inventar comportamento. Modos review (padrão, somente leitura), test e fix. Palavras-gatilho: documentação, README, CHANGELOG, Keep a Changelog, FAQ, troubleshooting, solução de problemas, regras de cálculo, OpenAPI, Swagger, docstring, ajuda in-app, tooltip, ADR, decisão de arquitetura, runbook, operação, limitações, aviso, drift, documentação desatualizada.'
+description: 'Use para revisar, validar ou (com confirmação) atualizar a documentação para que acompanhe o código real: README, CHANGELOG (Keep a Changelog), FAQ, regras de cálculo, OpenAPI, ajuda na interface, ADRs, runbook e limitações, sem inventar comportamento. Modos review (padrão, somente leitura), test e fix. Gatilhos: documentação, README, CHANGELOG, FAQ, troubleshooting, OpenAPI, Swagger, tooltip, ADR, runbook, documentação desatualizada.'
 argument-hint: '[modo: review | test | fix] [caminho] [foco opcional]'
 ---
 

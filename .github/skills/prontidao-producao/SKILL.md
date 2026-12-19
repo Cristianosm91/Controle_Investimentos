@@ -1,6 +1,6 @@
 ---
 name: prontidao-producao
-description: 'Use para avaliar se uma aplicação (ou uma funcionalidade nova/alterada) está pronta para uso real com qualidade de produção — orquestra as skills especializadas de QA, segurança, cálculos, dados, integrações, observabilidade, privacidade, UX/acessibilidade, testes E2E, CI/CD, migrações, backup e documentação, consolida os achados e emite um parecer PRONTO / PRONTO COM RESSALVAS / NÃO PRONTO / INCONCLUSIVO. Valida o que existe sem alterar regras de negócio ou funcionalidades por conta própria. Palavras-gatilho: prontidão para produção, production readiness, checklist de produção, go-live, aplicação completa, validar funcionalidade nova, definition of done, gate de qualidade, auditoria completa, revisão geral, está pronto?'
+description: 'Use para avaliar se uma aplicação ou funcionalidade nova/alterada está pronta para uso real: orquestra as skills de QA, segurança, cálculos, integrações, observabilidade, privacidade, UX, E2E, CI/CD, migrações, backup e documentação e emite parecer PRONTO / PRONTO COM RESSALVAS / NÃO PRONTO / INCONCLUSIVO. Valida sem alterar regras de negócio ou funcionalidades por conta própria. Gatilhos: prontidão para produção, production readiness, go-live, definition of done, gate de qualidade, auditoria completa, está pronto?'
 argument-hint: '[escopo: app | funcionalidade <nome> | diff] [modo: review | test | fix] [áreas opcionais]'
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: redigir-dados-sensiveis
-description: 'Use ao anonimizar/redigir dados sensíveis em SCREENSHOTS (PNG/JPG) de aplicações antes de publicar (redes sociais, documentação, changes, tutoriais). Cobre identificadores de transação/cliente (loja, terminal, NSU, valores, documentos), usuário logado, assinatura/autor no rodapé e caminhos com o login do Windows. Técnica: PIL/Pillow com calibração por grade, amostragem do fundo, retângulo de cobertura e redesenho do texto em Segoe UI. Palavras-gatilho: esconder dados sensíveis, anonimizar print, redigir screenshot, mascarar identificadores, tirar nome do usuário, borrar caminho, dados fictícios, print para post.'
+description: 'Use ao anonimizar dados sensíveis em screenshots (PNG/JPG) antes de publicar: identificadores de transação/cliente, valores, documentos, usuário logado, autor no rodapé e caminhos com o login do Windows, cobertos com PIL/Pillow e texto redesenhado em Segoe UI. Gatilhos: anonimizar print, redigir screenshot, mascarar identificadores, tirar nome do usuário, borrar caminho, print para post.'
 ---
 
 # Redigir dados sensíveis em screenshots
