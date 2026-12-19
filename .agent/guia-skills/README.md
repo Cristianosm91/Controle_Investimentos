@@ -62,6 +62,7 @@ Guia/
 |---|---|---|
 | [desktop-app-ux](../skills/desktop-app-ux/SKILL.md) | Barra de título, ícone, versão no header, DPI | `docs/ux/` |
 | [git-workflow](../skills/git-workflow/SKILL.md) | Commits, branches, merge/push com confirmação (proteção de `homolog`/`main`), versão, CHANGELOG e tag no merge na `main` | `docs/git/` |
+| [commit-message](../skills/commit-message/SKILL.md) | Gera mensagens de commit no padrão Conventional Commits, compatíveis com o changelog | `git-workflow` |
 | [dpapi-password-storage](../skills/dpapi-password-storage/SKILL.md) | "Lembrar senha" com DPAPI | `docs/seguranca/` |
 | [image-data-masking](../skills/image-data-masking/SKILL.md) | Anonimizar dados sensíveis em screenshots (Loja/PDV/NSU/Valor, usuário, caminhos) | — |
 | [gerar-pdf](../skills/gerar-pdf/SKILL.md) | Montar PDF/carrossel a partir de imagens | — |
@@ -88,12 +89,11 @@ por conta própria**: modo padrão `review` somente leitura, `fix` apenas com pe
 | [ci-cd-release](../skills/ci-cd-release/SKILL.md) | Pipeline (GitHub Actions/GitLab CI) com lint, testes, build, auditoria de dependências, secret scanning e release |
 | [documentation-review](../skills/documentation-review/SKILL.md) | README, CHANGELOG, FAQ, regras de cálculo e API sincronizados com o código |
 
-### Instructions e prompts (`.github/`)
+### Instructions (`.github/`)
 
 | Arquivo | Quando atua |
 |---|---|
 | [desktop-app-ux.instructions.md](../instructions/desktop-app-ux.instructions.md) | Automático ao editar front-end de apps (`**/web/**`, `**/static/**`, `**/templates/**`, `**/App*.py`) |
-| [commit-message.prompt.md](../prompts/commit-message.prompt.md) | Sob demanda (`/commit-message`): gera mensagem de commit no padrão |
 
 > Para criar uma skill ou regra nova, siga o [CONTRIBUTING.md](CONTRIBUTING.md).
 
