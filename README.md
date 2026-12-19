@@ -926,6 +926,10 @@ cd backend
 
 Antes de commitar, rode `lint.bat` na raiz: lint do backend (ruff, regras em `backend/ruff.toml`), testes (inclusive migrações: modelos × schema e ida e volta), checagem de tipos do frontend (`npm run lint`) e build da interface (`npm run build`).
 
+### Agentes Copilot
+
+O [guia dos agentes](docs/agentes.md) explica quando usar os cinco perfis aprovados, seus limites e o fluxo coordenado pela sessão principal: `planejador`, `testador`, `revisor`, `dominio-financeiro` e `release-devops`.
+
 ### Testes ponta a ponta (E2E)
 
 A interface tem uma suíte [Playwright](https://playwright.dev/) em `frontend/e2e/` (smoke de todas as rotas, fluxos

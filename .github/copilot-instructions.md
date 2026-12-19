@@ -88,19 +88,19 @@ Carregue a skill correspondente antes de iniciar trabalho especializado.
 
 Agentes especializados do Copilot ficam em `.github/agents/<nome>.agent.md` e definem papel, ferramentas e contrato de entrega; as skills continuam sendo a fonte dos procedimentos. Delegue somente tarefas delimitadas e não encadeie agentes: a sessão principal coordena o trabalho.
 
+O conjunto aprovado tem **somente cinco agentes**: `planejador`, `revisor`, `dominio-financeiro`, `testador` e `release-devops`. Não crie outros perfis sem aprovação explícita. O guia de uso e orquestração está em [docs/agentes.md](../docs/agentes.md).
+
 | Papel | Agente | Ferramentas | Quando acionar |
 |---|---|---|---|
 | Planejamento | `planejador` | read, search | Antes de mudanças com múltiplos passos ou decisões de arquitetura/contrato |
-| Implementação | `implementador` | read, search, edit, execute | Para executar um plano aprovado, com escopo e critérios de aceite definidos |
 | Testes | `testador` | read, search, edit | Para definir ou implementar testes sem alterar código de produção |
 | Revisão | `revisor` | read, search | Depois da implementação, para revisar diff e evidências sem alterar arquivos |
-| Segurança | `seguranca-appsec` | read, search | Para revisão defensiva de segurança e privacidade, sem exploração nem correções |
 | Domínio financeiro | `dominio-financeiro` | read, search | Para validar cálculos financeiros ou fiscais contra referências independentes |
-| UX e acessibilidade | `ux-acessibilidade` | read, search, execute | Para auditar estados, teclado, contraste e consistência da interface sem alterar arquivos |
 | Release e CI | `release-devops` | read, search, edit, execute | Para revisar ou alterar automação de build, CI e release dentro do escopo aprovado |
-| Documentação | `documentacao` | read, search, edit | Para revisar ou atualizar documentação com base em evidência do código |
 
-No Copilot, `tools` aceita apenas aliases (`read`, `search`, `edit`, `execute`…): não há restrição por caminho nem allowlist de comandos. Os limites de escopo de cada agente são instruções; a garantia vem da confirmação de comandos no editor, dos testes e da CI.
+Implementação de produção, segurança, UX e documentação ficam com a sessão principal, usando as skills pertinentes. `release-devops` pode cuidar da automação aprovada, mas operações Git de escrita e deploy não são delegados.
+
+O campo `tools` delimita ferramentas disponíveis, mas não restringe caminhos nem oferece allowlist de comandos para `execute`. Os limites de escopo de cada agente são instruções; confirme ações no editor e verifique testes e CI.
 
 ### Regras comuns aos agentes
 

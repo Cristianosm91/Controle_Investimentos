@@ -11,6 +11,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 AGENTES = Path(".github/agents")
 ARQUIVO_INSTRUCOES = ".github/copilot-instructions.md"
+AGENTES_APROVADOS = frozenset(
+    {"planejador", "revisor", "dominio-financeiro", "testador", "release-devops"}
+)
 LIMITE_DESCRICAO = 300
 LIMITE_LINHAS_CORPO = 120
 
@@ -109,9 +112,16 @@ def validar(raiz: Path = RAIZ) -> list[str]:
 
     erros: list[str] = []
     nomes: dict[str, Path] = {}
-    arquivos = sorted(pasta.glob("*.agent.md"))
+    arquivos = sorted(pasta.glob("*.md"))
     if not arquivos:
         return [f"{AGENTES.as_posix()}: nenhum arquivo *.agent.md encontrado"]
+
+    esperados = {f"{nome}.agent.md" for nome in AGENTES_APROVADOS}
+    encontrados = {arquivo.name for arquivo in arquivos}
+    for nome in sorted(esperados - encontrados):
+        erros.append(f"{AGENTES.as_posix()}/{nome}: agente aprovado ausente")
+    for nome in sorted(encontrados - esperados):
+        erros.append(f"{AGENTES.as_posix()}/{nome}: perfil não aprovado para este projeto")
 
     for arquivo in arquivos:
         relativo = arquivo.relative_to(raiz).as_posix()

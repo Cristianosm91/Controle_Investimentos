@@ -21,6 +21,14 @@ class ValidarAgentesTests(unittest.TestCase):
         (self.raiz / ".github" / "copilot-instructions.md").write_text(
             "Regras comuns e contrato de entrega.", encoding="utf-8"
         )
+        for nome in (
+            "planejador",
+            "revisor",
+            "dominio-financeiro",
+            "testador",
+            "release-devops",
+        ):
+            self.criar_agente(arquivo=nome, nome=nome)
 
     def tearDown(self) -> None:
         self.diretorio.cleanup()
@@ -61,6 +69,32 @@ class ValidarAgentesTests(unittest.TestCase):
         )
 
         self.assertEqual(validar(self.raiz), [])
+
+    def test_rejeita_agente_nao_aprovado(self) -> None:
+        self.criar_agente(arquivo="implementador", nome="implementador")
+
+        erros = validar(self.raiz)
+
+        self.assertTrue(
+            any("implementador.agent.md" in erro and "não aprovado" in erro for erro in erros)
+        )
+
+    def test_exige_release_devops_no_conjunto_aprovado(self) -> None:
+        (self.agentes / "release-devops.agent.md").unlink()
+
+        erros = validar(self.raiz)
+
+        self.assertTrue(
+            any("release-devops.agent.md" in erro and "ausente" in erro for erro in erros)
+        )
+
+    def test_rejeita_perfil_extra_com_extensao_md(self) -> None:
+        arquivo = self.criar_agente(arquivo="extra", nome="extra")
+        arquivo.rename(self.agentes / "extra.md")
+
+        erros = validar(self.raiz)
+
+        self.assertTrue(any("extra.md" in erro and "não aprovado" in erro for erro in erros))
 
     def test_rejeita_nome_descricao_e_corpo_invalidos(self) -> None:
         corpo_longo = "\n".join([PONTEIRO, *("linha" for _ in range(120))])

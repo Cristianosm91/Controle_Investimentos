@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+- Guia de uso e orquestração dos cinco agentes Copilot aprovados em `docs/agentes.md`.
+
+### Alterado
+- Restringe os perfis Copilot a `planejador`, `revisor`, `dominio-financeiro`, `testador` e `release-devops`, preservando este último e seu espelho. O validador rejeita perfis ausentes ou extras; avaliações fora do conjunto ficam identificadas como histórico.
+
 ## [1.13.1] - 2026-12-19
 
 ### Segurança
