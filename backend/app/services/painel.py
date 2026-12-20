@@ -30,7 +30,9 @@ class LinhaMensal:
 
 
 def _retornos_mensais(
-    dados: r.DadosRentabilidade, serie: list[r.Mes]
+    dados: r.DadosRentabilidade,
+    serie: list[r.Mes],
+    indices: Sequence[int] | None = None,
 ) -> list[tuple[Decimal | None, float | None]]:
     movimentos: dict[date, list[r.Movimento]] = defaultdict(list)
     renda: dict[date, list[tuple[date, Decimal, bool]]] = defaultdict(list)
@@ -41,8 +43,10 @@ def _retornos_mensais(
     for _, _, dia, valor in dados.alugueis:
         renda[r.fim_do_mes(dia)].append((dia, valor, True))
 
+    alvo = range(len(serie)) if indices is None else indices
     resultado = []
-    for i, mes in enumerate(serie):
+    for i in alvo:
+        mes = serie[i]
         inicio = r.fim_do_mes(mes.data.replace(day=1) - timedelta(days=1))
         patrimonio_inicial = serie[i - 1].mercado if i else ZERO
         movimentos_mes = movimentos.get(mes.data, [])
@@ -100,17 +104,17 @@ def _janela(
     ]
     twr_acc = r.acumular(m.twr for _, m, _ in pares)
     acumulados = {nome: r.acumular(getattr(b, nome) for _, _, b in pares) for nome in _BENCHMARKS}
-    retornos = _retornos_mensais(dados, serie) if calcular_metricas else []
+    retornos = _retornos_mensais(dados, serie, [indice for indice, _, _ in pares]) if calcular_metricas else []
     return [
         LinhaMensal(
             m,
             twr_acc[i] or ZERO,
             b,
-            retornos[indice][0] if calcular_metricas else None,
-            retornos[indice][1] if calcular_metricas else None,
+            retornos[i][0] if calcular_metricas else None,
+            retornos[i][1] if calcular_metricas else None,
             {nome: acumulados[nome][i] for nome in _BENCHMARKS},
         )
-        for i, (indice, m, b) in enumerate(pares)
+        for i, (_, m, b) in enumerate(pares)
     ]
 
 

@@ -186,19 +186,22 @@ export function Rentabilidade() {
     ativo_ids: valorFiltro(ativoIds),
   };
 
-  const periodoQ = useQuery({
-    queryKey: ["rentabilidade", filtro, filtros, inicio ?? "todos"],
-    queryFn: () => api.get<MesRentabilidade[]>(`/rentabilidade/mensal${query({ investidores: filtro, ...filtros, inicio })}`),
-    placeholderData: (anterior) => anterior,
-  });
   const todosQ = useQuery({
     queryKey: ["rentabilidade", filtro, filtros, "todos"],
     queryFn: () => api.get<MesRentabilidade[]>(`/rentabilidade/mensal${query({ investidores: filtro, ...filtros })}`),
   });
+  const periodoQ = useQuery({
+    queryKey: ["rentabilidade", filtro, filtros, inicio ?? "todos"],
+    queryFn: () => api.get<MesRentabilidade[]>(`/rentabilidade/mensal${query({ investidores: filtro, ...filtros, inicio })}`),
+    enabled: Boolean(inicio),
+    placeholderData: (anterior) => anterior,
+  });
   const analiseQ = useAnalise(filtro, filtros, inicio);
   const analise = analiseQ.data;
 
-  const meses = periodoQ.data ?? [];
+  const erroPeriodo = inicio ? periodoQ.error : todosQ.error;
+  const carregandoPeriodo = inicio ? periodoQ.isLoading : todosQ.isLoading;
+  const meses = (inicio ? periodoQ.data : todosQ.data) ?? [];
   const ultimo = meses[meses.length - 1];
   const datas = meses.map((m) => m.data);
   const soma = (f: (m: MesRentabilidade) => number) => meses.reduce((s, m) => s + f(m), 0);
@@ -271,8 +274,8 @@ export function Rentabilidade() {
           </div>
         </div>
       </div>
-      {periodoQ.error && <div className="erro">{(periodoQ.error as Error).message}</div>}
-      {periodoQ.isLoading && <p>Carregando…</p>}
+      {erroPeriodo && <div className="erro">{(erroPeriodo as Error).message}</div>}
+      {carregandoPeriodo && <p>Carregando…</p>}
       {meses.some((m) => m.sem_cotacao > 0) && (
         <AvisoSemHistorico meses={meses.filter((m) => m.sem_cotacao > 0).length} />
       )}
