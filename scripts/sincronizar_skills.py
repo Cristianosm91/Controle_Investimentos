@@ -20,7 +20,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 FONTE = RAIZ / ".github"
 ESPELHO = RAIZ / ".agent"
 SKILLS = FONTE / "skills"
-IGNORADOS = {"__pycache__", ".pytest_cache"}
+IGNORADOS = {"__pycache__", ".pytest_cache", "agents"}
 
 
 def listar(pasta: Path) -> dict[Path, Path]:
