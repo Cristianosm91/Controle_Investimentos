@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useAtivos } from "../cadastros";
 import { CabecalhoAjuda } from "../components/AjudaTabela";
 import { CampoData } from "../components/CampoData";
+import { DetectorEventos } from "../components/DetectorEventos";
 import { moeda, numero, data } from "../formato";
 import { useInvestidor } from "../InvestidorContext";
 import type { ConciliacaoPosicao } from "../tipos";
@@ -200,6 +201,8 @@ export function Conciliacao() {
           )}
         </>
       )}
+
+      <DetectorEventos investidorId={investidorId || undefined} />
     </section>
   );
 }

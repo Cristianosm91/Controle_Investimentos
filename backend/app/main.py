@@ -27,6 +27,7 @@ from .api import (
     conciliacao,
     configuracoes,
     cripto,
+    eventos,
     exportacao,
     extratos,
     fundamentos,
@@ -173,7 +174,7 @@ async def erro_inesperado(request: Request, erro: Exception) -> JSONResponse:
 for modulo in (
     cadastros, ativos, lancamentos, carteira, conciliacao, atualizacoes, rentabilidade, configuracoes, alocacao, ir,
     fundamentos, radar, status, valuation, cripto, backup, exportacao, extratos, aluguel, modelos, planejamento,
-    monitoramento, renda_fixa,
+    monitoramento, renda_fixa, eventos,
 ):
     app.include_router(modulo.router, prefix="/api")
 

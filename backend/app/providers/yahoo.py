@@ -134,6 +134,46 @@ class ProvedorYahoo:
             resultado[ativo.ticker] = {dia: preco for dia, preco in precos.items() if preco > 0}
         return resultado
 
+    def splits(self, ativos: Sequence[AtivoRef], inicio: date) -> dict[str, list[tuple[date, Decimal]]]:
+        """Retorna desdobramentos/grupamentos (`Stock Splits`) desde `inicio`, indexados pelo ticker."""
+        por_simbolo = {s: a for a in ativos if (s := simbolo_yahoo(a))}
+        if not por_simbolo:
+            return {}
+        try:
+            df = yf.download(
+                list(por_simbolo),
+                start=inicio.isoformat(),
+                interval="1d",
+                group_by="ticker",
+                auto_adjust=False,
+                actions=True,
+                progress=False,
+                threads=False,
+            )
+        except Exception:
+            log.exception("Falha ao consultar splits no Yahoo Finance")
+            self.falhas.append("Yahoo Finance indisponível")
+            return {}
+        if df is None or df.empty:
+            return {}
+
+        resultado: dict[str, list[tuple[date, Decimal]]] = {}
+        for simbolo, ativo in por_simbolo.items():
+            try:
+                bloco = df[simbolo] if isinstance(df.columns, pd.MultiIndex) else df
+            except KeyError:
+                continue
+            if "Stock Splits" not in bloco:
+                continue
+            serie = bloco["Stock Splits"].dropna()
+            serie = serie[serie > 0]
+            if serie.empty:
+                continue
+            resultado[ativo.ticker] = [
+                (dia.date(), Decimal(str(round(float(fator), 6)))) for dia, fator in serie.items()
+            ]
+        return resultado
+
 
 def desfazer_ajuste_de_splits(fechamentos: pd.Series, desdobramentos: pd.Series | None) -> pd.Series:
     """O Yahoo devolve preços já ajustados por splits; as quantidades do app são as históricas.
