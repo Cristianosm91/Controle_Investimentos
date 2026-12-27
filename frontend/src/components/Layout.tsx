@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api";
 import { useGradeCards } from "../gradeCards";
@@ -29,6 +29,20 @@ export const PAGINAS = [
   { caminho: "/novo-valuation", rotulo: "Novo valuation", icone: "calculator" },
   { caminho: "/meus-valuations", rotulo: "Meus valuations", icone: "folder" },
 ] as const;
+
+function SkeletonRota() {
+  return (
+    <div className="skeleton-rota" role="status" aria-live="polite" aria-label="Carregando página">
+      <div className="skeleton-linha skeleton-titulo" />
+      <div className="skeleton-grade">
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+      </div>
+      <div className="skeleton-bloco" />
+    </div>
+  );
+}
 
 export function Layout() {
   return (
@@ -240,7 +254,9 @@ function Estrutura() {
         </header>
         <main className="conteudo" id="conteudo" tabIndex={-1} ref={conteudo}>
           {(erroAparencia || aviso) && <div className="erro" role="alert">{erroAparencia || aviso}</div>}
-          <Outlet />
+          <Suspense fallback={<SkeletonRota />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
