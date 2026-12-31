@@ -6,13 +6,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.14.0] - 2026-12-31
+
 ### Adicionado
 - Guia de uso e orquestração dos cinco agentes Copilot aprovados em `docs/agentes.md`.
 - Guia **Comece por aqui** no Resumo: acompanha as etapas iniciais (investidor, histórico, cotações e, opcionalmente, estratégias e backup), mostra o progresso, destaca a próxima etapa com atalho para a tela certa e pode ser ocultado. Substitui os avisos fixos de primeiro acesso.
 - Seção **Configurações → Saúde dos dados**, que reúne em um painel as atualizações com falha, as cotações ausentes ou defasadas, as pendências nos lançamentos e a idade do último backup, com ações para tentar de novo, atualizar cotações e fazer backup.
+- Na Conciliação, **Eventos corporativos (detecção assistida)** aponta possíveis desdobramentos e grupamentos ainda não lançados, a partir do histórico local (COTAHIST) ou do Yahoo Finance, e mostra a prévia da quantidade e do PM. Somente leitura: nenhum lançamento é alterado automaticamente.
 
 ### Alterado
 - Restringe os perfis Copilot a `planejador`, `revisor`, `dominio-financeiro`, `testador` e `release-devops`, preservando este último e seu espelho. O validador rejeita perfis ausentes ou extras; avaliações fora do conjunto ficam identificadas como histórico.
+
+### Desempenho
+- A tela de Rentabilidade calcula a janela mensal com menos processamento e deixa de repetir uma requisição ao abrir.
 
 ## [1.13.1] - 2026-12-19
 
@@ -382,7 +388,8 @@ Primeira versão estável: substitui a planilha de controle de investimentos (Fa
 - Arquivos da B3 com dimensão declarada como `A1` eram lidos só até a primeira linha.
 - Quantidades em texto pt-BR com ponto de milhar (`1.350`) eram lidas como decimais.
 
-[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.1...HEAD
+[Não lançado]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.1...v1.14.0
 [1.13.1]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.2...v1.13.0
 [1.12.2]: https://github.com/Cristianosm91/Controle_Investimentos/compare/v1.12.1...v1.12.2
