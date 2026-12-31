@@ -1,6 +1,6 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
@@ -14,8 +14,8 @@ router = APIRouter(prefix="/eventos", tags=["eventos"])
 def detectar_eventos(
     sessao: SessaoDep,
     ids: InvestidoresDep,
-    fonte: Literal["cotahist", "yahoo"] = Query("cotahist"),
-    inicio: date | None = Query(None),
+    fonte: Annotated[Literal["cotahist", "yahoo"], Query()] = "cotahist",
+    inicio: Annotated[date | None, Query()] = None,
 ):
     falhas: list[str] = []
     if fonte == "yahoo":
@@ -45,11 +45,11 @@ def detectar_eventos(
 @router.get("/preview")
 def preview_evento(
     sessao: SessaoDep,
-    investidor_id: int = Query(...),
-    ativo_id: int = Query(...),
-    tipo: Literal["desdobramento", "grupamento"] = Query(...),
-    data: date = Query(...),
-    fator: Decimal = Query(..., gt=0),
+    investidor_id: Annotated[int, Query()],
+    ativo_id: Annotated[int, Query()],
+    tipo: Annotated[Literal["desdobramento", "grupamento"], Query()],
+    data: Annotated[date, Query()],
+    fator: Annotated[Decimal, Query(gt=0)],
 ):
     prev = eventos_corporativos.preview_evento(sessao, investidor_id, ativo_id, tipo, data, fator)
     if prev is None:

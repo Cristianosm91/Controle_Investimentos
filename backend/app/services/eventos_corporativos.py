@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import pairwise
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -101,7 +102,7 @@ def detectar_splits_cotahist(
     for ativo_id, serie in por_ativo.items():
         ativo = ativos[ativo_id]
         existentes = lancados.get(ativo_id, [])
-        for (dia_ant, preco_ant), (dia_atual, preco_atual) in zip(serie, serie[1:]):
+        for (dia_ant, preco_ant), (dia_atual, preco_atual) in pairwise(serie):
             if preco_ant <= 0 or (dia_atual - dia_ant).days > 10:
                 continue
             razao = preco_atual / preco_ant
