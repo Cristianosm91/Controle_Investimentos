@@ -1,8 +1,22 @@
 from datetime import date
 from decimal import Decimal
 
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from app.db import Base
 from app.models import Ativo, Cotacao, Investidor, Operacao
 from app.services import eventos_corporativos
+
+
+@pytest.fixture
+def sessao():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as sessao:
+        yield sessao
+    engine.dispose()
 
 
 def test_detecta_desdobramento_e_grupamento_cotahist(sessao):
