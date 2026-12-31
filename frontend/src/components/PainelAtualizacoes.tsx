@@ -3,7 +3,7 @@ import { api } from "../api";
 import { invalidarDerivados } from "../cadastros";
 import type { StatusTarefa, Tarefa } from "../tipos";
 
-const dataHora = (iso: string | null) =>
+export const dataHora = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
 
 // Ícone + texto (não só cor) para distinguir sucesso, conclusão com falhas de fonte e falha.
@@ -13,7 +13,7 @@ const STATUS: Record<StatusTarefa, { icone: string; rotulo: string; etiqueta: st
   falha: { icone: "✕", rotulo: "Falhou", etiqueta: "etiqueta severidade-erro", texto: "negativo" },
 };
 
-const statusDe = (t: Tarefa): StatusTarefa => t.status ?? (t.sucesso ? "ok" : "falha");
+export const statusDe = (t: Tarefa): StatusTarefa => t.status ?? (t.sucesso ? "ok" : "falha");
 
 const ACAO: Record<string, string> = {
   cotacoes: "Atualizar agora",
@@ -37,20 +37,30 @@ function ResultadoTarefa({ tarefa }: { tarefa: Tarefa }) {
   );
 }
 
-export function PainelAtualizacoes() {
-  const cliente = useQueryClient();
-  const { data: tarefas = [], error } = useQuery({
+/** Tarefas agendadas; consulta a cada 3 s enquanto alguma executa e a cada minuto no restante. */
+export function useTarefas() {
+  return useQuery({
     queryKey: ["atualizacoes"],
     queryFn: () => api.get<Tarefa[]>("/atualizacoes"),
     refetchInterval: (q) => (q.state.data?.some((t) => t.em_execucao) ? 3000 : 60_000),
   });
-  const disparar = useMutation({
+}
+
+/** Dispara uma tarefa e recarrega o status e as telas calculadas. */
+export function useDispararTarefa() {
+  const cliente = useQueryClient();
+  return useMutation({
     mutationFn: (nome: string) => api.post(`/atualizacoes/${nome}`),
     onSettled: () => {
       cliente.invalidateQueries({ queryKey: ["atualizacoes"] });
       invalidarDerivados(cliente);
     },
   });
+}
+
+export function PainelAtualizacoes() {
+  const { data: tarefas = [], error } = useTarefas();
+  const disparar = useDispararTarefa();
 
   return (
     <>

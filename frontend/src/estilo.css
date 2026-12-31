@@ -2096,6 +2096,119 @@ a.alerta:hover {
   color: var(--warning);
 }
 
+/* ---------- Saúde dos dados e primeiros passos ---------- */
+
+.verificacao.severidade-ok {
+  border-left-color: var(--positivo);
+}
+
+.etiqueta.severidade-ok {
+  color: var(--positivo);
+}
+
+.saude-lista,
+.saude-detalhes,
+.passos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.saude-lista .titulo-linha {
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+}
+
+.saude-lista h3 {
+  margin: 0;
+}
+
+.saude-lista .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.saude-detalhes {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+.saude-detalhes > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.passos-progresso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.passos-progresso progress {
+  flex: 1 1 10rem;
+  max-width: 18rem;
+  accent-color: var(--primaria);
+}
+
+.passos-lista {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.passos-lista > li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.passos-lista > li.passo-atual {
+  border-color: var(--primaria);
+}
+
+.passo-marcador {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.passo-feito .passo-marcador {
+  border-color: var(--positivo);
+  color: var(--positivo);
+}
+
+.passo-texto p {
+  margin: 0.1rem 0 0;
+}
+
+@media (max-width: 720px) {
+  .passos-lista > li {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+  }
+
+  .passos-lista > li > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 /* ---------- Renda fixa ---------- */
 
 .linha-tempo {

@@ -7,14 +7,15 @@ import { data } from "../../formato";
 import { useInvestidor } from "../../InvestidorContext";
 import type { Posicao } from "../../tipos";
 
-function idadeCotacao(cotacao: string): string {
+export function idadeCotacao(cotacao: string): string {
   const [ano, mes, dia] = cotacao.slice(0, 10).split("-").map(Number);
   const hoje = new Date();
   const dias = Math.trunc((Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) - Date.UTC(ano, mes - 1, dia)) / 86_400_000);
   return dias === 0 ? "hoje" : dias > 0 ? `há ${dias} dia(s)` : `data futura (${Math.abs(dias)} dia(s))`;
 }
 
-export function QualidadeCotacoes() {
+/** Posições abertas com cotação automática dos investidores selecionados, separadas por situação da cotação. */
+export function useSituacaoCotacoes() {
   const { filtro } = useInvestidor();
   const ativos = useAtivos();
   const posicoes = useQuery({
@@ -28,6 +29,21 @@ export function QualidadeCotacoes() {
   const maisRecente = [...monitoradas]
     .filter((p) => p.cotacao_data)
     .sort((a, b) => (b.cotacao_data ?? "").localeCompare(a.cotacao_data ?? ""))[0];
+  return {
+    ativos,
+    posicoes,
+    monitoradas,
+    ausentes,
+    defasadas,
+    maisRecente,
+    carregando: ativos.isLoading || posicoes.isLoading,
+    pronto: ativos.isSuccess && posicoes.isSuccess,
+    erro: ativos.error ?? posicoes.error,
+  };
+}
+
+export function QualidadeCotacoes() {
+  const { ativos, posicoes, monitoradas, ausentes, defasadas, maisRecente } = useSituacaoCotacoes();
 
   return (
     <div className="painel" aria-labelledby="qualidade-cotacoes">

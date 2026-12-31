@@ -205,6 +205,8 @@ Pronto: o navegador abre em **http://127.0.0.1:8000**. Na primeira execução o 
 
 Roteiro recomendado para quem está começando. A versão e a navegação ficam no menu lateral; o **seletor de investidor**, os **alertas** e o menu **Exportar** (CSV/XLSX) ficam no topo de todas as telas.
 
+No **🏠 Resumo**, o guia **Comece por aqui** acompanha este roteiro: mostra quantas etapas já foram concluídas (investidor, histórico, cotações e, opcionalmente, estratégias e backup), destaca a próxima e leva direto à tela certa. O progresso é calculado a partir dos dados de todos os investidores, sem depender do seletor do topo. O guia some sozinho quando as etapas obrigatórias terminam; **Ocultar guia** o esconde antes disso, e a escolha fica salva neste navegador.
+
 ### 1. Cadastre os investidores
 
 Em **⚙️ Configurações → Investidores**, cadastre cada pessoa (nome e CPF — exibido sempre mascarado). Se quiser ver patrimônios somados, crie um **grupo** (ex.: *Família*). O seletor no topo passa a filtrar todas as telas por investidor, grupo ou todos.
@@ -228,7 +230,7 @@ de ativos ou corretoras criados durante a importação.
 
 ### 3. Carregue cotações e índices
 
-Na primeira inicialização após importar, o app baixa sozinho o histórico da B3 (COTAHIST) e o complementar (exterior, criptos, PTAX e índices). Se algo ficar pendente, use **Configurações → Atualizações** ou o aviso **Carregar histórico de cotações** em *Rentabilidade*. Depois disso, os jobs automáticos mantêm tudo em dia.
+Na primeira inicialização após importar, o app baixa sozinho o histórico da B3 (COTAHIST) e o complementar (exterior, criptos, PTAX e índices). Se algo ficar pendente, use **Configurações → Saúde dos dados**, **Configurações → Atualizações** ou o aviso **Carregar histórico de cotações** em *Rentabilidade*. Depois disso, os jobs automáticos mantêm tudo em dia.
 Fundamentos têm atualização semanal às segundas-feiras, às 8h (horário de São Paulo), e execução manual em
 **Configurações → Atualizações → Fundamentos B3 (Fundamentus) e ativos dos EUA (Yahoo Finance)**.
 
@@ -287,6 +289,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 
 ### 7. Proteja e compartilhe os dados
 
+- **Saúde dos dados** — painel único em **Configurações → Saúde dos dados** com quatro verificações: atualizações automáticas com falha ou parciais (com **Tentar de novo**), posições abertas sem cotação ou com cotação anterior ao último pregão esperado (com **Atualizar cotações**), pendências nos lançamentos e idade do último backup (atenção quando passa de 2 dias, com **Fazer backup agora**). Cada item mostra o estado em texto e ícone, o escopo (filtro do topo, todas as fontes ou banco inteiro) e o atalho para corrigir.
 - **Backup** — automático todo dia (mantém os 10 mais recentes); manual, download e restauração em **Configurações → Backup**.
 - **Importações** — cada arquivo importado pode ser desfeito em **Configurações → Importações**.
 - **Qualidade dos dados** — pendências que distorcem posição, rentabilidade ou IR em **Configurações → Qualidade dos dados**.
@@ -316,7 +319,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 | 🧾 Imposto de Renda | `/ir` | Apuração mensal, DARFs, exterior e DIRPF |
 | 🧮 Novo valuation | `/novo-valuation` | Sete modelos de preço justo com premissas editáveis; aceita qualquer ticker digitado |
 | 🗂️ Meus valuations | `/meus-valuations` | Último preço justo de cada ativo calculado, mesmo fora da carteira, e os dois cálculos anteriores |
-| ⚙️ Configurações | `/configuracoes` | Investidores, estratégias, carteiras, ativos, parâmetros, IR, qualidade dos dados, importações, atualizações e backup |
+| ⚙️ Configurações | `/configuracoes` | Investidores, estratégias, carteiras, ativos, parâmetros, IR, saúde dos dados, qualidade dos dados, importações, atualizações e backup |
 
 ---
 
@@ -343,7 +346,7 @@ Em **🧾 Imposto de Renda**, escolha o CPF e o ano: a tela mostra a apuração 
 | **Status do ativo** | Drill-down por ativo, carteira ou book: investido, mercado, lucro aberto, proventos 12 meses, YoC, trades swing/day trade, distribuição do resultado e linha do tempo de operações e proventos. No escopo por ativo, filtra posições no lucro ou prejuízo pelo resultado total (lucro aberto + trades + proventos + aluguel). |
 | **Valuation** | Graham, Bazin, DCF (FCFE 5 anos), Gordon, P/L histórico e setorial e P/VP justificado, com premissas editáveis salvas por ativo; TIR/XIRR e TWR mensal do ativo. Não é recomendação de investimento. |
 | **Imposto de Renda** | Apuração mensal por CPF (ações, BDR, ETF, opções, day trade, FII) com isenção de R$ 20 mil, compensação de prejuízo por grupo, abatimento de IRRF e DARF 6015 com acúmulo abaixo de R$ 10; registro de DARFs pagos; exterior (GCAP até 2023, anual pela Lei 14.754/2023 desde 2024); relatório de apoio à DIRPF com exportação CSV e impressão/PDF. |
-| **Configurações** | Investidores, estratégias e books (com classe → book e exceções por ativo), carteiras (peso-alvo, preço-teto, ranking), ativos personalizados (renda fixa com rendimento por CDI/SELIC/IPCA/IGP-M/prefixado ou saldo manual, vencimento e isenção de IR), classes e bolsas das posições abertas, parâmetros (inclusive limiares dos alertas), imposto de renda (regras fiscais com vigência, prejuízo inicial), qualidade dos dados, importações (desfazer lote), status das atualizações e backup. |
+| **Configurações** | Investidores, estratégias e books (com classe → book e exceções por ativo), carteiras (peso-alvo, preço-teto, ranking), ativos personalizados (renda fixa com rendimento por CDI/SELIC/IPCA/IGP-M/prefixado ou saldo manual, vencimento e isenção de IR), classes e bolsas das posições abertas, parâmetros (inclusive limiares dos alertas), imposto de renda (regras fiscais com vigência, prejuízo inicial), saúde dos dados (painel único de atualizações, cotações, pendências e backup), qualidade dos dados, importações (desfazer lote), status das atualizações e backup. |
 | **Cotações** | Atualização automática no pregão (Yahoo Finance, B3 e EUA), fechamento oficial da B3 (COTAHIST) e câmbio pela PTAX do Banco Central. Histórico diário desde a primeira operação. Status das atualizações em Configurações, com três estados: **Concluída**, **Concluída com falhas** (alguma fonte falhou ou respondeu vazio; detalhes abaixo do status) e **Falhou**. No Portfólio e no Resumo, ativos com cotação automática anterior ao último pregão esperado (dia útil anterior; para cripto, mais de 1 dia) mostram o selo **"Cotação de dd/mm"** e um aviso com a quantidade de ativos desatualizados; feriados da bolsa não são considerados. |
 | **Importação** | Importa a planilha de controle existente (`.xlsx`) de forma idempotente e concilia o resultado com os valores calculados pela própria planilha. Importa modelos personalizados de operações/proventos e relatórios **Negociação**, **Movimentação** e **Proventos recebidos** da B3, com prévia, comparação por ativo/data com lançamentos existentes e correção de linhas. Divergências são somente informativas; nada é ajustado automaticamente. O lote pode ser desfeito no diálogo ou em Configurações. |
 | **Exportação** | Botões **CSV** e **XLSX** no topo de todas as páginas: exportam as tabelas visíveis (uma aba por tabela no XLSX, com moeda, percentual, número e data tipados); listas paginadas saem completas, com o filtro atual. |

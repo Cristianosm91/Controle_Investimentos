@@ -1,3 +1,4 @@
+import type { Route } from "@playwright/test";
 import { esperarPaginaSemErro, expect, selecionarInvestidorNoTopo, semear, test } from "./apoio";
 
 /** Rotas do menu (frontend/src/components/Layout.tsx → PAGINAS) + Configurações. */
@@ -130,5 +131,43 @@ test.describe("Smoke: navegação", { tag: "@smoke" }, () => {
       );
       expect(coordenadasInvalidas).toEqual([]);
     }
+  });
+
+  test("E2E-T-054 guia de primeiros passos destaca a próxima etapa e pode ser ocultado", async ({ page }) => {
+    // O banco do E2E é compartilhado; simula o primeiro acesso nas consultas que alimentam o guia.
+    const vazio = (rota: Route) => rota.fulfill({ json: [] });
+    await page.route(/\/api\/investidores$/, vazio);
+    await page.route(/\/api\/posicoes\?/, vazio);
+    await page.route(/\/api\/estrategias$/, vazio);
+    await page.route(/\/api\/backups$/, (rota) => rota.fulfill({ json: { disponivel: true, motivo: null, pasta: null, itens: [] } }));
+
+    await page.goto("/");
+    const guia = page.getByRole("region", { name: "Comece por aqui" });
+    await expect(guia).toBeVisible();
+    await expect(guia.getByText("0 de 5 etapas concluídas")).toBeVisible();
+    const atual = guia.locator('li[aria-current="step"]');
+    await expect(atual).toHaveCount(1);
+    await expect(atual).toContainText("Cadastre um investidor");
+    await expect(atual.getByRole("link", { name: "Cadastrar investidor" })).toHaveAttribute("href", "/configuracoes?secao=investidores");
+
+    await guia.getByRole("button", { name: "Ocultar guia" }).click();
+    await expect(guia).toHaveCount(0);
+    await page.reload();
+    await esperarPaginaSemErro(page, "Resumo");
+    await expect(page.getByRole("region", { name: "Comece por aqui" })).toHaveCount(0);
+  });
+
+  test("E2E-T-055 saúde dos dados reúne atualizações, cotações, pendências e backup", async ({ page }) => {
+    await page.goto("/configuracoes?secao=saude");
+    await expect(page.getByRole("heading", { level: 2, name: "Saúde dos dados" })).toBeVisible();
+    const itens = page.locator(".saude-lista > li");
+    await expect(itens).toHaveCount(4);
+    for (const titulo of ["Atualizações automáticas", "Cotações das posições abertas", "Pendências nos lançamentos", "Backup"]) {
+      await expect(page.getByRole("heading", { level: 3, name: new RegExp(titulo) })).toBeVisible();
+    }
+    await expect(page.locator('.saude-lista > li[aria-busy="true"]')).toHaveCount(0);
+    await expect(
+      page.getByRole("navigation", { name: "Seções de configurações" }).getByRole("button", { name: "Saúde dos dados" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 });

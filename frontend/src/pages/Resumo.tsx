@@ -8,6 +8,7 @@ import { AjudaIndicador } from "../components/AjudaIndicador";
 import { ModalEntender, useAnalise } from "../components/EntenderRentabilidade";
 import { EvolucaoPatrimonio } from "../components/EvolucaoPatrimonio";
 import { FiltroMultisselecao } from "../components/FiltroMultisselecao";
+import { PrimeirosPassos, usePrimeirosPassos } from "../components/PrimeirosPassos";
 import { SeloCotacaoAntiga } from "../components/SeloCotacaoAntiga";
 import { cotacaoDesatualizada } from "../cotacao";
 import { nomeClasse, valorFiltro } from "../filtrosAtivos";
@@ -62,7 +63,7 @@ export function Resumo() {
   const posicoesAbertas = (posicoes.data ?? []).filter(
     (p) => p.quantidade > 0 && (classesSelecionadas === null || classesSelecionadas.includes(p.classe)),
   );
-  const primeiroAcessoSemInvestidor = posicoes.isSuccess && investidores.filter((i) => i.ativo).length === 0;
+  const guia = usePrimeirosPassos();
   const carteiraSemPosicoes =
     posicoes.isSuccess && investidores.some((i) => i.ativo) && (posicoes.data ?? []).length === 0;
   const abertas = posicoesAbertas.filter((p) => p.variacao_dia_pct !== null);
@@ -107,23 +108,16 @@ export function Resumo() {
       {(resumo.error ?? mensal.error) && <div className="erro">{((resumo.error ?? mensal.error) as Error).message}</div>}
       {resumo.isLoading && <p>Carregando…</p>}
 
-      {primeiroAcessoSemInvestidor && (
-        <div className="painel">
-          <h2>Comece por aqui</h2>
-          <p>Cadastre um investidor e depois traga seu histórico para preencher a carteira.</p>
-          <ol>
-            <li><Link to="/configuracoes">Cadastrar investidor</Link></li>
-            <li><Link to="/operacoes">Cadastrar operações ou importar um extrato</Link></li>
-            <li><Link to="/portfolio">Conferir a carteira</Link></li>
-          </ol>
-        </div>
-      )}
-      {carteiraSemPosicoes && (
-        <div className="painel">
-          <h2>Carteira ainda sem posições</h2>
-          <p>Para começar a acompanhar patrimônio e rentabilidade, registre operações ou importe um arquivo da B3.</p>
-          <p><Link to="/operacoes">Ir para Operações e importações</Link></p>
-        </div>
+      {guia.visivel ? (
+        <PrimeirosPassos guia={guia} />
+      ) : (
+        carteiraSemPosicoes && (
+          <div className="painel">
+            <h2>Carteira ainda sem posições</h2>
+            <p>Para começar a acompanhar patrimônio e rentabilidade, registre operações ou importe um arquivo da B3.</p>
+            <p><Link to="/operacoes">Ir para Operações e importações</Link></p>
+          </div>
+        )
       )}
 
       {r && (

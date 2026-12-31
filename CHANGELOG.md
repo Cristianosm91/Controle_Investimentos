@@ -8,6 +8,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Adicionado
 - Guia de uso e orquestração dos cinco agentes Copilot aprovados em `docs/agentes.md`.
+- Guia **Comece por aqui** no Resumo: acompanha as etapas iniciais (investidor, histórico, cotações e, opcionalmente, estratégias e backup), mostra o progresso, destaca a próxima etapa com atalho para a tela certa e pode ser ocultado. Substitui os avisos fixos de primeiro acesso.
+- Seção **Configurações → Saúde dos dados**, que reúne em um painel as atualizações com falha, as cotações ausentes ou defasadas, as pendências nos lançamentos e a idade do último backup, com ações para tentar de novo, atualizar cotações e fazer backup.
 
 ### Alterado
 - Restringe os perfis Copilot a `planejador`, `revisor`, `dominio-financeiro`, `testador` e `release-devops`, preservando este último e seu espelho. O validador rejeita perfis ausentes ou extras; avaliações fora do conjunto ficam identificadas como histórico.

@@ -17,6 +17,7 @@ import { ImpostoRendaConfig } from "../components/config/ImpostoRenda";
 import { MetasMetodologiasConfig } from "../components/config/MetasMetodologias";
 import { Parametros } from "../components/config/Parametros";
 import { QualidadeDados } from "../components/config/QualidadeDados";
+import { SaudeDados } from "../components/config/SaudeDados";
 import { PainelAtualizacoes } from "../components/PainelAtualizacoes";
 import { useInvestidor } from "../InvestidorContext";
 import type { Investidor } from "../tipos";
@@ -33,6 +34,7 @@ const SECOES = [
   { id: "parametros", rotulo: "Parâmetros" },
   { id: "ir", rotulo: "Imposto de renda" },
   { id: "qualidade", rotulo: "Qualidade dos dados" },
+  { id: "saude", rotulo: "Saúde dos dados" },
   { id: "importacoes", rotulo: "Importações" },
   { id: "atualizacoes", rotulo: "Atualizações" },
   { id: "backup", rotulo: "Backup" },
@@ -43,7 +45,7 @@ type SecaoId = (typeof SECOES)[number]["id"];
 const GRUPOS_SECOES: { titulo: string; secoes: readonly SecaoId[] }[] = [
   { titulo: "Aparência", secoes: ["aparencia"] },
   { titulo: "Investimentos", secoes: ["investidores", "corretoras", "carteiras", "estrategias", "metas-metodologias", "ativos", "classes-ativos"] },
-  { titulo: "Dados", secoes: ["importacoes", "qualidade"] },
+  { titulo: "Dados", secoes: ["saude", "importacoes", "qualidade"] },
   { titulo: "Fiscal", secoes: ["ir"] },
   { titulo: "Sistema", secoes: ["parametros", "atualizacoes", "backup"] },
 ];
@@ -305,6 +307,7 @@ export function Configuracoes() {
     parametros: <Parametros />,
     ir: <ImpostoRendaConfig />,
     qualidade: <QualidadeDados />,
+    saude: <SaudeDados />,
     importacoes: <Importacoes />,
     atualizacoes: <PainelAtualizacoes />,
     backup: <BackupConfig />,
